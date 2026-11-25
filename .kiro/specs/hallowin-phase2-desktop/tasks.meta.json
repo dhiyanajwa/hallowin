@@ -202,6 +202,147 @@
         "chatSessionId": "sess_9aaf0b23-c210-43c7-89e5-8137a59786ad",
         "timestamp": 1795620041623
       }
+    ],
+    "7.1 Split `placeholderDesktop.js`": [
+      {
+        "executionId": "1587d79e-6d53-489d-8020-736b7d43149d",
+        "chatSessionId": "sess_87e56c13-d8b1-4fb5-beac-eb4327f69813",
+        "timestamp": 1795620194963
+      },
+      {
+        "executionId": "1587d79e-6d53-489d-8020-736b7d43149d",
+        "chatSessionId": "sess_87e56c13-d8b1-4fb5-beac-eb4327f69813",
+        "timestamp": 1795620339203
+      }
+    ],
+    "7.2 Additive changes to `unlockDialog.js`": [
+      {
+        "executionId": "1587d79e-6d53-489d-8020-736b7d43149d",
+        "chatSessionId": "sess_87e56c13-d8b1-4fb5-beac-eb4327f69813",
+        "timestamp": 1795620195532
+      },
+      {
+        "executionId": "1587d79e-6d53-489d-8020-736b7d43149d",
+        "chatSessionId": "sess_87e56c13-d8b1-4fb5-beac-eb4327f69813",
+        "timestamp": 1795620340050
+      }
+    ],
+    "7.3 Additive options for `connectRunner` and `connectHints` in `tutorial.js`": [
+      {
+        "executionId": "1587d79e-6d53-489d-8020-736b7d43149d",
+        "chatSessionId": "sess_87e56c13-d8b1-4fb5-beac-eb4327f69813",
+        "timestamp": 1795620196961
+      },
+      {
+        "executionId": "1587d79e-6d53-489d-8020-736b7d43149d",
+        "chatSessionId": "sess_87e56c13-d8b1-4fb5-beac-eb4327f69813",
+        "timestamp": 1795620340634
+      }
+    ],
+    "7. Move Phase 1 helpers and extend shared modules": [
+      {
+        "executionId": "1587d79e-6d53-489d-8020-736b7d43149d",
+        "chatSessionId": "sess_87e56c13-d8b1-4fb5-beac-eb4327f69813",
+        "timestamp": 1795620340711
+      }
+    ],
+    "8.1 Create `src/game/puzzleDialog.js`": [
+      {
+        "executionId": "72b1b742-c4a8-4cac-b480-307e3937a6f7",
+        "chatSessionId": "sess_8483e217-c82c-46e9-9891-dcf3eb17d0cd",
+        "timestamp": 1795620390137
+      },
+      {
+        "executionId": "72b1b742-c4a8-4cac-b480-307e3937a6f7",
+        "chatSessionId": "sess_8483e217-c82c-46e9-9891-dcf3eb17d0cd",
+        "timestamp": 1795620491626
+      }
+    ],
+    "8.2 Add `styles/puzzle.css`": [
+      {
+        "executionId": "72b1b742-c4a8-4cac-b480-307e3937a6f7",
+        "chatSessionId": "sess_8483e217-c82c-46e9-9891-dcf3eb17d0cd",
+        "timestamp": 1795620390427
+      },
+      {
+        "executionId": "72b1b742-c4a8-4cac-b480-307e3937a6f7",
+        "chatSessionId": "sess_8483e217-c82c-46e9-9891-dcf3eb17d0cd",
+        "timestamp": 1795620491871
+      }
+    ],
+    "8.3 Write fake-DOM tests": [
+      {
+        "executionId": "72b1b742-c4a8-4cac-b480-307e3937a6f7",
+        "chatSessionId": "sess_8483e217-c82c-46e9-9891-dcf3eb17d0cd",
+        "timestamp": 1795620498548
+      },
+      {
+        "executionId": "72b1b742-c4a8-4cac-b480-307e3937a6f7",
+        "chatSessionId": "sess_8483e217-c82c-46e9-9891-dcf3eb17d0cd",
+        "timestamp": 1795620606466
+      }
+    ],
+    "8.4 Try to render the tutorial through the Puzzle_Dialog": [
+      {
+        "executionId": "72b1b742-c4a8-4cac-b480-307e3937a6f7",
+        "chatSessionId": "sess_8483e217-c82c-46e9-9891-dcf3eb17d0cd",
+        "timestamp": 1795620498642
+      },
+      {
+        "executionId": "72b1b742-c4a8-4cac-b480-307e3937a6f7",
+        "chatSessionId": "sess_8483e217-c82c-46e9-9891-dcf3eb17d0cd",
+        "timestamp": 1795620607081
+      }
+    ],
+    "8. Puzzle_Dialog component": [
+      {
+        "executionId": "72b1b742-c4a8-4cac-b480-307e3937a6f7",
+        "chatSessionId": "sess_8483e217-c82c-46e9-9891-dcf3eb17d0cd",
+        "timestamp": 1795620607149
+      }
+    ],
+    "9.1 Create `src/os/windowManager.js`": [
+      {
+        "executionId": "7a8faef1-cdf3-4cde-b3a4-3467f43eedde",
+        "chatSessionId": "sess_8de5d022-454c-4d3e-8def-698d22d9b5f5",
+        "timestamp": 1795620644114
+      },
+      {
+        "executionId": "7a8faef1-cdf3-4cde-b3a4-3467f43eedde",
+        "chatSessionId": "sess_8de5d022-454c-4d3e-8def-698d22d9b5f5",
+        "timestamp": 1795620772630
+      }
+    ],
+    "9.2 Add `styles/windows.css`": [
+      {
+        "executionId": "7a8faef1-cdf3-4cde-b3a4-3467f43eedde",
+        "chatSessionId": "sess_8de5d022-454c-4d3e-8def-698d22d9b5f5",
+        "timestamp": 1795620644799
+      },
+      {
+        "executionId": "7a8faef1-cdf3-4cde-b3a4-3467f43eedde",
+        "chatSessionId": "sess_8de5d022-454c-4d3e-8def-698d22d9b5f5",
+        "timestamp": 1795620773303
+      }
+    ],
+    "9.3 Write fake-DOM tests": [
+      {
+        "executionId": "7a8faef1-cdf3-4cde-b3a4-3467f43eedde",
+        "chatSessionId": "sess_8de5d022-454c-4d3e-8def-698d22d9b5f5",
+        "timestamp": 1795620779447
+      },
+      {
+        "executionId": "7a8faef1-cdf3-4cde-b3a4-3467f43eedde",
+        "chatSessionId": "sess_8de5d022-454c-4d3e-8def-698d22d9b5f5",
+        "timestamp": 1795620836608
+      }
+    ],
+    "9. Window manager": [
+      {
+        "executionId": "7a8faef1-cdf3-4cde-b3a4-3467f43eedde",
+        "chatSessionId": "sess_8de5d022-454c-4d3e-8def-698d22d9b5f5",
+        "timestamp": 1795620836707
+      }
     ]
   }
 }

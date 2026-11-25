@@ -212,7 +212,14 @@ export const RETRY_BUTTON_LABEL = 'Try again';
 export function connectRunner(
   ui,
   runner,
-  { announce = () => {}, onResult = () => {}, onSuccess = () => {}, doc = globalThis.document } = {},
+  {
+    announce = () => {},
+    onResult = () => {},
+    onSuccess = () => {},
+    doc = globalThis.document,
+    check = checkAnswer,
+    wrongText = FEEDBACK.wrong,
+  } = {},
 ) {
   let retryButton = null;
 
@@ -266,12 +273,12 @@ export function connectRunner(
     ui.feedback.textContent = '';
     return runner.run(code).then(
       (result) => {
-        const { correct } = checkAnswer(result.stdout);
+        const { correct } = check(result.stdout);
         if (correct) {
           showFeedback(buildFeedback({ type: 'success' }));
           onSuccess(result.stdout);
         } else {
-          showFeedback(buildFeedback({ type: 'wrong' }));
+          showFeedback(wrongText);
         }
         onResult(result.stdout, { correct });
       },
@@ -308,18 +315,23 @@ export function connectHints(
     loadProgress = defaultLoadProgress,
     saveProgress = defaultSaveProgress,
     doc = globalThis.document,
+    hints = HINT_TEXTS,
+    hintKey = 'hintLevel',
   } = {},
 ) {
+  const maxLevel = Math.max(0, hints.length - 1);
+  const clamp = (n) => Math.min(maxLevel, clampLevel(n));
   let level = 0;
   try {
-    level = clampLevel(loadProgress().hintLevel);
+    level = clamp(loadProgress()[hintKey]);
   } catch {
     level = 0;
   }
 
   const render = () => {
     ui.hints.textContent = '';
-    for (const text of visibleHints(level)) {
+    for (let i = 1; i <= level; i++) {
+      const text = hints[i];
       const p = doc.createElement('p');
       p.className = 'tutorial__hint';
       p.textContent = text;
@@ -329,13 +341,13 @@ export function connectHints(
   render();
 
   ui.hintButton.addEventListener('click', () => {
-    const next = nextHintLevel(level);
+    const next = Math.min(maxLevel, nextHintLevel(level));
     if (next === level) return;
     level = next;
     render();
-    announce(HINT_TEXTS[level]);
+    announce(hints[level]);
     try {
-      saveProgress({ ...loadProgress(), hintLevel: level });
+      saveProgress({ ...loadProgress(), [hintKey]: level });
     } catch {
       // Persistence failures are ignored.
     }

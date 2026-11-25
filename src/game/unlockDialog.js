@@ -39,6 +39,14 @@ export function openUnlockDialog(parent, options = {}) {
   }
   if (options.initialFocus) setInitialFocus(options.initialFocus);
 
+  // Optional Escape handler; without it Escape does nothing (Phase 1 behavior).
+  if (typeof options.onEscape === 'function') {
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') options.onEscape(e);
+    });
+  }
+
+  let closed = false;
   return {
     element: dialog,
     body,
@@ -47,8 +55,16 @@ export function openUnlockDialog(parent, options = {}) {
     close() {
       trap.release();
       dialog.remove();
-      if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
+      if (previouslyFocused && previouslyFocused.isConnected !== false
+          && typeof previouslyFocused.focus === 'function') {
         previouslyFocused.focus();
+      } else if (typeof options.fallbackFocus === 'function') {
+        const target = options.fallbackFocus();
+        if (target && typeof target.focus === 'function') target.focus();
+      }
+      if (!closed) {
+        closed = true;
+        if (typeof options.onClose === 'function') options.onClose();
       }
     },
   };

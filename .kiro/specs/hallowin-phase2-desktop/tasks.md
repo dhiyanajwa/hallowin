@@ -75,45 +75,50 @@ Rules for every task:
     - _Requirements: 2.5, 3.4_
 - [x] 6. Checkpoint: pure core
   - Run `npm test`. All Phase 1 tests and the new pure tests must pass. Ask the user if anything is unclear.
-- [ ] 7. Move Phase 1 helpers and extend shared modules
-  - [ ] 7.1 Split `placeholderDesktop.js`
+- [x] 7. Move Phase 1 helpers and extend shared modules
+  - [x] 7.1 Split `placeholderDesktop.js`
     - Move `playSuccessChime` and chime constants to `src/game/chime.js`.
     - Move `runSuccessTransition` to `src/os/successTransition.js`, with an injected `mountDesktop(root)` that replaces `mountPlaceholderDesktop`.
     - Delete `src/os/placeholderDesktop.js` and its `.placeholder-desktop` CSS. Update imports in `src/main.js` and `tests/screens.test.js` (paths only).
     - _Requirements: 1.1, 1.6, 11.2, 14.6_
-  - [ ] 7.2 Additive changes to `unlockDialog.js`
+  - [x] 7.2 Additive changes to `unlockDialog.js`
     - Optional `onEscape`, `onClose`, `fallbackFocus`. On `close()`, if the previously focused element is not connected, call `fallbackFocus()`. Defaults keep Phase 1 behavior exactly.
     - Existing `focusTrap.property.test.js` stays unchanged and green.
     - _Requirements: 6.8, 9.3_
-  - [ ] 7.3 Additive options for `connectRunner` and `connectHints` in `tutorial.js`
+  - [x] 7.3 Additive options for `connectRunner` and `connectHints` in `tutorial.js`
     - `connectRunner(..., { check, wrongText })` defaulting to `checkAnswer` and `FEEDBACK.wrong`. `connectHints(..., { hints, hintKey })` defaulting to `HINT_TEXTS` and `'hintLevel'`.
     - Phase 1 tutorial tests pass unchanged.
     - _Requirements: 8.5, 8.6, 8.7_
-- [ ] 8. Puzzle_Dialog component
-  - [ ] 8.1 Create `src/game/puzzleDialog.js`
+- [x] 8. Puzzle_Dialog component
+  - [x] 8.1 Create `src/game/puzzleDialog.js`
     - `openPuzzleDialog` as designed: intro text, optional Lesson, prompt, code box, Run Code, Hint, optional Cancel, status, feedback, hints.
     - Uses `openUnlockDialog`, `handleCodeBoxKeydown`, `connectRunner`, and `connectHints`. Add `dispose` that ignores late results and restores `runner.onStatusChange`.
     - Escape and Cancel only when `onCancel` is given.
     - _Requirements: 8.1, 8.4, 8.5, 8.6, 8.7, 8.11, 8.12, 9.1, 9.2, 9.3, 9.4_
-  - [ ] 8.2 Add `styles/puzzle.css`
+  - [x] 8.2 Add `styles/puzzle.css`
     - Dialog scrolls inside the viewport at 1280x720, Lesson block styling, padlock icon and the break animation, `.calm-mode` and `prefers-reduced-motion` overrides.
     - _Requirements: 9.5, 11.3, 14.2, 14.5_
-  - [ ] 8.3 Write fake-DOM tests
+  - [x] 8.3 Write fake-DOM tests
     - Same approach as `tests/tutorial.*.test.js`: Cancel hidden without `onCancel`, Lesson shown before the prompt, wrong text override used, late result after `dispose` does not call `onSolved`, starter code restored on reopen, hint level persisted under `chapter1HintLevel`.
     - _Requirements: 8.4, 8.7, 8.11, 8.12, 9.4_
-  - [ ] 8.4 Try to render the tutorial through the Puzzle_Dialog
+  - [x] 8.4 Try to render the tutorial through the Puzzle_Dialog
     - Add a tutorial Puzzle_Definition (`id: 'tutorial'`, hints from `HINT_TEXTS`, expected `open`, no Cancel, `hintKey: 'hintLevel'`). Make `showTutorialProblem` a wrapper that keeps its return shape and `tutorial__*` class names.
     - Run the whole suite. IF any Phase 1 test or the lock screen flow changes, revert this sub-task and add a note here explaining why (R8.10).
+    - **Reverted / not applied (R8.10).** `showTutorialProblem` stays as the Phase 1 implementation. A wrapper over `openPuzzleDialog` would change Phase 1 behavior:
+      1. `openPuzzleDialog` requires a `runner` and wires `connectRunner` and `connectHints` internally. `showTutorialProblem` takes `onRun`/`onHint` callbacks and no runner, and `main.js` wires `connectRunner`/`connectHints` on the returned `ui` itself. A wrapper would need a stub runner, and `connectRunner` would then disable Run (non-`ready` status), write status text and announcements, and wire hints a second time once `main.js` connects its own. `tests/screens.test.js` calls `showTutorialProblem({ parent, doc, onRun })` and expects `onRun(code)` on Run click and Ctrl+Enter.
+      2. `openPuzzleDialog` always adds the `puzzle__intro` paragraph, the `puzzle`/`puzzle__*` classes, and a different child order. That changes the lock screen's tutorial DOM.
+      3. `puzzleDialog.js` imports from `tutorial.js`, so a wrapper in `tutorial.js` would also create a circular import.
+      Suite baseline before and after: 141 pass, 0 fail. No source files were changed.
     - _Requirements: 8.10, 14.6_
-- [ ] 9. Window manager
-  - [ ] 9.1 Create `src/os/windowManager.js`
+- [x] 9. Window manager
+  - [x] 9.1 Create `src/os/windowManager.js`
     - `createWindowManager` as designed: title bar, three buttons, 8 resize handles, pointer capture drag and resize, double click maximize, keyboard move mode with announcements, `setInert`, focus handling on open, close, and minimize, announcements, `destroy`.
     - Taskbar buttons are added and removed through callbacks passed in by the Desktop.
     - _Requirements: 5.1, 5.4, 5.5, 5.7, 5.8, 5.9, 5.10, 5.12, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.9_
-  - [ ] 9.2 Add `styles/windows.css`
+  - [x] 9.2 Add `styles/windows.css`
     - Window chrome, rounded corners, focus ring with `--focus`, active and inactive title bars with contrast of 4.5:1 or more, no transitions under reduced motion or Calm Mode.
     - _Requirements: 14.2, 14.4, 14.5_
-  - [ ] 9.3 Write fake-DOM tests
+  - [x] 9.3 Write fake-DOM tests
     - Title bar focusable, Enter enters move mode and arrow keys change the rect through the model, Escape in normal mode does not close, `setInert(true)` marks the container `inert` and `aria-hidden`, closing moves focus to the next window or the icon grid.
     - _Requirements: 6.x_
 - [ ] 10. Desktop shell, taskbar, and start menu

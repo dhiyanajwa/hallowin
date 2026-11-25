@@ -1,0 +1,202 @@
+/* Puzzle_Dialog: extends the Unlock_Dialog shell. Reuses .tutorial__* and .unlock-dialog__* from unlockDialog.css. */
+
+/* Dialog scrolls inside the viewport (fits 1280x720, buttons never clipped) */
+.unlock-dialog.puzzle-dialog,
+.puzzle-dialog {
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.puzzle {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.puzzle__intro,
+.puzzle__prompt {
+  margin: 0;
+  font-size: 1rem;
+}
+
+/* Lesson block */
+.puzzle__lesson {
+  margin: 0;
+  padding: 10px 14px;
+  list-style-position: inside;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--text);
+  background: #101a2c;
+  border-left: 4px solid var(--accent);
+  border-radius: 4px;
+}
+
+.puzzle__lesson > li,
+.puzzle__lesson > p {
+  margin: 0 0 6px;
+}
+
+.puzzle__lesson > :last-child {
+  margin-bottom: 0;
+}
+
+.puzzle__lesson code {
+  font-family: var(--font-mono);
+  color: var(--text);
+}
+
+.puzzle__code-box {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 7rem;
+  padding: 10px;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #f2f2f2;
+  background: #0f0f15;
+  border: 1px solid #8a8aa0;
+  border-radius: 4px;
+  resize: vertical;
+}
+
+.puzzle__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.puzzle__buttons button {
+  padding: 8px 16px;
+  font-size: 1rem;
+  color: #f2f2f2;
+  background: #2d2d3d;
+  border: 1px solid #8a8aa0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.puzzle__buttons button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.puzzle__code-box:focus-visible,
+.puzzle__buttons button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.puzzle__status,
+.puzzle__feedback {
+  margin: 0;
+  min-height: 1.5em;
+  font-size: 1rem;
+}
+
+.puzzle__hints {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 1rem;
+}
+
+/* Padlock icon (SVG with two halves) */
+.puzzle__padlock {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+  overflow: visible;
+  color: var(--text);
+}
+
+.puzzle__padlock-half {
+  fill: currentColor;
+  stroke: currentColor;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 1;
+}
+
+/* Open padlock: shackle lifted, static */
+.puzzle__padlock-shackle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+  transform-box: fill-box;
+  transform-origin: left bottom;
+}
+
+.puzzle__padlock.is-unlocked .puzzle__padlock-shackle {
+  transform: translateY(-4px) rotate(-25deg);
+}
+
+/* Lock_Break_Animation: halves slide apart and fade over 900 ms */
+.puzzle__padlock.is-breaking .puzzle__padlock-half--left {
+  animation: puzzle-lock-break-left 900ms ease-in forwards;
+}
+
+.puzzle__padlock.is-breaking .puzzle__padlock-half--right {
+  animation: puzzle-lock-break-right 900ms ease-in forwards;
+}
+
+.puzzle__padlock.is-breaking .puzzle__padlock-shackle {
+  animation: puzzle-lock-fade 900ms ease-in forwards;
+}
+
+@keyframes puzzle-lock-break-left {
+  from {
+    transform: translateX(0) rotate(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-28px) rotate(-12deg);
+    opacity: 0;
+  }
+}
+
+@keyframes puzzle-lock-break-right {
+  from {
+    transform: translateX(0) rotate(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(28px) rotate(12deg);
+    opacity: 0;
+  }
+}
+
+@keyframes puzzle-lock-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Calm Mode: no motion. Static open padlock via .is-unlocked; is-breaking never animates. */
+.calm-mode .puzzle__padlock.is-breaking .puzzle__padlock-half,
+.calm-mode .puzzle__padlock.is-breaking .puzzle__padlock-shackle {
+  animation: none;
+  opacity: 1;
+}
+
+/* Second layer for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .puzzle__padlock.is-breaking .puzzle__padlock-half,
+  .puzzle__padlock.is-breaking .puzzle__padlock-shackle {
+    animation: none;
+    opacity: 1;
+  }
+
+  .puzzle__padlock,
+  .puzzle__padlock * {
+    transition: none;
+  }
+}

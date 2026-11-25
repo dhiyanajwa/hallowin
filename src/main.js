@@ -9,7 +9,20 @@ import { showBootScreen } from './os/boot.js';
 import { mountLockScreen } from './os/lockscreen.js';
 import { showStickyNote } from './apps/notes.js';
 import { showTutorialProblem, connectRunner, connectHints } from './chapters/tutorial.js';
-import { mountPlaceholderDesktop, runSuccessTransition } from './os/placeholderDesktop.js';
+import { runSuccessTransition } from './os/successTransition.js';
+
+// Interim minimal desktop until the real Desktop (task 10.3) replaces it.
+// Returns { element, controlsHost, destroy }.
+function mountDesktop(parent) {
+  const screen = document.createElement('section');
+  screen.className = 'desktop-shell';
+  screen.setAttribute('aria-label', 'Desktop');
+  const controlsHost = document.createElement('div');
+  controlsHost.className = 'desktop-controls';
+  screen.append(controlsHost);
+  parent.append(screen);
+  return { element: screen, controlsHost, destroy: () => screen.remove() };
+}
 
 const root = document.getElementById('root');
 const live = getSharedLiveRegion(document);
@@ -45,7 +58,7 @@ function mountScreenControls(container) {
 }
 
 function showDesktop() {
-  const desktop = mountPlaceholderDesktop(root);
+  const desktop = mountDesktop(root);
   const unmount = mountScreenControls(desktop.controlsHost);
   teardown = () => {
     unmount();
@@ -93,6 +106,7 @@ function showLock() {
         const { desktop, done } = runSuccessTransition({
           root,
           lockScreenEl: lock.element,
+          mountDesktop,
           feedbackEl: tutorial.feedback,
           announce,
         });

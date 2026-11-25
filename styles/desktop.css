@@ -1,5 +1,5 @@
-/* Placeholder_Desktop: empty background only (no icons, taskbar, or start menu) */
-.placeholder-desktop {
+/* Interim desktop shell used until the real Desktop exists (task 10.3) */
+.desktop-shell {
   position: absolute;
   inset: 0;
   background: linear-gradient(135deg, #1b3a6b 0%, #0e1f3d 55%, #0b0f1a 100%);

@@ -9,7 +9,8 @@ import {
   FEEDBACK,
 } from "../src/chapters/tutorial.js";
 import { showBootScreen, BLACK_MS, LOGO_MS } from "../src/os/boot.js";
-import { runSuccessTransition, playSuccessChime } from "../src/os/placeholderDesktop.js";
+import { runSuccessTransition } from "../src/os/successTransition.js";
+import { playSuccessChime } from "../src/game/chime.js";
 
 // ---------------------------------------------------------------------------
 // Minimal fake DOM
@@ -273,7 +274,12 @@ function makeTransitionFixture() {
   root.append(lock);
   const timers = [];
   const saved = [];
-  return { doc, root, lock, timers, saved };
+  const mountDesktop = (parent) => {
+    const el = doc.createElement("div");
+    parent.append(el);
+    return { element: el, destroy() {} };
+  };
+  return { doc, root, lock, timers, saved, mountDesktop };
 }
 
 test("Fade and tutorialComplete continue when the chime rejects", async () => {
@@ -281,7 +287,7 @@ test("Fade and tutorialComplete continue when the chime rejects", async () => {
   const { desktop, done } = runSuccessTransition({
     root: f.root,
     lockScreenEl: f.lock,
-    doc: f.doc,
+    mountDesktop: f.mountDesktop,
     playChime: () => Promise.reject(new Error("blocked")),
     load: () => ({}),
     save: (p) => f.saved.push(p),
@@ -301,7 +307,7 @@ test("Fade continues when the chime throws synchronously", async () => {
   const { done } = runSuccessTransition({
     root: f.root,
     lockScreenEl: f.lock,
-    doc: f.doc,
+    mountDesktop: f.mountDesktop,
     playChime: () => {
       throw new Error("no audio");
     },

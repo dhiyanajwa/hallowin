@@ -1,0 +1,166 @@
+/* Desktop windows: chrome, title bars, resize handles (14.2, 14.4, 14.5) */
+.window {
+  position: absolute; /* left/top/width/height/z-index set inline by JS */
+  display: flex;
+  flex-direction: column;
+  min-width: 240px;
+  min-height: 160px;
+  background: var(--bg-panel);
+  color: var(--text);
+  border: 1px solid #3a4666;
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  font-size: 1rem;
+}
+
+.window[hidden] {
+  display: none;
+}
+
+.window:focus-within,
+.window.is-focused {
+  border-color: var(--accent);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+}
+
+/* Inactive title bar: #c3cbdb on #1c2236 is about 10:1 */
+.window__titlebar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 8px 4px 12px;
+  background: #1c2236;
+  color: var(--text-muted);
+  font-size: 1rem; /* 16px */
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+/* Active title bar: #ffffff on #2b4a8a is about 8.5:1 */
+.window.is-focused .window__titlebar {
+  background: #2b4a8a;
+  color: #ffffff;
+}
+
+.window.is-moving .window__titlebar {
+  cursor: grabbing;
+}
+
+.window__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.window__controls {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 4px;
+}
+
+.window__btn {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0 8px;
+  background: transparent;
+  color: inherit;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.window__btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.window__btn:focus-visible,
+.window__titlebar:focus-visible,
+.window__handle:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.window:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.window__content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px;
+  background: var(--bg-panel);
+  color: var(--text);
+}
+
+/* Resize handles */
+.window__handle {
+  position: absolute;
+  z-index: 1;
+  touch-action: none;
+}
+
+.window__handle--n,
+.window__handle--s {
+  left: 10px;
+  right: 10px;
+  height: 8px;
+  cursor: ns-resize;
+}
+
+.window__handle--e,
+.window__handle--w {
+  top: 10px;
+  bottom: 10px;
+  width: 8px;
+  cursor: ew-resize;
+}
+
+.window__handle--n { top: 0; }
+.window__handle--s { bottom: 0; }
+.window__handle--e { right: 0; }
+.window__handle--w { left: 0; }
+
+.window__handle--ne,
+.window__handle--nw,
+.window__handle--se,
+.window__handle--sw {
+  width: 14px;
+  height: 14px;
+}
+
+.window__handle--ne { top: 0; right: 0; cursor: nesw-resize; }
+.window__handle--sw { bottom: 0; left: 0; cursor: nesw-resize; }
+.window__handle--nw { top: 0; left: 0; cursor: nwse-resize; }
+.window__handle--se { bottom: 0; right: 0; cursor: nwse-resize; }
+
+/* Calm Mode and reduced motion: no transitions or animations */
+.calm-mode .window,
+.calm-mode .window *,
+.calm-mode .window *::before,
+.calm-mode .window *::after {
+  transition: none;
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window,
+  .window *,
+  .window *::before,
+  .window *::after {
+    transition: none;
+    animation: none;
+  }
+}
