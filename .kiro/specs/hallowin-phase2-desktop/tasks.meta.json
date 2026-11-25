@@ -6,6 +6,11 @@
         "executionId": "096d582c-6205-4100-ae8c-c050663d21be",
         "chatSessionId": "sess_e5671a9b-dd91-4d45-9251-4985d4c0e949",
         "timestamp": 1795618016556
+      },
+      {
+        "executionId": "91573fe6-7331-4833-a180-4c0d78ed1853",
+        "chatSessionId": "sess_e8aa85af-332a-404c-83d9-82037f3b37a7",
+        "timestamp": 1795619774215
       }
     ],
     "1. Progress v2 and migration": [
@@ -85,6 +90,117 @@
         "executionId": "c35abd4d-bed7-4746-a2eb-839b9b6a8613",
         "chatSessionId": "sess_4ef4a072-a8ca-42c6-a703-7a9d45614278",
         "timestamp": 1795618788614
+      }
+    ],
+    "4. Window model": [
+      {
+        "executionId": "9be0db90-82f1-4bfb-b973-0ac31947f3e3",
+        "chatSessionId": "sess_538c41c0-5463-4b38-a98a-f56fc8d56495",
+        "timestamp": 1795619158528
+      },
+      {
+        "executionId": "9be0db90-82f1-4bfb-b973-0ac31947f3e3",
+        "chatSessionId": "sess_538c41c0-5463-4b38-a98a-f56fc8d56495",
+        "timestamp": 1795619302597
+      }
+    ],
+    "5.1 Create `src/os/iconGrid.js` and `src/os/clockText.js`": [
+      {
+        "executionId": "8c5160c4-cc76-4be9-b74f-36149d84f131",
+        "chatSessionId": "sess_e8aa85af-332a-404c-83d9-82037f3b37a7",
+        "timestamp": 1795619469464
+      },
+      {
+        "executionId": "8c5160c4-cc76-4be9-b74f-36149d84f131",
+        "chatSessionId": "sess_e8aa85af-332a-404c-83d9-82037f3b37a7",
+        "timestamp": 1795619501478
+      }
+    ],
+    "5.2 Write tests": [
+      {
+        "executionId": "8c5160c4-cc76-4be9-b74f-36149d84f131",
+        "chatSessionId": "sess_e8aa85af-332a-404c-83d9-82037f3b37a7",
+        "timestamp": 1795619502334
+      },
+      {
+        "executionId": "8c5160c4-cc76-4be9-b74f-36149d84f131",
+        "chatSessionId": "sess_e8aa85af-332a-404c-83d9-82037f3b37a7",
+        "timestamp": 1795619553816
+      }
+    ],
+    "5. Icon grid and clock": [
+      {
+        "executionId": "8c5160c4-cc76-4be9-b74f-36149d84f131",
+        "chatSessionId": "sess_e8aa85af-332a-404c-83d9-82037f3b37a7",
+        "timestamp": 1795619553910
+      }
+    ],
+    "1.2 Update existing progress tests for v2": [
+      {
+        "executionId": "91573fe6-7331-4833-a180-4c0d78ed1853",
+        "chatSessionId": "sess_e8aa85af-332a-404c-83d9-82037f3b37a7",
+        "timestamp": 1795619774342
+      }
+    ],
+    "1.3 Write migration unit tests": [
+      {
+        "executionId": "91573fe6-7331-4833-a180-4c0d78ed1853",
+        "chatSessionId": "sess_e8aa85af-332a-404c-83d9-82037f3b37a7",
+        "timestamp": 1795619774461
+      }
+    ],
+    "1.4 Property tests for migration": [
+      {
+        "executionId": "91573fe6-7331-4833-a180-4c0d78ed1853",
+        "chatSessionId": "sess_e8aa85af-332a-404c-83d9-82037f3b37a7",
+        "timestamp": 1795619774937
+      }
+    ],
+    "3.1 Create `src/game/files.js`": [
+      {
+        "executionId": "91573fe6-7331-4833-a180-4c0d78ed1853",
+        "chatSessionId": "sess_e8aa85af-332a-404c-83d9-82037f3b37a7",
+        "timestamp": 1795619775703
+      }
+    ],
+    "3.2 Write tests": [
+      {
+        "executionId": "91573fe6-7331-4833-a180-4c0d78ed1853",
+        "chatSessionId": "sess_e8aa85af-332a-404c-83d9-82037f3b37a7",
+        "timestamp": 1795619776209
+      }
+    ],
+    "4.1 Create `src/os/windowModel.js`": [
+      {
+        "executionId": "91573fe6-7331-4833-a180-4c0d78ed1853",
+        "chatSessionId": "sess_e8aa85af-332a-404c-83d9-82037f3b37a7",
+        "timestamp": 1795619778362
+      }
+    ],
+    "4.2 Write example tests": [
+      {
+        "executionId": "91573fe6-7331-4833-a180-4c0d78ed1853",
+        "chatSessionId": "sess_e8aa85af-332a-404c-83d9-82037f3b37a7",
+        "timestamp": 1795619778663
+      }
+    ],
+    "4.3 Property tests": [
+      {
+        "executionId": "91573fe6-7331-4833-a180-4c0d78ed1853",
+        "chatSessionId": "sess_e8aa85af-332a-404c-83d9-82037f3b37a7",
+        "timestamp": 1795619778758
+      }
+    ],
+    "6. Checkpoint: pure core": [
+      {
+        "executionId": "8a122bba-2fda-4534-8716-e87cbe56cb24",
+        "chatSessionId": "sess_9aaf0b23-c210-43c7-89e5-8137a59786ad",
+        "timestamp": 1795619940290
+      },
+      {
+        "executionId": "8a122bba-2fda-4534-8716-e87cbe56cb24",
+        "chatSessionId": "sess_9aaf0b23-c210-43c7-89e5-8137a59786ad",
+        "timestamp": 1795620041623
       }
     ]
   }

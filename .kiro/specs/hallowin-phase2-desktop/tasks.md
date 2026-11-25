@@ -8,19 +8,19 @@ Rules for every task:
 - Each new CSS partial is imported by `styles/main.css`.
 ## Tasks
 - [x] 1. Progress v2 and migration
-  - [ ] 1.1 Extend `src/game/progress.js`
+  - [x] 1.1 Extend `src/game/progress.js`
     - `PROGRESS_VERSION = 2`. Add `chapter1Complete` (false) and `chapter1HintLevel` (0) to `defaultProgress`, validation, and `serializeProgress` (fixed key order from design.md).
     - Add pure `migrateProgress(data)`: valid v1 becomes v2 with the new defaults, valid v2 passes, everything else gives defaults. Never throws.
     - `deserializeProgress` uses `migrateProgress`. `loadProgress` uses the migrated result and no longer re-validates the raw JSON separately. Keep the reduced-motion Calm default for missing or corrupt saves.
     - `resetProgressObject` keeps only `calmMode`.
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7_
-  - [ ] 1.2 Update existing progress tests for v2
+  - [x] 1.2 Update existing progress tests for v2
     - `progress.corrupt`, `progress.reset`, `progress.roundtrip`, `progress.calmDefault` tests: change only hard-coded version and field lists. Same checks as before.
     - _Requirements: 12.8, 14.6_
-  - [ ] 1.3 Write migration unit tests
+  - [x] 1.3 Write migration unit tests
     - `tests/progress.migrate.test.js`: a real Phase 1 save (with `tutorialComplete: true`) migrates and keeps values, `null`, arrays, numbers, newer version 3, version 1 with a bad field.
     - _Requirements: 12.3, 12.4_
-  - [ ] 1.4 Property tests for migration
+  - [x] 1.4 Property tests for migration
     - `tests/progress.migrate.property.test.js`: **Property 24**.
     - `tests/progress.v1.property.test.js`: **Property 25**.
     - `tests/progress.reset.v2.property.test.js`: **Property 26**.
@@ -44,36 +44,36 @@ Rules for every task:
     - `tests/puzzle.validate.property.test.js`: **Property 32**.
     - _Requirements: 8.3, 8.8, 10.5_
 - [x] 3. File catalog and open routing
-  - [ ] 3.1 Create `src/game/files.js`
+  - [x] 3.1 Create `src/game/files.js`
     - `FILES`, `getFileStatus`, `routeOpen`, `listFiles`. Pure, never throw.
     - _Requirements: 7.3, 7.6, 7.7, 7.8, 7.10, 11.6_
-  - [ ] 3.2 Write tests
+  - [x] 3.2 Write tests
     - `tests/files.test.js`: statuses before and after `chapter1Complete`, `note.txt` always unlocked, later-phase files unavailable, unknown id, `null` progress.
     - `tests/files.route.property.test.js`: **Property 31**.
     - _Requirements: 7.3, 7.10, 15.3_
-- [ ] 4. Window model
-  - [ ] 4.1 Create `src/os/windowModel.js`
+- [x] 4. Window model
+  - [x] 4.1 Create `src/os/windowModel.js`
     - All functions from design.md, immutable updates, invariants from design.md. Constants `TASKBAR_HEIGHT`, `MIN_W`, `MIN_H`, `STEP`, `CASCADE`.
     - _Requirements: 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.10, 5.11_
-  - [ ] 4.2 Write example tests
+  - [x] 4.2 Write example tests
     - `tests/windowModel.test.js`: cascade positions wrap inside the work area, opening an existing id focuses it, minimize refocuses the next window, close of the last window gives `focusedId: null`, tiny screen shrinks windows, resize from the `n` and `w` edges anchors the opposite edge.
     - _Requirements: 5.x_
-  - [ ] 4.3 Property tests
+  - [x] 4.3 Property tests
     - Define the operation-sequence generator inside each of the four property test files below. Do not create a shared helper file.
     - `tests/windowModel.zorder.property.test.js`: **Property 20**.
     - `tests/windowModel.bounds.property.test.js`: **Property 21**.
     - `tests/windowModel.focus.property.test.js`: **Property 22**.
     - `tests/windowModel.maximize.property.test.js`: **Property 23**.
     - _Requirements: 5.2, 5.3, 5.5, 5.6, 5.7, 5.8, 5.10, 5.11_
-- [ ] 5. Icon grid and clock
-  - [ ] 5.1 Create `src/os/iconGrid.js` and `src/os/clockText.js`
+- [x] 5. Icon grid and clock
+  - [x] 5.1 Create `src/os/iconGrid.js` and `src/os/clockText.js`
     - `moveIndex`, `gridRows`, `formatClock`. Pure.
     - _Requirements: 2.5, 3.4, 7.4_
-  - [ ] 5.2 Write tests
+  - [x] 5.2 Write tests
     - `tests/clockText.test.js`: always "Oct 31", 12-hour and 24-hour, invalid date.
     - `tests/iconGrid.property.test.js`: **Property 29**. Include example checks for column-major order (3 icons, rows 6: Down moves 0 to 1 to 2).
     - _Requirements: 2.5, 3.4_
-- [ ] 6. Checkpoint: pure core
+- [x] 6. Checkpoint: pure core
   - Run `npm test`. All Phase 1 tests and the new pure tests must pass. Ask the user if anything is unclear.
 - [ ] 7. Move Phase 1 helpers and extend shared modules
   - [ ] 7.1 Split `placeholderDesktop.js`
