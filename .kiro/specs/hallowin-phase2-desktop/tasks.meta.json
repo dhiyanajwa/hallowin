@@ -1,0 +1,91 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Extend `src/game/progress.js`": [
+      {
+        "executionId": "096d582c-6205-4100-ae8c-c050663d21be",
+        "chatSessionId": "sess_e5671a9b-dd91-4d45-9251-4985d4c0e949",
+        "timestamp": 1795618016556
+      }
+    ],
+    "1. Progress v2 and migration": [
+      {
+        "executionId": "2973b076-4373-46ac-ba8a-ae79db2fc711",
+        "chatSessionId": "sess_00a2de7e-63f6-4d09-9df7-400ae6f43000",
+        "timestamp": 1795618057402
+      },
+      {
+        "executionId": "2973b076-4373-46ac-ba8a-ae79db2fc711",
+        "chatSessionId": "sess_00a2de7e-63f6-4d09-9df7-400ae6f43000",
+        "timestamp": 1795618197396
+      }
+    ],
+    "2.1 Create `src/game/puzzle.js`": [
+      {
+        "executionId": "089b9512-bfc1-4e3a-ba54-526c9e26665a",
+        "chatSessionId": "sess_74b33117-8a75-4bc6-a39d-f33a426d9963",
+        "timestamp": 1795618284283
+      },
+      {
+        "executionId": "089b9512-bfc1-4e3a-ba54-526c9e26665a",
+        "chatSessionId": "sess_74b33117-8a75-4bc6-a39d-f33a426d9963",
+        "timestamp": 1795618351895
+      }
+    ],
+    "2.2 Create `src/chapters/chapter1.js`": [
+      {
+        "executionId": "089b9512-bfc1-4e3a-ba54-526c9e26665a",
+        "chatSessionId": "sess_74b33117-8a75-4bc6-a39d-f33a426d9963",
+        "timestamp": 1795618352152
+      },
+      {
+        "executionId": "089b9512-bfc1-4e3a-ba54-526c9e26665a",
+        "chatSessionId": "sess_74b33117-8a75-4bc6-a39d-f33a426d9963",
+        "timestamp": 1795618399280
+      }
+    ],
+    "2.3 Write unit tests": [
+      {
+        "executionId": "089b9512-bfc1-4e3a-ba54-526c9e26665a",
+        "chatSessionId": "sess_74b33117-8a75-4bc6-a39d-f33a426d9963",
+        "timestamp": 1795618399442
+      },
+      {
+        "executionId": "089b9512-bfc1-4e3a-ba54-526c9e26665a",
+        "chatSessionId": "sess_74b33117-8a75-4bc6-a39d-f33a426d9963",
+        "timestamp": 1795618483687
+      }
+    ],
+    "2.4 Property tests": [
+      {
+        "executionId": "089b9512-bfc1-4e3a-ba54-526c9e26665a",
+        "chatSessionId": "sess_74b33117-8a75-4bc6-a39d-f33a426d9963",
+        "timestamp": 1795618399855
+      },
+      {
+        "executionId": "089b9512-bfc1-4e3a-ba54-526c9e26665a",
+        "chatSessionId": "sess_74b33117-8a75-4bc6-a39d-f33a426d9963",
+        "timestamp": 1795618483793
+      }
+    ],
+    "2. Output checker and puzzle definitions": [
+      {
+        "executionId": "089b9512-bfc1-4e3a-ba54-526c9e26665a",
+        "chatSessionId": "sess_74b33117-8a75-4bc6-a39d-f33a426d9963",
+        "timestamp": 1795618483889
+      }
+    ],
+    "3. File catalog and open routing": [
+      {
+        "executionId": "c35abd4d-bed7-4746-a2eb-839b9b6a8613",
+        "chatSessionId": "sess_4ef4a072-a8ca-42c6-a703-7a9d45614278",
+        "timestamp": 1795618569618
+      },
+      {
+        "executionId": "c35abd4d-bed7-4746-a2eb-839b9b6a8613",
+        "chatSessionId": "sess_4ef4a072-a8ca-42c6-a703-7a9d45614278",
+        "timestamp": 1795618788614
+      }
+    ]
+  }
+}

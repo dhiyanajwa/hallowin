@@ -1,7 +1,7 @@
 // Progress_Store: saves and loads game progress in localStorage.
 // Pure helpers have no browser references so they import under Node.
 
-export const PROGRESS_VERSION = 1;
+export const PROGRESS_VERSION = 2;
 export const STORAGE_KEY = 'hallowin.progress';
 
 // Fresh-game progress. Returns a new object each call.
@@ -12,6 +12,8 @@ export function defaultProgress(calmMode = false) {
     stickyDismissed: false,
     hintLevel: 0,
     tutorialComplete: false,
+    chapter1Complete: false,
+    chapter1HintLevel: 0,
     calmMode: calmMode === true,
   };
 }
@@ -21,20 +23,66 @@ export function computeDefaultCalmMode(prefersReducedMotion) {
   return prefersReducedMotion === true;
 }
 
-// Check that a value is a complete, valid progress object.
-function isValidProgress(p) {
+const isBool = (v) => typeof v === 'boolean';
+const isHint = (v) => Number.isInteger(v) && v >= 0 && v <= 3;
+
+function isPlainObject(v) {
+  return v !== null && typeof v === 'object' && !Array.isArray(v);
+}
+
+// Valid v1 fields (the Phase 1 shape).
+function hasValidV1Fields(p) {
   return (
-    p !== null &&
-    typeof p === 'object' &&
-    p.version === PROGRESS_VERSION &&
-    typeof p.bootSeen === 'boolean' &&
-    typeof p.stickyDismissed === 'boolean' &&
-    Number.isInteger(p.hintLevel) &&
-    p.hintLevel >= 0 &&
-    p.hintLevel <= 3 &&
-    typeof p.tutorialComplete === 'boolean' &&
-    typeof p.calmMode === 'boolean'
+    isBool(p.bootSeen) &&
+    isBool(p.stickyDismissed) &&
+    isHint(p.hintLevel) &&
+    isBool(p.tutorialComplete) &&
+    isBool(p.calmMode)
   );
+}
+
+// Migrate to v2. Returns null when the data is not a valid v1 or v2 save.
+function tryMigrate(data) {
+  if (!isPlainObject(data)) return null;
+  if (data.version === 1 && hasValidV1Fields(data)) {
+    return {
+      version: PROGRESS_VERSION,
+      bootSeen: data.bootSeen,
+      stickyDismissed: data.stickyDismissed,
+      hintLevel: data.hintLevel,
+      tutorialComplete: data.tutorialComplete,
+      chapter1Complete: false,
+      chapter1HintLevel: 0,
+      calmMode: data.calmMode,
+    };
+  }
+  if (
+    data.version === PROGRESS_VERSION &&
+    hasValidV1Fields(data) &&
+    isBool(data.chapter1Complete) &&
+    isHint(data.chapter1HintLevel)
+  ) {
+    return {
+      version: PROGRESS_VERSION,
+      bootSeen: data.bootSeen,
+      stickyDismissed: data.stickyDismissed,
+      hintLevel: data.hintLevel,
+      tutorialComplete: data.tutorialComplete,
+      chapter1Complete: data.chapter1Complete,
+      chapter1HintLevel: data.chapter1HintLevel,
+      calmMode: data.calmMode,
+    };
+  }
+  return null;
+}
+
+// Pure, never throws: valid v1 -> v2, valid v2 -> v2, anything else -> defaults.
+export function migrateProgress(data) {
+  try {
+    return tryMigrate(data) ?? defaultProgress();
+  } catch {
+    return defaultProgress();
+  }
 }
 
 // Progress object -> JSON string with a fixed key order (stable output).
@@ -45,6 +93,8 @@ export function serializeProgress(progress) {
     stickyDismissed: progress.stickyDismissed,
     hintLevel: progress.hintLevel,
     tutorialComplete: progress.tutorialComplete,
+    chapter1Complete: progress.chapter1Complete,
+    chapter1HintLevel: progress.chapter1HintLevel,
     calmMode: progress.calmMode,
   });
 }
@@ -52,21 +102,11 @@ export function serializeProgress(progress) {
 // JSON string -> progress object. Never throws; returns defaults on bad data.
 export function deserializeProgress(json) {
   try {
-    const data = JSON.parse(json);
-    if (!isValidProgress(data)) return defaultProgress();
-    return {
-      version: data.version,
-      bootSeen: data.bootSeen,
-      stickyDismissed: data.stickyDismissed,
-      hintLevel: data.hintLevel,
-      tutorialComplete: data.tutorialComplete,
-      calmMode: data.calmMode,
-    };
+    return migrateProgress(JSON.parse(json));
   } catch {
     return defaultProgress();
   }
 }
-
 // Pure reset: every field back to default except calmMode.
 export function resetProgressObject(progress) {
   return defaultProgress(progress && progress.calmMode === true);
@@ -98,15 +138,8 @@ export function loadProgress() {
     if (!storage) return fallback;
     const raw = storage.getItem(STORAGE_KEY);
     if (raw === null || raw === undefined) return fallback;
-    const parsed = deserializeProgress(raw);
-    // Corrupt data was replaced by plain defaults; apply the reduced-motion default.
-    let valid = false;
-    try {
-      valid = isValidProgress(JSON.parse(raw));
-    } catch {
-      valid = false;
-    }
-    return valid ? parsed : fallback;
+    // Corrupt or unknown data gets the reduced-motion Calm default.
+    return tryMigrate(JSON.parse(raw)) ?? fallback;
   } catch {
     return fallback;
   }

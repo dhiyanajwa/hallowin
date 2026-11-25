@@ -15,6 +15,8 @@ const progressArb = fc.record({
   stickyDismissed: fc.boolean(),
   hintLevel: fc.integer({ min: 0, max: 3 }),
   tutorialComplete: fc.boolean(),
+  chapter1Complete: fc.boolean(),
+  chapter1HintLevel: fc.integer({ min: 0, max: 3 }),
   calmMode: fc.boolean(),
 });
 

@@ -11,7 +11,7 @@ import {
 // Feature: hallowin-phase1-intro, Property 10: Corrupt or missing saved data falls back to defaults
 // **Validates: Requirements 11.10**
 
-const REQUIRED = ['version', 'bootSeen', 'stickyDismissed', 'hintLevel', 'tutorialComplete', 'calmMode'];
+const REQUIRED = ['version', 'bootSeen', 'stickyDismissed', 'hintLevel', 'tutorialComplete', 'chapter1Complete', 'chapter1HintLevel', 'calmMode'];
 
 const isValidJson = (s) => {
   try {
@@ -25,11 +25,13 @@ const isValidJson = (s) => {
 const invalidJsonArb = fc.string().filter((s) => !isValidJson(s));
 
 const validObjectArb = fc.record({
-  version: fc.constant(1),
+  version: fc.constant(2),
   bootSeen: fc.boolean(),
   stickyDismissed: fc.boolean(),
   hintLevel: fc.integer({ min: 0, max: 3 }),
   tutorialComplete: fc.boolean(),
+  chapter1Complete: fc.boolean(),
+  chapter1HintLevel: fc.integer({ min: 0, max: 3 }),
   calmMode: fc.boolean(),
 });
 

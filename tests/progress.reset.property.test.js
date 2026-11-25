@@ -12,6 +12,8 @@ const progressArb = fc.record({
   stickyDismissed: fc.boolean(),
   hintLevel: fc.integer({ min: 0, max: 3 }),
   tutorialComplete: fc.boolean(),
+  chapter1Complete: fc.boolean(),
+  chapter1HintLevel: fc.integer({ min: 0, max: 3 }),
   calmMode: fc.boolean(),
 });
 
@@ -25,6 +27,8 @@ test('Property 5: reset keeps calmMode and defaults every other field', () => {
         stickyDismissed: false,
         hintLevel: 0,
         tutorialComplete: false,
+        chapter1Complete: false,
+        chapter1HintLevel: 0,
         calmMode: progress.calmMode,
       });
     }),
