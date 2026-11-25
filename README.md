@@ -31,7 +31,7 @@ The game uses ES modules and a Web Worker, and browsers block both on
 `file://` pages. Opening `index.html` directly from disk will not run the
 game.
 
-The live demo link is to be added.
+Live demo: https://dhiyanajwa.github.io/hallowin/
 
 ## Tests
 

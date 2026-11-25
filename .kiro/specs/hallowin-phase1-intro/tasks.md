@@ -252,7 +252,7 @@ Each property test goes in its own file under `tests/`, so tasks in the same wav
     - Mount the controls on each screen and connect boot to lock to sticky to tutorial to success to desktop.
     - _Requirements: 1.1, 3.1, 3.4, 10.5, 11.3, 11.4, 11.5, 11.10, 13.1, 13.2_
 
-- [ ] 13. Documentation, credits, and deployment
+- [x] 13. Documentation, credits, and deployment
   - [x] 13.1 Update `README.md`
     - Describe how to run the game from a local static server (for example `npx serve` or `python -m http.server`) and `npm test`. Explain that ES modules and Web Workers do not work from `file://`, so opening `index.html` directly will not run the game.
     - Add a Credits section for every sound and image: the Success_Chime is synthesized in code, and the logo and avatar are self-made SVGs. List any fonts used and their licenses.
@@ -260,13 +260,13 @@ Each property test goes in its own file under `tests/`, so tasks in the same wav
     - State that no Microsoft branding is used.
     - _Requirements: 5.19, 9.8, 13.1, 13.2, 13.4, 13.5, 13.6_
 
-  - [-] 13.2 Deploy as a static site on GitHub Pages
+  - [x] 13.2 Deploy as a static site on GitHub Pages
     - Add `.github/workflows/pages.yml` that publishes the repository root as a static site (no build step) using the official GitHub Pages actions.
     - Confirm all asset, worker, and module paths are relative so the game works under the `/<repo>/` sub-path.
     - After the first deployment, record the live URL in `README.md`.
     - _Requirements: 13.1, 13.2, 13.3_
 
-- [~] 14. Manual QA in a real browser
+- [x] 14. Manual QA in a real browser
   - Run the game from a local static server (and the deployed URL once available) in a real desktop browser, and record results in `docs/manual-qa.md`.
   - Requirement 5.18: reload the page after Pyodide has loaded once and confirm Pyodide loads from the browser cache. Trigger a timeout (`while True: pass`) and confirm the replacement worker loads from cache.
   - Requirement 5.19: run `x = 5`, then run `print(x)` and expect a `NameError`. Run `import math`, then `print(math)` in a second run and expect a `NameError`.
@@ -277,7 +277,7 @@ Each property test goes in its own file under `tests/`, so tasks in the same wav
   - Keyboard-only: complete the whole intro without a mouse, check focus indicators, focus trapping in the note, and Tab order.
   - _Requirements: 1.1, 1.2, 1.3, 1.5, 3.4, 5.18, 5.19, 9.1, 9.3, 10.4, 10.6, 11.3, 11.4, 11.5, 11.8, 11.9, 12.1, 12.2, 12.3_
 
-- [~] 15. Final checkpoint - Ensure all tests pass
+- [x] 15. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 ## Notes
 
