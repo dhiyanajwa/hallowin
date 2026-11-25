@@ -1,0 +1,132 @@
+// Entry point: loads progress, applies Calm Mode, and routes between screens.
+// Flow: boot -> lock -> sticky note -> tutorial -> success -> desktop.
+import { initCalmMode, isCalmMode, mountControls, unmountControls } from './os/controls.js';
+import { createScareGate, setScareGate } from './game/scares.js';
+import { PythonRunner } from './game/pythonRunner.js';
+import { getSharedLiveRegion } from './game/liveRegion.js';
+import { loadProgress } from './game/progress.js';
+import { showBootScreen } from './os/boot.js';
+import { mountLockScreen } from './os/lockscreen.js';
+import { showStickyNote } from './apps/notes.js';
+import { showTutorialProblem, connectRunner, connectHints } from './chapters/tutorial.js';
+import { mountPlaceholderDesktop, runSuccessTransition } from './os/placeholderDesktop.js';
+
+const root = document.getElementById('root');
+const live = getSharedLiveRegion(document);
+const announce = (text) => live.announce(text);
+
+// Calm Mode (saved value or reduced-motion default) is applied before any screen renders.
+// If storage is unavailable or corrupt, loadProgress returns defaults.
+initCalmMode();
+
+// One scare gate for the whole session, installed before the Boot_Screen registers scares.
+const gate = createScareGate({ isCalmMode });
+setScareGate(gate);
+
+// One runner. Pyodide starts loading now, so it is usually ready by the tutorial.
+const runner = new PythonRunner();
+runner.start().catch(() => {
+  // Load failures show in the tutorial through the runner status ('load-error').
+});
+
+// Tracks what is on screen so a reset can tear it down.
+let teardown = () => {};
+
+function resetToBoot() {
+  teardown();
+  teardown = () => {};
+  root.replaceChildren();
+  start();
+}
+
+function mountScreenControls(container) {
+  const bar = mountControls(container, { onReset: resetToBoot });
+  return () => unmountControls(bar);
+}
+
+function showDesktop() {
+  const desktop = mountPlaceholderDesktop(root);
+  const unmount = mountScreenControls(desktop.controlsHost);
+  teardown = () => {
+    unmount();
+    desktop.destroy();
+  };
+}
+
+function showBoot() {
+  const boot = showBootScreen(root, { onDone: () => showLock() });
+  const unmount = mountScreenControls(boot.controlsHost);
+  teardown = () => {
+    boot.destroy();
+    unmount();
+  };
+}
+
+function showLock() {
+  teardown();
+  root.replaceChildren();
+  const lock = mountLockScreen(root, { isCalmMode });
+  const unmountControlsBar = mountScreenControls(lock.element);
+  let connection = null;
+  let tutorial = null;
+  let note = null;
+
+  teardown = () => {
+    if (connection) connection.dispose();
+    if (tutorial) tutorial.close();
+    if (note && note.element.isConnected) note.element.remove();
+    unmountControlsBar();
+    lock.destroy();
+  };
+
+  const showTutorial = () => {
+    lock.passwordArea.replaceChildren(); // the tutorial replaces the password box
+    tutorial = showTutorialProblem({
+      parent: lock.passwordArea,
+      noteKeystroke: () => gate.noteKeystroke(),
+      onRun: (code) => connection.run(code),
+      onHint: () => {},
+    });
+    connection = connectRunner(tutorial, runner, {
+      announce,
+      onSuccess: () => {
+        const { desktop, done } = runSuccessTransition({
+          root,
+          lockScreenEl: lock.element,
+          feedbackEl: tutorial.feedback,
+          announce,
+        });
+        const unmountDesktop = mountScreenControls(desktop.controlsHost);
+        const oldTeardown = teardown;
+        teardown = () => {
+          oldTeardown();
+          unmountDesktop();
+          desktop.destroy();
+        };
+        // Stop the lock screen clock once the fade has removed it.
+        done.then(() => lock.destroy());
+      },
+      doc: document,
+    });
+    connectHints(tutorial, { announce, doc: document });
+  };
+
+  if (loadProgress().stickyDismissed) {
+    showTutorial();
+  } else {
+    note = showStickyNote({ parent: lock.element, onDismiss: showTutorial });
+  }
+}
+
+function start() {
+  const progress = loadProgress();
+  if (progress.tutorialComplete) {
+    showDesktop();
+  } else if (progress.bootSeen) {
+    showLock();
+  } else {
+    showBoot();
+  }
+}
+
+start();

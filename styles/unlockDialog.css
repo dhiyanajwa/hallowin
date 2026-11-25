@@ -1,0 +1,85 @@
+/* Unlock_Dialog: shared "Access Denied" dialog */
+.unlock-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(560px, 92vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 20px 24px;
+  background: #1b1b24;
+  color: #f2f2f2;
+  border: 2px solid #c0392b;
+  border-radius: 8px;
+  font-size: 1rem;
+  z-index: 100;
+}
+
+.unlock-dialog__title {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+  color: #ff8a80;
+}
+
+.unlock-dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Tutorial_Problem content */
+.tutorial {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tutorial__prompt {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.tutorial__code-box {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 7rem;
+  padding: 10px;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #f2f2f2;
+  background: #0f0f15;
+  border: 1px solid #8a8aa0;
+  border-radius: 4px;
+  resize: vertical;
+}
+
+.tutorial__buttons {
+  display: flex;
+  gap: 12px;
+}
+
+.tutorial__buttons button {
+  padding: 8px 16px;
+  font-size: 1rem;
+  color: #f2f2f2;
+  background: #2d2d3d;
+  border: 1px solid #8a8aa0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.tutorial__buttons button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.tutorial__status,
+.tutorial__feedback {
+  margin: 0;
+  min-height: 1.5em;
+  font-size: 1rem;
+}

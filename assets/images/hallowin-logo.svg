@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-labelledby="t">
+  <title id="t">HalloWin logo</title>
+  <!-- Original logo: an orange pumpkin-like window with four panes -->
+  <rect x="8" y="8" width="104" height="104" rx="22" fill="#ff8a1f"/>
+  <rect x="24" y="26" width="30" height="30" rx="5" fill="#0b0f1a"/>
+  <rect x="66" y="26" width="30" height="30" rx="5" fill="#0b0f1a"/>
+  <rect x="24" y="66" width="30" height="30" rx="5" fill="#0b0f1a"/>
+  <rect x="66" y="66" width="30" height="30" rx="5" fill="#0b0f1a"/>
+  <path d="M60 14 q4 -10 14 -10" fill="none" stroke="#3fae5a" stroke-width="5" stroke-linecap="round"/>
+</svg>

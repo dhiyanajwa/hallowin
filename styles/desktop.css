@@ -1,0 +1,13 @@
+/* Placeholder_Desktop: empty background only (no icons, taskbar, or start menu) */
+.placeholder-desktop {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #1b3a6b 0%, #0e1f3d 55%, #0b0f1a 100%);
+  color: var(--text);
+}
+
+.desktop-controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}

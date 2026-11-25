@@ -1,0 +1,865 @@
+{
+  "pbtResults": {
+    "3.4 Write property test for corrupt or missing data": {
+      "status": "passed",
+      "lastRunTimestamp": 1795612958784
+    },
+    "3.2 Write property test for round-trip and idempotent save": {
+      "status": "passed",
+      "lastRunTimestamp": 1795612962193
+    },
+    "3.3 Write property test for reset": {
+      "status": "passed",
+      "lastRunTimestamp": 1795612980509
+    },
+    "2.3 Write property test for answer classification": {
+      "status": "passed",
+      "lastRunTimestamp": 1795612982570
+    },
+    "4.3 Write property test and boundary examples for typing suppression": {
+      "status": "passed",
+      "lastRunTimestamp": 1795613046100
+    },
+    "3.5 Write property test for the Calm Mode default": {
+      "status": "passed",
+      "lastRunTimestamp": 1795613056023
+    },
+    "9.2 Write property test for hint progression": {
+      "status": "passed",
+      "lastRunTimestamp": 1795613476843
+    },
+    "9.3 Write property test for error feedback": {
+      "status": "passed",
+      "lastRunTimestamp": 1795613477706
+    },
+    "6.6 Write property test for restart and Run disabling": {
+      "status": "passed",
+      "lastRunTimestamp": 1795613606793
+    },
+    "6.3 Write property tests for pass-through and the execution budget": {
+      "status": "passed",
+      "lastRunTimestamp": 1795613607258
+    },
+    "6.4 Write property test for stale run IDs": {
+      "status": "passed",
+      "lastRunTimestamp": 1795613610469
+    },
+    "6.5 Write property test for the output cap": {
+      "status": "passed",
+      "lastRunTimestamp": 1795613610922
+    },
+    "10.8 Write property tests for Code_Box behavior": {
+      "status": "passed",
+      "lastRunTimestamp": 1795614189396
+    },
+    "10.9 Write property test for run forwarding": {
+      "status": "passed",
+      "lastRunTimestamp": 1795614299050
+    }
+  },
+  "executionHistory": {
+    "1.1 Create package.json, folder skeleton, index.html, and base stylesheet": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607298009
+      },
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607312457
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795608041206
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795608052098
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795612711944
+      }
+    ],
+    "1.2 Write unit test for package.json test script": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607298715
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795612717769
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795612873581
+      }
+    ],
+    "2.1 Create `src/game/answerChecker.js`": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607298847
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795612717861
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795612873836
+      }
+    ],
+    "2.2 Write unit tests for the Answer_Checker": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607298926
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795612880662
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795612997767
+      }
+    ],
+    "2.3 Write property test for answer classification": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607299025
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795612880758
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795612998071
+      }
+    ],
+    "3.1 Create `src/game/progress.js`": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607299090
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795612718616
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795612874655
+      }
+    ],
+    "3.2 Write property test for round-trip and idempotent save": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607299187
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795612881167
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795612998834
+      }
+    ],
+    "3.3 Write property test for reset": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607299250
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795612881612
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795612999305
+      }
+    ],
+    "3.4 Write property test for corrupt or missing data": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607299324
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795612882112
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613000103
+      }
+    ],
+    "3.5 Write property test for the Calm Mode default": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607299389
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613000667
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613069279
+      }
+    ],
+    "4.1 Create `src/game/scares.js`": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607299451
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795612719030
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795612874986
+      }
+    ],
+    "4.2 Write property test for Calm Mode suppression": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607299514
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613001452
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613068383
+      }
+    ],
+    "4.3 Write property test and boundary examples for typing suppression": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607299579
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613002222
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613068665
+      }
+    ],
+    "5. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607299647
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613074539
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613111846
+      }
+    ],
+    "6.1 Create the worker and its output-capture helper": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607299709
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613118672
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613246083
+      }
+    ],
+    "6.2 Create `src/game/pythonRunner.js`": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607299773
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613251699
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613492296
+      }
+    ],
+    "6.3 Write property tests for pass-through and the execution budget": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607299841
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613503534
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613628927
+      }
+    ],
+    "6.4 Write property test for stale run IDs": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607299905
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613503810
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613629228
+      }
+    ],
+    "6.5 Write property test for the output cap": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607299973
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613504625
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613629930
+      }
+    ],
+    "6.6 Write property test for restart and Run disabling": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607300034
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613505272
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613630679
+      }
+    ],
+    "6.7 Write unit tests for the output capture boundary": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607300107
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613252494
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613490884
+      }
+    ],
+    "7. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607300175
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613635890
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613804313
+      }
+    ],
+    "8.1 Create focus-trap, live-region, and `src/game/unlockDialog.js`": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607300248
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613118905
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613245542
+      }
+    ],
+    "8.2 Write property tests for focus trap and live region": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607300311
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613253026
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613491549
+      }
+    ],
+    "9.1 Create pure logic in `src/chapters/tutorial.js`": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607300373
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613119419
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613246640
+      }
+    ],
+    "9.2 Write property test for hint progression": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607300439
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613253807
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613490221
+      }
+    ],
+    "9.3 Write property test for error feedback": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607300505
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613254142
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613489659
+      }
+    ],
+    "10.1 Create the Boot_Screen in `src/os/boot.js`": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607300568
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613809059
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613969844
+      }
+    ],
+    "10.2 Create the Lock_Screen in `src/os/lockscreen.js`": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607300632
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613809870
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613970641
+      }
+    ],
+    "10.3 Create the Sticky_Note in `src/apps/notes.js`": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607300702
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613810700
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613971427
+      }
+    ],
+    "10.4 Build the Code_Box and key handling in `src/chapters/tutorial.js`": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607300763
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613979556
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795614114239
+      }
+    ],
+    "10.5 Wire Run to PythonRunner with loading, running, and error states in `src/chapters/tutorial.js`": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607300832
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795614120726
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795614206960
+      }
+    ],
+    "10.6 Add feedback messages, hints, and hint persistence in `src/chapters/tutorial.js`": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607300906
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795614211597
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795614313980
+      }
+    ],
+    "10.7 Implement the success transition and Placeholder_Desktop": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607301025
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795614320670
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795614426705
+      }
+    ],
+    "10.8 Write property tests for Code_Box behavior": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607301092
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795614121016
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795614206467
+      }
+    ],
+    "10.9 Write property test for run forwarding": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607301160
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795614212041
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795614314836
+      }
+    ],
+    "10.10 Write unit tests for screen logic": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607301231
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795614578939
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795614684975
+      }
+    ],
+    "11.1 Create the shared controls in `src/os/controls.js`": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607301293
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613811489
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613972234
+      }
+    ],
+    "11.2 Add accessibility styles in `styles/a11y.css`": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607301362
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795614321218
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795614427498
+      }
+    ],
+    "12.1 Implement `src/main.js`": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607301429
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795614434420
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795614571641
+      }
+    ],
+    "13.1 Update `README.md`": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607301501
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613811934
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613973050
+      }
+    ],
+    "13.2 Deploy as a static site on GitHub Pages": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607301571
+      },
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795614579029
+      }
+    ],
+    "14. Manual QA in a real browser": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607301646
+      }
+    ],
+    "15. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "bb13f3c4-0a62-465f-8a86-a8e372e74343",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795607301708
+      }
+    ],
+    "1. Set up project structure and test tooling": [
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795612873658
+      }
+    ],
+    "2. Implement the Answer_Checker": [
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795612998155
+      }
+    ],
+    "4. Implement the scare gate": [
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613068733
+      }
+    ],
+    "3. Implement the Progress_Store": [
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613069357
+      }
+    ],
+    "9. Implement tutorial chapter logic": [
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613490294
+      }
+    ],
+    "8. Implement the shared Unlock_Dialog": [
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613491658
+      }
+    ],
+    "6. Implement the Python worker and runner": [
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795613630775
+      }
+    ],
+    "11. Implement Calm Mode, reset, and accessibility": [
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795614427551
+      }
+    ],
+    "12. Wire everything together": [
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795614571721
+      }
+    ],
+    "10. Implement the UI screens": [
+      {
+        "executionId": "6ecef103-15af-453c-ac49-a1fe57b613c7",
+        "chatSessionId": "sess_35e87b2a-4b7d-4e5c-b941-3c1008f8f09a",
+        "timestamp": 1795614685035
+      }
+    ]
+  }
+}

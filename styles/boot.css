@@ -1,0 +1,71 @@
+/* Boot screen */
+.boot-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  min-height: 100vh;
+  background: #000;
+  color: var(--text);
+}
+
+.boot-logo-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+}
+
+.boot-logo-area[hidden] {
+  display: none;
+}
+
+.boot-logo {
+  width: 120px;
+  height: 120px;
+}
+
+.boot-title {
+  margin: 0;
+  font-size: 1.5rem;
+  letter-spacing: 0.1em;
+}
+
+/* Spinner loading indicator */
+.boot-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--text-muted);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: boot-spin 1s linear infinite;
+}
+
+@keyframes boot-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Flicker effect, only applied through the scare gate */
+.boot-flicker {
+  animation: boot-flicker 0.4s steps(2, end) 1;
+}
+
+@keyframes boot-flicker {
+  0% { opacity: 1; }
+  25% { opacity: 0.2; }
+  50% { opacity: 1; }
+  75% { opacity: 0.4; }
+  100% { opacity: 1; }
+}
+
+.boot-controls {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  display: flex;
+  gap: 0.75rem;
+}

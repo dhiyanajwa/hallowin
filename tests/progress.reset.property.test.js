@@ -1,0 +1,33 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fc from 'fast-check';
+import { PROGRESS_VERSION, resetProgressObject } from '../src/game/progress.js';
+
+// Feature: hallowin-phase1-intro, Property 5: Reset preserves Calm Mode only
+// **Validates: Requirements 11.8, 11.9**
+
+const progressArb = fc.record({
+  version: fc.constant(PROGRESS_VERSION),
+  bootSeen: fc.boolean(),
+  stickyDismissed: fc.boolean(),
+  hintLevel: fc.integer({ min: 0, max: 3 }),
+  tutorialComplete: fc.boolean(),
+  calmMode: fc.boolean(),
+});
+
+test('Property 5: reset keeps calmMode and defaults every other field', () => {
+  fc.assert(
+    fc.property(progressArb, (progress) => {
+      const reset = resetProgressObject(progress);
+      assert.deepEqual(reset, {
+        version: PROGRESS_VERSION,
+        bootSeen: false,
+        stickyDismissed: false,
+        hintLevel: 0,
+        tutorialComplete: false,
+        calmMode: progress.calmMode,
+      });
+    }),
+    { numRuns: 100 },
+  );
+});

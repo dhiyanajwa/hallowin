@@ -1,0 +1,73 @@
+/* Lock_Screen */
+.lock-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  background: linear-gradient(160deg, #1a2342 0%, #0b0f1a 70%);
+  color: var(--text);
+  text-align: center;
+}
+
+.lock-clock {
+  font-size: 4rem;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.lock-avatar {
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+}
+
+.lock-name {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.lock-password-area {
+  width: min(100%, 560px);
+}
+
+.lock-password-box {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: 280px;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--text-muted);
+  border-radius: 6px;
+  font-size: 1rem;
+  text-align: left;
+}
+
+.lock-password-placeholder {
+  color: var(--text-muted);
+}
+
+.lock-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.2em;
+  background: var(--text);
+  animation: lock-blink 1s steps(1, end) infinite;
+}
+
+/* Calm Mode: one blink every 2 seconds, never faster than 1 per second */
+.lock-screen.calm .lock-cursor {
+  animation-duration: 2s;
+}
+
+@keyframes lock-blink {
+  0%, 50% { opacity: 1; }
+  50.01%, 100% { opacity: 0; }
+}

@@ -1,0 +1,62 @@
+/* Per-screen partials */
+@import url("boot.css");
+@import url("lockscreen.css");
+@import url("notes.css");
+@import url("unlockDialog.css");
+@import url("desktop.css");
+@import url("controls.css");
+@import url("a11y.css");
+
+/* Base variables: high-contrast palette (text on bg is well above 4.5:1) */
+:root {
+  --bg: #0b0f1a;
+  --bg-panel: #151b2e;
+  --text: #f2f5fa;
+  --text-muted: #c3cbdb;
+  --accent: #6cb6ff;
+  --danger: #ff8a8a;
+  --focus: #ffd24a;
+  --font-body: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font-mono: Consolas, "Courier New", monospace;
+  --font-size-body: 1rem; /* 16px */
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+#root {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* Visually hidden, still read by assistive technology */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

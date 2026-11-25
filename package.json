@@ -1,0 +1,13 @@
+{
+  "name": "hallowin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HalloWin: an educational horror game that teaches Python in a fake OS.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "fast-check": "^3.23.2"
+  }
+}
