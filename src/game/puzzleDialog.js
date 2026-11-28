@@ -125,6 +125,7 @@ export function openPuzzleDialog({
     doc,
     check: (stdout) => checkOutput(stdout, definition.expectedOutput),
     wrongText: definition.wrongText || FEEDBACK.wrong,
+    successText: definition.successText,
     onSuccess: (stdout) => {
       if (disposed || solved) return;
       solved = true;

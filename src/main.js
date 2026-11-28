@@ -1,6 +1,6 @@
 // Entry point: loads progress, applies Calm Mode, and routes between screens.
 // Flow: boot -> lock -> sticky note -> tutorial -> success -> desktop.
-import { initCalmMode, isCalmMode, mountControls, unmountControls } from './os/controls.js';
+import { initCalmMode, isCalmMode, onCalmModeChange, mountControls, unmountControls } from './os/controls.js';
 import { createScareGate, setScareGate } from './game/scares.js';
 import { PythonRunner } from './game/pythonRunner.js';
 import { getSharedLiveRegion } from './game/liveRegion.js';
@@ -10,19 +10,8 @@ import { mountLockScreen } from './os/lockscreen.js';
 import { showStickyNote } from './apps/notes.js';
 import { showTutorialProblem, connectRunner, connectHints } from './chapters/tutorial.js';
 import { runSuccessTransition } from './os/successTransition.js';
-
-// Interim minimal desktop until the real Desktop (task 10.3) replaces it.
-// Returns { element, controlsHost, destroy }.
-function mountDesktop(parent) {
-  const screen = document.createElement('section');
-  screen.className = 'desktop-shell';
-  screen.setAttribute('aria-label', 'Desktop');
-  const controlsHost = document.createElement('div');
-  controlsHost.className = 'desktop-controls';
-  screen.append(controlsHost);
-  parent.append(screen);
-  return { element: screen, controlsHost, destroy: () => screen.remove() };
-}
+import { mountDesktop as mountRealDesktop } from './os/desktop.js';
+import { installAtmosphere } from './os/atmosphere.js';
 
 const root = document.getElementById('root');
 const live = getSharedLiveRegion(document);
@@ -31,6 +20,9 @@ const announce = (text) => live.announce(text);
 // Calm Mode (saved value or reduced-motion default) is applied before any screen renders.
 // If storage is unavailable or corrupt, loadProgress returns defaults.
 initCalmMode();
+
+// Every keystroke feeds the Scare_Gate typing window (Requirement 13.3).
+document.addEventListener('keydown', () => gate.noteKeystroke());
 
 // One scare gate for the whole session, installed before the Boot_Screen registers scares.
 const gate = createScareGate({ isCalmMode });
@@ -52,6 +44,31 @@ function resetToBoot() {
   start();
 }
 
+// Mounts the real Desktop plus the Wallpaper_Scare. destroy() also stops the
+// atmosphere (timers, toast, dimming); the desktop clears windows, timers, listeners.
+function mountDesktop(parent) {
+  let atmosphere = null;
+  const desktop = mountRealDesktop(parent, {
+    announce,
+    onReset: resetToBoot,
+    noteKeystroke: () => gate.noteKeystroke(),
+    runner,
+    requestWallpaperScare: () => atmosphere && atmosphere.requestWallpaperScare(),
+  });
+  atmosphere = installAtmosphere({
+    dimEl: desktop.dimEl,
+    toastHost: desktop.toastHost,
+    announce,
+    onCalmModeChange,
+  });
+  const destroyDesktop = desktop.destroy;
+  desktop.destroy = () => {
+    atmosphere.destroy();
+    destroyDesktop();
+  };
+  return desktop;
+}
+
 function mountScreenControls(container) {
   const bar = mountControls(container, { onReset: resetToBoot });
   return () => unmountControls(bar);
@@ -59,11 +76,7 @@ function mountScreenControls(container) {
 
 function showDesktop() {
   const desktop = mountDesktop(root);
-  const unmount = mountScreenControls(desktop.controlsHost);
-  teardown = () => {
-    unmount();
-    desktop.destroy();
-  };
+  teardown = () => desktop.destroy();
 }
 
 function showBoot() {
@@ -110,11 +123,9 @@ function showLock() {
           feedbackEl: tutorial.feedback,
           announce,
         });
-        const unmountDesktop = mountScreenControls(desktop.controlsHost);
         const oldTeardown = teardown;
         teardown = () => {
           oldTeardown();
-          unmountDesktop();
           desktop.destroy();
         };
         // Stop the lock screen clock once the fade has removed it.

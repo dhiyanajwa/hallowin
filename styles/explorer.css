@@ -1,0 +1,57 @@
+/* File Explorer and Recycle Bin window content. */
+.explorer {
+  padding: 8px;
+  color: var(--text);
+}
+
+.explorer__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.explorer__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  cursor: default;
+  user-select: none;
+}
+
+.explorer__item:hover {
+  background: rgba(108, 182, 255, 0.12);
+}
+
+.explorer__item.is-selected {
+  background: rgba(108, 182, 255, 0.22);
+  border-color: var(--accent);
+}
+
+.explorer__item:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.explorer__icon {
+  font-size: 1.25rem;
+}
+
+.explorer__name {
+  flex: 1;
+}
+
+.explorer__status {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.explorer__empty {
+  margin: 0;
+  padding: 24px 12px;
+  color: var(--text-muted);
+  text-align: center;
+}

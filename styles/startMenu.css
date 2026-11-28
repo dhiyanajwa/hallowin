@@ -1,0 +1,131 @@
+/* Start_Menu: popup above the 48px Taskbar. Text is 16px, 4.5:1 or better. */
+
+.start-menu {
+  position: fixed;
+  left: 50%;
+  bottom: 56px; /* 48px taskbar + 8px gap */
+  transform: translateX(-50%);
+  z-index: 900;
+  box-sizing: border-box;
+  width: min(480px, calc(100vw - 16px));
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+  padding: 16px;
+  background: #151b2e;
+  color: var(--text, #f2f5fa);
+  border: 1px solid #3a4666;
+  border-radius: 12px;
+  font-size: 1rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+}
+
+.start-menu[hidden] {
+  display: none;
+}
+
+.start-menu__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.start-menu__logo {
+  width: 24px;
+  height: 24px;
+}
+
+.start-menu__heading {
+  margin: 12px 0 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-muted, #c3cbdb);
+}
+
+.start-menu__pinned {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.start-menu__app,
+.start-menu__file {
+  font: inherit;
+  font-size: 1rem;
+  color: var(--text, #f2f5fa);
+  background: #1c2236;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.start-menu__app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 8px;
+}
+
+.start-menu__glyph {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.start-menu__recommended {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.start-menu__file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.start-menu__file-name {
+  flex: 1;
+}
+
+.start-menu__file-status {
+  color: var(--text-muted, #c3cbdb);
+}
+
+.start-menu__app:hover,
+.start-menu__file:hover {
+  background: #2a3454;
+  border-color: #3a4666;
+}
+
+.start-menu__app:focus-visible,
+.start-menu__file:focus-visible {
+  outline: 3px solid var(--focus, #ffd24a);
+  outline-offset: 2px;
+}
+
+.start-menu__footer {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #3a4666;
+}
+
+/* Shared_Controls are position: fixed by default; place them in the footer. */
+.start-menu .shared-controls {
+  position: static;
+  justify-content: flex-start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .start-menu * {
+    transition: none;
+    animation: none;
+  }
+}

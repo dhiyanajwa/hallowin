@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Dark blue wallpaper with soft moonlit shapes">
+  <!-- Original HalloWin artwork: night sky, soft moon glow, layered hills. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b3a6b"/>
+      <stop offset="0.55" stop-color="#0e1f3d"/>
+      <stop offset="1" stop-color="#0b0f1a"/>
+    </linearGradient>
+    <radialGradient id="moonGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#9cc4ff" stop-opacity="0.45"/>
+      <stop offset="0.5" stop-color="#4a7fd0" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#1b3a6b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hillBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16294f"/>
+      <stop offset="1" stop-color="#0d1a33"/>
+    </linearGradient>
+    <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#101d3a"/>
+      <stop offset="1" stop-color="#080c16"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <circle cx="1450" cy="300" r="380" fill="url(#moonGlow)"/>
+  <circle cx="1450" cy="300" r="72" fill="#dbe8ff" fill-opacity="0.85"/>
+  <circle cx="1424" cy="282" r="14" fill="#b9cdee" fill-opacity="0.5"/>
+  <circle cx="1472" cy="322" r="10" fill="#b9cdee" fill-opacity="0.4"/>
+  <g fill="#cfe0ff" fill-opacity="0.55">
+    <circle cx="260" cy="140" r="2"/>
+    <circle cx="520" cy="90" r="1.5"/>
+    <circle cx="780" cy="210" r="2"/>
+    <circle cx="1020" cy="120" r="1.5"/>
+    <circle cx="1180" cy="60" r="2"/>
+    <circle cx="1700" cy="130" r="2"/>
+    <circle cx="1840" cy="260" r="1.5"/>
+    <circle cx="140" cy="330" r="1.5"/>
+  </g>
+  <path d="M0 760 C 260 650 520 700 780 740 C 1060 780 1320 640 1600 690 C 1740 716 1840 740 1920 720 L1920 1080 L0 1080 Z" fill="url(#hillBack)"/>
+  <path d="M0 880 C 300 800 560 860 860 880 C 1180 902 1460 800 1920 870 L1920 1080 L0 1080 Z" fill="url(#hillFront)"/>
+</svg>

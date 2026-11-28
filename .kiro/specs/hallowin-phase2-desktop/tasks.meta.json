@@ -343,6 +343,295 @@
         "chatSessionId": "sess_8de5d022-454c-4d3e-8def-698d22d9b5f5",
         "timestamp": 1795620836707
       }
+    ],
+    "10.1 Create `src/os/taskbar.js` and `styles/taskbar.css`": [
+      {
+        "executionId": "47188805-c1d0-4c77-ad4e-bede2c393613",
+        "chatSessionId": "sess_e9a265e3-edc1-4122-845c-8c303248c7eb",
+        "timestamp": 1795621699750
+      },
+      {
+        "executionId": "47188805-c1d0-4c77-ad4e-bede2c393613",
+        "chatSessionId": "sess_e9a265e3-edc1-4122-845c-8c303248c7eb",
+        "timestamp": 1795621798110
+      }
+    ],
+    "10.2 Create `src/os/startMenu.js` and `styles/startMenu.css`": [
+      {
+        "executionId": "47188805-c1d0-4c77-ad4e-bede2c393613",
+        "chatSessionId": "sess_e9a265e3-edc1-4122-845c-8c303248c7eb",
+        "timestamp": 1795621700470
+      },
+      {
+        "executionId": "47188805-c1d0-4c77-ad4e-bede2c393613",
+        "chatSessionId": "sess_e9a265e3-edc1-4122-845c-8c303248c7eb",
+        "timestamp": 1795621798896
+      }
+    ],
+    "10.3 Create `src/os/desktop.js`, `styles/desktop.css`, and `assets/images/wallpaper.svg`": [
+      {
+        "executionId": "47188805-c1d0-4c77-ad4e-bede2c393613",
+        "chatSessionId": "sess_e9a265e3-edc1-4122-845c-8c303248c7eb",
+        "timestamp": 1795621807477
+      },
+      {
+        "executionId": "47188805-c1d0-4c77-ad4e-bede2c393613",
+        "chatSessionId": "sess_e9a265e3-edc1-4122-845c-8c303248c7eb",
+        "timestamp": 1795621967817
+      }
+    ],
+    "10.4 Write fake-DOM tests": [
+      {
+        "executionId": "47188805-c1d0-4c77-ad4e-bede2c393613",
+        "chatSessionId": "sess_e9a265e3-edc1-4122-845c-8c303248c7eb",
+        "timestamp": 1795621973537
+      },
+      {
+        "executionId": "47188805-c1d0-4c77-ad4e-bede2c393613",
+        "chatSessionId": "sess_e9a265e3-edc1-4122-845c-8c303248c7eb",
+        "timestamp": 1795622212992
+      }
+    ],
+    "10. Desktop shell, taskbar, and start menu": [
+      {
+        "executionId": "47188805-c1d0-4c77-ad4e-bede2c393613",
+        "chatSessionId": "sess_e9a265e3-edc1-4122-845c-8c303248c7eb",
+        "timestamp": 1795622213078
+      }
+    ],
+    "11.1 Add `renderNotes` to `src/apps/notes.js`": [
+      {
+        "executionId": "b43ab27a-08ba-4920-9688-6cd2fd77e5c4",
+        "chatSessionId": "sess_e90120d0-b6cb-46b9-b330-9f64399a993f",
+        "timestamp": 1795622480740
+      },
+      {
+        "executionId": "b43ab27a-08ba-4920-9688-6cd2fd77e5c4",
+        "chatSessionId": "sess_e90120d0-b6cb-46b9-b330-9f64399a993f",
+        "timestamp": 1795622585551
+      }
+    ],
+    "11.2 Create `src/apps/explorer.js` and `styles/explorer.css`": [
+      {
+        "executionId": "b43ab27a-08ba-4920-9688-6cd2fd77e5c4",
+        "chatSessionId": "sess_e90120d0-b6cb-46b9-b330-9f64399a993f",
+        "timestamp": 1795622481460
+      },
+      {
+        "executionId": "b43ab27a-08ba-4920-9688-6cd2fd77e5c4",
+        "chatSessionId": "sess_e90120d0-b6cb-46b9-b330-9f64399a993f",
+        "timestamp": 1795622586449
+      }
+    ],
+    "11.3 Wire file opening in `desktop.js`": [
+      {
+        "executionId": "b43ab27a-08ba-4920-9688-6cd2fd77e5c4",
+        "chatSessionId": "sess_e90120d0-b6cb-46b9-b330-9f64399a993f",
+        "timestamp": 1795622591596
+      },
+      {
+        "executionId": "b43ab27a-08ba-4920-9688-6cd2fd77e5c4",
+        "chatSessionId": "sess_e90120d0-b6cb-46b9-b330-9f64399a993f",
+        "timestamp": 1795622838159
+      }
+    ],
+    "11.4 Write tests": [
+      {
+        "executionId": "b43ab27a-08ba-4920-9688-6cd2fd77e5c4",
+        "chatSessionId": "sess_e90120d0-b6cb-46b9-b330-9f64399a993f",
+        "timestamp": 1795622843459
+      },
+      {
+        "executionId": "b43ab27a-08ba-4920-9688-6cd2fd77e5c4",
+        "chatSessionId": "sess_e90120d0-b6cb-46b9-b330-9f64399a993f",
+        "timestamp": 1795622986436
+      }
+    ],
+    "11. Apps and file opening": [
+      {
+        "executionId": "b43ab27a-08ba-4920-9688-6cd2fd77e5c4",
+        "chatSessionId": "sess_e90120d0-b6cb-46b9-b330-9f64399a993f",
+        "timestamp": 1795622986545
+      }
+    ],
+    "12.1 Implement success handling in `desktop.js`": [
+      {
+        "executionId": "daa3ef19-49a5-4078-b6c4-76286985e4b1",
+        "chatSessionId": "sess_03360ef3-bd28-4c0f-a28c-e242a8a9dca5",
+        "timestamp": 1795623254554
+      },
+      {
+        "executionId": "daa3ef19-49a5-4078-b6c4-76286985e4b1",
+        "chatSessionId": "sess_03360ef3-bd28-4c0f-a28c-e242a8a9dca5",
+        "timestamp": 1795623443261
+      }
+    ],
+    "12.2 Write tests": [
+      {
+        "executionId": "daa3ef19-49a5-4078-b6c4-76286985e4b1",
+        "chatSessionId": "sess_03360ef3-bd28-4c0f-a28c-e242a8a9dca5",
+        "timestamp": 1795623444013
+      },
+      {
+        "executionId": "daa3ef19-49a5-4078-b6c4-76286985e4b1",
+        "chatSessionId": "sess_03360ef3-bd28-4c0f-a28c-e242a8a9dca5",
+        "timestamp": 1795623607435
+      }
+    ],
+    "12. Chapter 1 success flow": [
+      {
+        "executionId": "daa3ef19-49a5-4078-b6c4-76286985e4b1",
+        "chatSessionId": "sess_03360ef3-bd28-4c0f-a28c-e242a8a9dca5",
+        "timestamp": 1795623607555
+      }
+    ],
+    "13.1 Create `src/os/atmosphere.js`": [
+      {
+        "executionId": "63b93f55-965c-4230-8bf7-182ba315357d",
+        "chatSessionId": "sess_03360ef3-bd28-4c0f-a28c-e242a8a9dca5",
+        "timestamp": 1795623644234
+      },
+      {
+        "executionId": "63b93f55-965c-4230-8bf7-182ba315357d",
+        "chatSessionId": "sess_03360ef3-bd28-4c0f-a28c-e242a8a9dca5",
+        "timestamp": 1795623742607
+      }
+    ],
+    "13.2 Write tests": [
+      {
+        "executionId": "63b93f55-965c-4230-8bf7-182ba315357d",
+        "chatSessionId": "sess_03360ef3-bd28-4c0f-a28c-e242a8a9dca5",
+        "timestamp": 1795623743567
+      },
+      {
+        "executionId": "63b93f55-965c-4230-8bf7-182ba315357d",
+        "chatSessionId": "sess_03360ef3-bd28-4c0f-a28c-e242a8a9dca5",
+        "timestamp": 1795624057833
+      }
+    ],
+    "14.1 Use the real Desktop": [
+      {
+        "executionId": "63b93f55-965c-4230-8bf7-182ba315357d",
+        "chatSessionId": "sess_03360ef3-bd28-4c0f-a28c-e242a8a9dca5",
+        "timestamp": 1795623743755
+      },
+      {
+        "executionId": "63b93f55-965c-4230-8bf7-182ba315357d",
+        "chatSessionId": "sess_03360ef3-bd28-4c0f-a28c-e242a8a9dca5",
+        "timestamp": 1795624058286
+      }
+    ],
+    "13. Atmosphere": [
+      {
+        "executionId": "63b93f55-965c-4230-8bf7-182ba315357d",
+        "chatSessionId": "sess_03360ef3-bd28-4c0f-a28c-e242a8a9dca5",
+        "timestamp": 1795624057955
+      }
+    ],
+    "14.2 Update `styles/main.css` imports": [
+      {
+        "executionId": "63b93f55-965c-4230-8bf7-182ba315357d",
+        "chatSessionId": "sess_03360ef3-bd28-4c0f-a28c-e242a8a9dca5",
+        "timestamp": 1795624062950
+      },
+      {
+        "executionId": "63b93f55-965c-4230-8bf7-182ba315357d",
+        "chatSessionId": "sess_03360ef3-bd28-4c0f-a28c-e242a8a9dca5",
+        "timestamp": 1795624142027
+      }
+    ],
+    "14. Wire up `src/main.js`": [
+      {
+        "executionId": "63b93f55-965c-4230-8bf7-182ba315357d",
+        "chatSessionId": "sess_03360ef3-bd28-4c0f-a28c-e242a8a9dca5",
+        "timestamp": 1795624142125
+      }
+    ],
+    "15. Checkpoint: full suite": [
+      {
+        "executionId": "63b93f55-965c-4230-8bf7-182ba315357d",
+        "chatSessionId": "sess_03360ef3-bd28-4c0f-a28c-e242a8a9dca5",
+        "timestamp": 1795624147024
+      },
+      {
+        "executionId": "63b93f55-965c-4230-8bf7-182ba315357d",
+        "chatSessionId": "sess_03360ef3-bd28-4c0f-a28c-e242a8a9dca5",
+        "timestamp": 1795624325389
+      }
+    ],
+    "16.1 Update `README.md`": [
+      {
+        "executionId": "12a781af-9ee2-4def-8ffd-d81e2fa44521",
+        "chatSessionId": "sess_7de0bae6-89eb-4b62-b88c-fe1076373a6a",
+        "timestamp": 1795850655803
+      },
+      {
+        "executionId": "12a781af-9ee2-4def-8ffd-d81e2fa44521",
+        "chatSessionId": "sess_7de0bae6-89eb-4b62-b88c-fe1076373a6a",
+        "timestamp": 1795850884169
+      }
+    ],
+    "16.2 Create `docs/manual-qa.md`": [
+      {
+        "executionId": "12a781af-9ee2-4def-8ffd-d81e2fa44521",
+        "chatSessionId": "sess_7de0bae6-89eb-4b62-b88c-fe1076373a6a",
+        "timestamp": 1795850656224
+      },
+      {
+        "executionId": "12a781af-9ee2-4def-8ffd-d81e2fa44521",
+        "chatSessionId": "sess_7de0bae6-89eb-4b62-b88c-fe1076373a6a",
+        "timestamp": 1795850884553
+      }
+    ],
+    "16. Documentation": [
+      {
+        "executionId": "12a781af-9ee2-4def-8ffd-d81e2fa44521",
+        "chatSessionId": "sess_7de0bae6-89eb-4b62-b88c-fe1076373a6a",
+        "timestamp": 1795850884630
+      }
+    ],
+    "17.1 Request the Wallpaper_Scare after the diary opens": [
+      {
+        "executionId": "a0af1091-429d-41a6-a0b8-031ed696c656",
+        "chatSessionId": "sess_e1ce474a-cafc-435c-ac50-5b1423bf5fa0",
+        "timestamp": 1795852799907
+      },
+      {
+        "executionId": "a0af1091-429d-41a6-a0b8-031ed696c656",
+        "chatSessionId": "sess_e1ce474a-cafc-435c-ac50-5b1423bf5fa0",
+        "timestamp": 1795852920117
+      }
+    ],
+    "17.2 Show the puzzle's success text instead of the tutorial's": [
+      {
+        "executionId": "a0af1091-429d-41a6-a0b8-031ed696c656",
+        "chatSessionId": "sess_e1ce474a-cafc-435c-ac50-5b1423bf5fa0",
+        "timestamp": 1795852921003
+      },
+      {
+        "executionId": "a0af1091-429d-41a6-a0b8-031ed696c656",
+        "chatSessionId": "sess_e1ce474a-cafc-435c-ac50-5b1423bf5fa0",
+        "timestamp": 1795853057795
+      }
+    ],
+    "17. Fix issues found while writing manual QA": [
+      {
+        "executionId": "a0af1091-429d-41a6-a0b8-031ed696c656",
+        "chatSessionId": "sess_e1ce474a-cafc-435c-ac50-5b1423bf5fa0",
+        "timestamp": 1795853057961
+      }
+    ],
+    "18. Final checkpoint": [
+      {
+        "executionId": "47713a21-f283-4fcc-aa1f-4fdd46915686",
+        "chatSessionId": "sess_e1d22ae5-61b7-4725-bc04-113109c5ddea",
+        "timestamp": 1795857363266
+      },
+      {
+        "executionId": "47713a21-f283-4fcc-aa1f-4fdd46915686",
+        "chatSessionId": "sess_e1d22ae5-61b7-4725-bc04-113109c5ddea",
+        "timestamp": 1795857547202
+      }
     ]
   }
 }

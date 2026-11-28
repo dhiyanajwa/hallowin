@@ -82,3 +82,22 @@ export function showStickyNote({
 
   return { element: win, button, close };
 }
+
+// Notes window content: a read-only article with one paragraph per line.
+// `handwriting` is true only for note.txt; other content uses the body font.
+export function renderNotes(contentEl, { lines = [], handwriting = false, doc = globalThis.document } = {}) {
+  const article = doc.createElement('article');
+  article.className = handwriting ? 'notes-article notes-article--handwriting' : 'notes-article';
+  for (const line of lines) {
+    const p = doc.createElement('p');
+    p.className = 'notes-article__line';
+    p.textContent = line;
+    article.appendChild(p);
+  }
+  if (typeof contentEl.replaceChildren === 'function') {
+    contentEl.replaceChildren(article);
+  } else {
+    contentEl.appendChild(article);
+  }
+  return article;
+}

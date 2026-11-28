@@ -200,7 +200,7 @@ export function openPuzzleDialog({
   fallbackFocus, doc,
 }) -> { dialog, close, dispose }
 ```
-Reuses, in this order: `openUnlockDialog` (shell, modal, focus trap), the Phase 1 code box handlers (`handleCodeBoxKeydown`), `connectRunner` (loading/running/error states and runner status chaining), and `connectHints`. Phase 1 `connectRunner` calls the hard-coded `checkAnswer`, so it gets two additive options: `check(stdout)` (default `checkAnswer`) and `wrongText` (default `FEEDBACK.wrong`). `connectHints` gets `hints` and `hintKey` options (defaults `HINT_TEXTS` and `'hintLevel'`). Phase 1 callers pass nothing and behave the same.
+Reuses, in this order: `openUnlockDialog` (shell, modal, focus trap), the Phase 1 code box handlers (`handleCodeBoxKeydown`), `connectRunner` (loading/running/error states and runner status chaining), and `connectHints`. Phase 1 `connectRunner` calls the hard-coded `checkAnswer`, so it gets three additive options: `check(stdout)` (default `checkAnswer`), `wrongText` (default `FEEDBACK.wrong`), and `successText` (defaults to the Phase 1 success feedback, `buildFeedback({ type: 'success' })`). `connectHints` gets `hints` and `hintKey` options (defaults `HINT_TEXTS` and `'hintLevel'`). Phase 1 callers pass nothing and behave the same.
 Layout inside the dialog body: intro line, optional lesson block (`<ul>` or paragraphs, `aria-label="Lesson"`), prompt, code box, button row (Run Code, Hint, Cancel), status, feedback, hints.
 Late results: `dispose()` sets a `disposed` flag. `connectRunner`'s `onSuccess` wrapper checks it, so a result that arrives after Cancel does nothing (R8.11). `dispose` also calls `connection.dispose()` to restore `runner.onStatusChange`.
 Success flow (`onSolved` in chapter code, run by `desktop.js`):

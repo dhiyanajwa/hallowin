@@ -121,70 +121,83 @@ Rules for every task:
   - [x] 9.3 Write fake-DOM tests
     - Title bar focusable, Enter enters move mode and arrow keys change the rect through the model, Escape in normal mode does not close, `setInert(true)` marks the container `inert` and `aria-hidden`, closing moves focus to the next window or the icon grid.
     - _Requirements: 6.x_
-- [ ] 10. Desktop shell, taskbar, and start menu
-  - [ ] 10.1 Create `src/os/taskbar.js` and `styles/taskbar.css`
+- [x] 10. Desktop shell, taskbar, and start menu
+  - [x] 10.1 Create `src/os/taskbar.js` and `styles/taskbar.css`
     - Centered Start_Button and app icons, Task_Buttons with `aria-pressed`, System_Tray with Clock (15 s interval, cleared on destroy, not a live region) and Calm_Indicator subscribed through `onCalmModeChange`.
     - _Requirements: 3.1 to 3.7_
-  - [ ] 10.2 Create `src/os/startMenu.js` and `styles/startMenu.css`
+  - [x] 10.2 Create `src/os/startMenu.js` and `styles/startMenu.css`
     - Opens above the Taskbar, 12px radius, Pinned_Apps grid, Recommended list with padlocks, Shared_Controls in the footer through `mountControls`. Escape and outside `pointerdown` close it, focus returns to the Start_Button. Uses `createFocusTrap` while open.
     - _Requirements: 4.1 to 4.9_
-  - [ ] 10.3 Create `src/os/desktop.js`, `styles/desktop.css`, and `assets/images/wallpaper.svg`
+  - [x] 10.3 Create `src/os/desktop.js`, `styles/desktop.css`, and `assets/images/wallpaper.svg`
     - Original wallpaper artwork (dark blue gradient, soft shapes; no Microsoft imagery) with CSS gradient fallback. Roving-tabindex icon grid with select, open, arrows, Enter. `mountDesktop` returns `{ element, destroy, wm, openApp, openFile, refreshFileStates }`. A `#dialog-layer` sibling sits outside the inert subtree.
     - Replace the old `.placeholder-desktop` rules in `desktop.css`.
     - _Requirements: 1.1 to 1.5, 2.1 to 2.9, 14.3_
-  - [ ] 10.4 Write fake-DOM tests
+  - [x] 10.4 Write fake-DOM tests
     - Icon single click selects, double click opens, Enter opens, arrow keys follow the model, opening an app twice focuses the existing window, Start_Menu Escape and outside click, Task_Button click cycle (focus, minimize, restore), clock shows "Oct 31", Calm_Indicator text flips on `applyCalmMode`.
     - _Requirements: 2.x, 3.x, 4.x_
-- [ ] 11. Apps and file opening
-  - [ ] 11.1 Add `renderNotes` to `src/apps/notes.js`
+- [x] 11. Apps and file opening
+  - [x] 11.1 Add `renderNotes` to `src/apps/notes.js`
     - Read-only content from lines. Phase 1 `showStickyNote` and its tests stay as they are.
     - _Requirements: 2.7, 7.5, 7.7, 11.4_
-  - [ ] 11.2 Create `src/apps/explorer.js` and `styles/explorer.css`
+  - [x] 11.2 Create `src/apps/explorer.js` and `styles/explorer.css`
     - File list with padlock or file icon, name, status text, roving tabindex, `update(files)`. Recycle Bin view with the empty message.
     - _Requirements: 2.8, 7.1, 7.2, 7.4, 7.9_
-  - [ ] 11.3 Wire file opening in `desktop.js`
+  - [x] 11.3 Wire file opening in `desktop.js`
     - `openFile` uses `routeOpen`. Notes route opens or focuses a Notes window. Puzzle route closes the Start_Menu, calls `wm.setInert(true)`, and opens the Puzzle_Dialog in `#dialog-layer`. The unavailable route opens an Unlock_Dialog with "Not available yet" and one Close button focused. Closing any dialog calls `wm.setInert(false)`.
     - Keep an in-memory progress object, updated before `saveProgress`.
     - _Requirements: 6.7, 6.8, 7.5 to 7.10, 11.6, 11.8_
-  - [ ] 11.4 Write tests
+  - [x] 11.4 Write tests
     - `tests/explorer.test.js` (fake DOM): four items, padlock on three of them, status text, Enter opens, `update` after unlock removes the padlock.
     - `tests/desktop.openFile.test.js`: `note.txt` opens Notes, `messages.db` shows "Not available yet" and does not call the runner, unknown id shows the same dialog, a second open focuses the existing window.
     - _Requirements: 7.x_
-- [ ] 12. Chapter 1 success flow
-  - [ ] 12.1 Implement success handling in `desktop.js`
+- [x] 12. Chapter 1 success flow
+  - [x] 12.1 Implement success handling in `desktop.js`
     - On solve: update in-memory progress and save `chapter1Complete`, play the Lock_Break_Animation (static in Calm Mode or reduced motion), start `playSuccessChime` (failure ignored), announce `successText`, close the dialog within 1.2 s, open the Notes window with `DIARY_LINES`, call `refreshFileStates` for the explorer and the Start_Menu.
     - _Requirements: 11.1 to 11.9_
-  - [ ] 12.2 Write tests
+  - [x] 12.2 Write tests
     - `tests/chapter1.flow.test.js` (fake runner and fake DOM): wrong output keeps the dialog open, error and timeout show Phase 1 text, `print(message)` output unlocks, trailing newline accepted, progress saved, a failing `saveProgress` still unlocks for the session, the second open of the file goes to Notes with no dialog, Calm Mode path skips the animation class.
     - _Requirements: 10.x, 11.x_
-- [ ] 13. Atmosphere
-  - [ ] 13.1 Create `src/os/atmosphere.js`
+- [x] 13. Atmosphere
+  - [x] 13.1 Create `src/os/atmosphere.js`
     - `installAtmosphere` registers `wallpaperToast`, `requestWallpaperScare` with the single retry, Toast (text only, close button, 8 s timeout), overlay dimming (at most 0.35 opacity), cancel on Calm Mode, `destroy`.
     - Add the dim overlay and toast CSS to `styles/desktop.css`, with no transition under reduced motion.
     - _Requirements: 13.1 to 13.9_
-  - [ ] 13.2 Write tests
+  - [x] 13.2 Write tests
     - `tests/atmosphere.test.js` (fake timers and DOM): exact toast text, blocked-then-retry-once, dropped if still blocked, Calm Mode turned on mid-scare clears the overlay and the toast, announce called only when shown, no replay after `destroy`.
     - `tests/atmosphere.gate.property.test.js`: **Property 30**.
     - _Requirements: 13.x_
-- [ ] 14. Wire up `src/main.js`
-  - [ ] 14.1 Use the real Desktop
+- [x] 14. Wire up `src/main.js`
+  - [x] 14.1 Use the real Desktop
     - `showDesktop` mounts `mountDesktop`. `runSuccessTransition` receives `mountDesktop`. Add the document-level `keydown` listener that calls `gate.noteKeystroke()`. Install the atmosphere module and pass `requestWallpaperScare` to the success flow.
     - `resetToBoot` calls the desktop `destroy()` (windows, timers, listeners, scare).
     - _Requirements: 1.1, 1.2, 4.9, 13.3, 14.6_
-  - [ ] 14.2 Update `styles/main.css` imports
+  - [x] 14.2 Update `styles/main.css` imports
     - Add `taskbar.css`, `startMenu.css`, `windows.css`, `explorer.css`, `puzzle.css`. Check there are no leftover rules for the deleted placeholder.
     - _Requirements: 1.6_
-- [ ] 15. Checkpoint: full suite
+- [x] 15. Checkpoint: full suite
   - Run `npm test`. All tests must pass. Serve the site and run the happy path once in a browser (tutorial, desktop, explorer, Chapter 1, diary). Ask the user if anything is unclear.
-- [ ] 16. Documentation
-  - [ ] 16.1 Update `README.md`
+- [x] 16. Documentation
+  - [x] 16.1 Update `README.md`
     - Phase 2 feature list, new file map, run and test instructions unchanged, credits: wallpaper artwork (self-made SVG), logo reuse, chime (synthesized, now in `chime.js`).
     - _Requirements: 16.1_
-  - [ ] 16.2 Create `docs/manual-qa.md`
+  - [x] 16.2 Create `docs/manual-qa.md`
     - The file does not exist yet. Checklists for every item in R16.2: icons (click, double click, arrows, Enter), Start_Menu (open, Escape, outside click, Recommended padlocks), window drag, resize, minimize, maximize, close, and keyboard move mode, keyboard-only pass from the lock screen to the diary, dialog focus trap while windows are open, `messages.db` and `contacts.zip` "Not available yet", Chapter 1 happy path (`print(message)`, `print("I think someone is following me")`), each failure path (unfilled `print(___)`, wrong text, `print(mesage)` NameError, `while True: pass`, huge output), Cancel during a run, refresh persistence, Phase 1 save migration (load a v1 save in localStorage), Reset keeps Calm Mode, Calm Mode (no scare, static unlock), reduced motion, Wallpaper_Scare (fires once, blocked while typing, retried once, never in Calm Mode), screen sizes 1280x720 and 1920x1080, screen reader smoke test.
     - Include the Phase 1 regression section: boot, lock screen, sticky note, tutorial.
     - _Requirements: 16.2, 14.x_
-- [ ] 17. Final checkpoint
+- [x] 17. Fix issues found while writing manual QA
+  - [x] 17.1 Request the Wallpaper_Scare after the diary opens
+    - In `handleSolved` in `src/os/desktop.js`, move the `opts.requestWallpaperScare()` call and its try/catch into the delayed callback, after `openNotesWindow({ fileId: 'mira_diary.txt' })` and `refreshFileStates()`. Skip it when `destroyed` is true. This matches design.md "Success flow" step 4.
+    - Add tests to `tests/chapter1.flow.test.js`: no scare request before the close delay ends, and exactly one request after the diary window is open. No request if the desktop is destroyed during the delay.
+    - In `docs/manual-qa.md`, the Wallpaper_Scare check expects the Toast only after the diary window is open.
+    - _Requirements: 13.1, 13.8_
+  - [x] 17.2 Show the puzzle's success text instead of the tutorial's
+    - Add an optional `successText` to `connectRunner` in `src/chapters/tutorial.js`, defaulting to `buildFeedback({ type: 'success' })`. Additive only: the Phase 1 tutorial still shows "Password accepted. Welcome back, Mira.".
+    - In `src/game/puzzleDialog.js`, pass `successText: definition.successText`.
+    - "Access granted. mira_diary.txt is open." must be announced exactly once per solve. If `connectRunner` now announces it, remove the duplicate `announce(definition.successText)` in `desktop.js` `handleSolved`, and keep the existing chapter1 flow tests green.
+    - Add tests: a Chapter 1 solve shows "Access granted. mira_diary.txt is open." in the feedback area, never shows "Password accepted. Welcome back, Mira.", and announces the success text once. Phase 1 tutorial tests pass unchanged.
+    - In `docs/manual-qa.md`, the Chapter 1 happy path checks that "Password accepted. Welcome back, Mira." does not appear.
+    - _Requirements: 11.9, 14.6_
+- [x] 18. Final checkpoint
   - Run `npm test`. Walk through `docs/manual-qa.md` at 1280x720 and 1920x1080. Report anything not checked.
 ## Notes
 - All tasks, including property tests, are required. No task is marked optional.
@@ -209,7 +222,9 @@ Rules for every task:
     { "id": 10, "tasks": ["14.2"] },
     { "id": 11, "tasks": ["15"] },
     { "id": 12, "tasks": ["16.1", "16.2"] },
-    { "id": 13, "tasks": ["17"] }
+    { "id": 13, "tasks": ["17.1"] },
+    { "id": 14, "tasks": ["17.2"] },
+    { "id": 15, "tasks": ["18"] }
   ]
 }
 ```

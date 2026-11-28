@@ -198,3 +198,15 @@ test("hint level is persisted under chapter1HintLevel and restored", () => {
   const reopened = open({ load, save });
   assert.equal(byClass(reopened.root, "puzzle__hints").children.length, 3);
 });
+
+test("correct output shows and announces the definition's successText", async () => {
+  const runner = makeRunner(CHAPTER1_PUZZLE.expectedOutput);
+  const announced = [];
+  const { root } = open({ runner, announce: (t) => announced.push(t) });
+  byClass(root, "puzzle__run").click();
+  runner.pending();
+  await new Promise((r) => setImmediate(r));
+  assert.equal(byClass(root, "puzzle__feedback").textContent, CHAPTER1_PUZZLE.successText);
+  assert.equal(announced.filter((t) => t === CHAPTER1_PUZZLE.successText).length, 1);
+  assert.ok(!announced.includes("Password accepted. Welcome back, Mira."));
+});

@@ -1,13 +1,247 @@
-/* Interim desktop shell used until the real Desktop exists (task 10.3) */
-.desktop-shell {
-  position: absolute;
+/* Desktop: wallpaper, dim overlay, icon grid, windows layer, toast host, dialog layer. */
+.desktop-root {
+  position: fixed;
   inset: 0;
-  background: linear-gradient(135deg, #1b3a6b 0%, #0e1f3d 55%, #0b0f1a 100%);
+  overflow: hidden;
   color: var(--text);
 }
 
-.desktop-controls {
+/* Inert subtree: everything except #dialog-layer. */
+.desktop {
   position: absolute;
-  top: 12px;
+  inset: 0;
+}
+
+/* Gradient fallback first, artwork on top. */
+.desktop__wallpaper {
+  position: absolute;
+  inset: 0;
+  background-color: #0e1f3d;
+  background-image: url("../assets/images/wallpaper.svg"),
+    linear-gradient(135deg, #1b3a6b 0%, #0e1f3d 55%, #0b0f1a 100%);
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+}
+
+/* Wallpaper_Scare darkening: at most 40% opacity. */
+.desktop__dim {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.5s ease;
+}
+
+.desktop__dim.is-dimmed {
+  opacity: 0.35;
+}
+
+/* Icon grid: column-major, top-left. Rows set by JS through --icon-rows. */
+.desktop__icons {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 48px; /* taskbar */
+  padding: 8px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--icon-rows, 1), 96px);
+  grid-auto-columns: 96px;
+  gap: 8px;
+  align-content: start;
+  justify-content: start;
+  pointer-events: none; /* clicks on empty space reach the wallpaper */
+}
+
+.desktop-icon {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  width: 96px;
+  height: 96px;
+  padding: 6px 4px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem; /* 14px */
+  line-height: 1.2;
+  text-align: center;
+  cursor: default;
+  user-select: none;
+}
+
+.desktop-icon__glyph {
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+.desktop-icon__label {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  overflow-wrap: anywhere;
+}
+
+.desktop-icon:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Selected: #f2f5fa on a dark blue chip stays above 4.5:1. */
+.desktop-icon[aria-selected="true"] {
+  background: rgba(43, 74, 138, 0.85);
+  border-color: var(--accent);
+}
+
+.desktop-icon:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.desktop__windows {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 48px;
+  pointer-events: none;
+}
+
+.desktop__windows > .window {
+  pointer-events: auto;
+}
+
+/* Built-in fallback window content (until app renderers plug in). */
+.app-fallback {
+  margin: 0;
+  padding: 16px;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.app-fallback__list {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+}
+
+.app-fallback__item {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+.app-fallback__item:hover {
+  background: #2a3454;
+}
+
+.app-fallback__item:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Toast host sits above the System_Tray (bottom right). */
+.desktop__toasts {
+  position: absolute;
   right: 12px;
+  bottom: 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+  z-index: 950;
+  pointer-events: none;
+}
+
+.desktop__toasts > * {
+  pointer-events: auto;
+}
+
+/* Wallpaper_Scare Toast: text and a close button only. */
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 340px;
+  max-width: min(440px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 18px 20px;
+  background: #161c30;
+  color: var(--text);
+  border: 1px solid #4a3040;
+  border-left: 5px solid #c0394b;
+  border-radius: 10px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65), 0 0 24px rgba(192, 57, 75, 0.25);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.35;
+  animation: toast-in 280ms ease-out;
+}
+
+.toast__text {
+  flex: 1;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.toast__close {
+  background: transparent;
+  color: inherit;
+  border: 1px solid #5a6a9a;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.toast__close:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Modal dialogs live here, outside the inert subtree. */
+#dialog-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2000;
+  pointer-events: none;
+}
+
+#dialog-layer > * {
+  pointer-events: auto;
+}
+
+/* Calm Mode and reduced motion: instant changes. */
+.calm-mode .desktop__dim {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop__dim,
+  .toast {
+    transition: none;
+    animation: none;
+  }
 }

@@ -219,6 +219,7 @@ export function connectRunner(
     doc = globalThis.document,
     check = checkAnswer,
     wrongText = FEEDBACK.wrong,
+    successText = buildFeedback({ type: 'success' }),
   } = {},
 ) {
   let retryButton = null;
@@ -275,7 +276,7 @@ export function connectRunner(
       (result) => {
         const { correct } = check(result.stdout);
         if (correct) {
-          showFeedback(buildFeedback({ type: 'success' }));
+          showFeedback(successText);
           onSuccess(result.stdout);
         } else {
           showFeedback(wrongText);
