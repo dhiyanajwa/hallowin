@@ -23,14 +23,14 @@ Rules for every task:
     - `validateQuestDefinition` returns one message per problem, `[]` when valid, and never throws. It wraps each field read in `try` and checks plain object, non-empty strings, no `<`, `>`, `http://`, `https://` or `www.` in `title` and `text`, valid kind, trigger shape, action shape, relevance key, and `questId` only on reminders.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 2.1, 2.2, 2.3, 2.4, 2.5, 2.7, 8.10, 12.1, 12.5_
 
-  - [ ]* 1.2 Write unit tests in `tests/quests.test.js`
+  - [x]* 1.2 Write unit tests in `tests/quests.test.js`
     - Exact title, text, kind, trigger, action and relevance of each catalog entry.
     - Unique ids, every entry passes `validateQuestDefinition`, catalog and entries are deep-frozen (assignment has no effect).
     - No `<`, `>` or links in titles and texts. No Microsoft product names in visible strings. No gore or threat words from a small deny list.
     - `getQuest('nope')` returns `null`.
     - _Requirements: 1.4, 1.5, 1.6, 2.1, 2.2, 2.3, 2.4, 2.5, 2.7, 8.10, 12.3_
 
-  - [ ]* 1.3 Write property test in `tests/quests.validate.property.test.js`
+  - [x]* 1.3 Write property test in `tests/quests.validate.property.test.js`
     - **Property 10: validateQuestDefinition is total**
     - Generators: `fc.anything()`, valid definitions, and valid definitions with one field removed, retyped, or given HTML or a link. Include an object with a throwing getter.
     - **Validates: Requirements 1.2, 1.3, 1.6, 12.2**
@@ -51,22 +51,22 @@ Rules for every task:
     - Do not change the existing call sites in `lockscreen.js`, `notes.js`, `successTransition.js`, `controls.js` or `tutorial.js`.
     - _Requirements: 9.8, 9.9, 9.10, 12.1_
 
-  - [ ]* 2.3 Write unit tests in `tests/progress.v3.test.js`
+  - [x]* 2.3 Write unit tests in `tests/progress.v3.test.js`
     - `PROGRESS_VERSION === 3` and `defaultProgress().shownQuestIds` is `[]`.
     - A v3 save with `shownQuestIds` that is not an array, or contains non-strings, gives defaults. `{ version: 4 }` gives defaults.
     - `mergeProgress` examples: a stale `tutorialComplete: false` or old `calmMode` in a Desktop-owned patch does not revert the stored value; a patch with unknown keys or wrong types changes nothing; `updateProgress` with a throwing `save` returns the merged object and does not throw.
     - _Requirements: 9.1, 9.5, 9.6, 9.9, 9.10_
 
-  - [ ]* 2.4 Write property test in `tests/progress.v2tov3.property.test.js`
+  - [x]* 2.4 Write property test in `tests/progress.v2tov3.property.test.js`
     - **Property 12: v2 to v3 migration keeps every field**
     - **Validates: Requirements 9.2, 12.2**
 
-  - [ ]* 2.5 Write property test in `tests/progress.shownIds.property.test.js`
+  - [x]* 2.5 Write property test in `tests/progress.shownIds.property.test.js`
     - **Property 16: Loaded shownQuestIds are normalized**
     - Generator mixes `QUEST_IDS` entries, unknown strings and duplicates.
     - **Validates: Requirements 9.4**
 
-  - [ ]* 2.6 Write property test in `tests/progress.merge.property.test.js`
+  - [x]* 2.6 Write property test in `tests/progress.merge.property.test.js`
     - **Property 17: Merged saves never revert another module's fields**
     - Fake store, writers from `fc.constantFrom` over the owner table rows, stale snapshots, failing saves, and `resetProgress`-style resets mixed in. Compare the stored progress after every step with the reference model (OR, max, ordered union, last write; cleared by Reset).
     - **Validates: Requirements 9.8, 9.9, 9.10**
@@ -241,21 +241,21 @@ Rules for every task:
   - The toast fits above the Taskbar at 1280x720 to 1920x1080 (max width and wrapping).
   - _Requirements: 4.7, 7.11, 8.4, 8.5, 8.6, 8.7, 8.9_
 
-- [ ] 12. Checkpoint: full suite
+- [x] 12. Checkpoint: full suite
   - Run `npm test` (`node --test`). Every Phase 1, Phase 2 and Phase 3 test must pass, including `tests/chapter1.flow.test.js`'s single-save assertion. Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 11.1, 11.9, 11.10, 11.11, 11.13_
 
-- [ ] 13. Documentation
-  - [ ] 13.1 Update `README.md`
+- [x] 13. Documentation
+  - [x] 13.1 Update `README.md`
     - Add a "Quest Notifications" section, the new files in the file map (`src/game/quests.js`, `src/game/questEngine.js`, `src/os/questNotifier.js`, new tests and `tests/questSim.js`), and a note that progress moved to version 3 with automatic migration of v1 and v2 saves. In credits, state that Quest Notifications add no sound or image files; keep the other credits accurate.
     - _Requirements: 13.1, 13.2_
 
-  - [ ] 13.2 Update `docs/manual-qa.md`
+  - [x] 13.2 Update `docs/manual-qa.md`
     - Add a "Quest Notifications" section with every check from R13.3: each toast at its trigger, queue order, 8 s auto-dismiss and its pause on focus or hover, click and Enter actions, close button and Escape, holding while typing and while an Access Denied dialog is open, a queued toast that waits for the Wallpaper_Scare_Toast and shows about 1 s after it closes, a visible toast closing when the Wallpaper_Scare_Toast appears, the 60 s Idle_Reminder and its full restart after a hidden tab becomes visible, show-once across reload, v2 save migration, Reset clearing Shown_Ids, Calm_Mode and Reduced_Motion with no motion, screen reader announcements, keyboard-only use, 1280x720 and 1920x1080.
     - In the existing "Saved progress" section, `"version":2` becomes `"version":3`, the key list gets `shownQuestIds` before `calmMode`, and the "newer version" example `{"version":3}` becomes `{"version":4}`.
     - _Requirements: 13.3, 13.4_
 
-- [ ] 14. Final checkpoint
+- [x] 14. Final checkpoint
   - Run `npm test`. All tests must pass. Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

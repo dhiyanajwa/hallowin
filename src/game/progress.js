@@ -163,6 +163,7 @@ function applyPatch(base, patch) {
 // Pure, never throws. Merges a save patch into stored progress without
 // reverting newer values: OR for flags, max for hint levels, union for ids,
 // replace for calmMode. Unknown keys and wrong types in `patch` are ignored.
+// Hint levels must pass the same isHint check as a loaded save (integer 0..3).
 export function mergeProgress(stored, patch) {
   let base;
   try {

@@ -42,6 +42,40 @@ Worker. There is no backend.
 - `messages.db` and `contacts.zip` show "Not available yet". They belong to a
   later phase.
 
+### Phase 3: Quest Notifications
+- A small text-only quest notification appears in the existing toast area at
+  the bottom right of the Desktop and tells the player what to do next. Only
+  one shows at a time, in the order the quests became due.
+- Quests are frozen plain data in `src/game/quests.js`. A pure quest engine
+  (`src/game/questEngine.js`) decides which notification is due and when it
+  may show. The notifier (`src/os/questNotifier.js`) only renders it.
+- The Phase 3 quests: "New Quest: Find Mira's diary" when the Desktop
+  appears, "Learn: print() shows text" when File Explorer opens, "Quest
+  complete: Mira's diary unlocked" after Chapter 1, then "New Quest:
+  messages.db" (Coming soon...).
+- Notifications wait while the player is typing, while an "Access Denied"
+  dialog is open, while the wallpaper scare toast is visible, and while the
+  tab is hidden. After the wallpaper scare toast closes, a waiting
+  notification shows about 1 second later, so the two never overlap.
+- A notification closes by itself after 8 seconds. The timer pauses while it
+  has keyboard focus or the pointer is over it.
+- Click the notification, or press Enter on it, to run its action (for
+  example, open File Explorer or `mira_diary.txt`). The close button or
+  Escape closes it without the action. Locked files still open through the
+  shared "Access Denied" dialog.
+- If the player does nothing for 60 seconds while looking for the diary, one
+  gentle reminder appears. Time spent with the tab hidden does not count.
+- Each notification shows once per save, also across page reloads. "Reset
+  game" clears the list of shown notifications.
+- Quest notifications are help, not scares. Calm Mode does not hide them, and
+  they never go through the scare gate. In Calm Mode and with reduced motion
+  they appear and disappear with no animation.
+- Notifications are announced once through the shared screen reader live
+  region and can be reached with the Tab key.
+- Saved progress moved to version 3 with the new field `shownQuestIds` (the
+  notifications already shown). Version 1 and version 2 saves migrate
+  automatically.
+
 ## File map
 
 ```
@@ -61,6 +95,7 @@ src/
     iconGrid.js           Pure arrow-key navigation for icon grids and lists
     clockText.js          Pure clock text (date fixed to Oct 31)
     atmosphere.js         Wallpaper scare and toast
+    questNotifier.js      Quest notification toasts (rendering, actions, focus)
   apps/
     explorer.js           File Explorer and Recycle Bin view
     notes.js              Sticky note and Notes window
@@ -70,7 +105,9 @@ src/
     puzzle.js             Pure output checker and puzzle validation
     answerChecker.js      Tutorial checker (uses puzzle.js)
     files.js              Pure file catalog, status, and open routing
-    progress.js           Saved progress (version 2) and migration
+    progress.js           Saved progress (version 3), migration, and merged saves
+    quests.js             Pure quest catalog and quest validation
+    questEngine.js        Pure quest queue, relevance, holds, and idle reminder
     scares.js             Scare gate (Calm Mode and typing)
     chime.js              Synthesized success chime
     notifySound.js        Synthesized message sound
@@ -91,6 +128,13 @@ styles/
 assets/images/
   hallowin-logo.svg, mira-avatar.svg, wallpaper.svg
 tests/                    Unit and property tests (node --test, fast-check)
+  quests.test.js                      Quest catalog examples
+  quests.validate.property.test.js    Quest validation never throws, flags bad fields
+  progress.v3.test.js                 Version 3 saves, migration, and merged saves
+  progress.v2tov3.property.test.js    Version 2 saves migrate to version 3
+  progress.shownIds.property.test.js  Shown notification ids are cleaned on load
+  progress.merge.property.test.js     Merged saves never revert other fields
+  questSim.js             Quest engine test harness (not a test file)
 docs/manual-qa.md         Manual QA checklist
 ```
 
@@ -101,6 +145,38 @@ New in Phase 2: `desktop.js`, `taskbar.js`, `startMenu.js`,
 partials, and `wallpaper.svg`. The Phase 1 `placeholderDesktop.js` was
 removed. Its chime moved to `src/game/chime.js` and its success transition
 moved to `src/os/successTransition.js`.
+
+New in Phase 3: `src/game/quests.js`, `src/game/questEngine.js`,
+`src/os/questNotifier.js`, and the `.quest-toast` rules in
+`styles/desktop.css`. `progress.js`, `desktop.js`, `atmosphere.js`, and
+`main.js` got small additive hooks. New tests:
+
+```
+tests/
+  questEngine.test.js                     Quest engine examples
+  questEngine.once.property.test.js       Each notification shows once, across reloads
+  questEngine.order.property.test.js      Shown order equals queue order
+  questEngine.typing.property.test.js     No notification while typing
+  questEngine.holds.property.test.js      Dialog, wallpaper scare, and hidden-tab holds
+  questEngine.single.property.test.js     At most one notification visible
+  questEngine.relevance.property.test.js  Outdated quests are never shown
+  questEngine.idle.property.test.js       Idle reminder timing and uniqueness
+  questEngine.hidden.property.test.js     Hidden time does not count as idle
+  questEngine.calm.property.test.js       Calm Mode does not change quests
+  questNotifier.test.js                   Notification DOM, keyboard, and focus
+  desktop.quests.test.js                  Desktop quest hooks and merged saves
+  atmosphere.quests.test.js               Wallpaper scare toast hooks
+  imports.test.js                         Import graph of the quest modules
+  quests.test.js                          Quest catalog examples
+  quests.validate.property.test.js        Quest validation never throws, flags bad fields
+  progress.v3.test.js                     Version 3 saves, migration, and merged saves
+  progress.v2tov3.property.test.js        Version 2 saves migrate to version 3
+  progress.shownIds.property.test.js      Shown notification ids are cleaned on load
+  progress.merge.property.test.js         Merged saves never revert other fields
+  questSim.js                             Shared harness for the engine tests
+```
+
+The five existing progress test files were updated for version 3.
 
 ## How to run
 
@@ -149,6 +225,9 @@ checked by hand with [docs/manual-qa.md](docs/manual-qa.md).
 
 All images and sounds are original or royalty-free. No Microsoft logos, names,
 or branding are used anywhere in the game.
+
+Quest Notifications (Phase 3) add no sound or image files. They are text only
+and reuse the existing toast styling.
 
 ### Sounds
 - Success chime: synthesized in code with the Web Audio API

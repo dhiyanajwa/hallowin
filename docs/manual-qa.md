@@ -1,8 +1,8 @@
 # HalloWin manual QA checklist
 
 This checklist covers what the automated tests cannot: real pointer input,
-focus order, animation, sound, Pyodide output, and screen size. Phase 1 and
-Phase 2 are both covered.
+focus order, animation, sound, Pyodide output, and screen size. Phase 1,
+Phase 2, and Phase 3 (Quest Notifications, section 19) are covered.
 
 ## How to run
 
@@ -305,10 +305,10 @@ Open `mira_diary.txt` from File Explorer.
 
 - [ ] After Chapter 1, reload. The Desktop shows and `mira_diary.txt` is
   still unlocked. No windows are reopened (open windows are not saved).
-- [ ] `localStorage.getItem('hallowin.progress')` shows `"version":2` and
+- [ ] `localStorage.getItem('hallowin.progress')` shows `"version":3` and
   `"chapter1Complete":true`, with keys in this order: `version`, `bootSeen`,
   `stickyDismissed`, `hintLevel`, `tutorialComplete`, `chapter1Complete`,
-  `chapter1HintLevel`, `calmMode`.
+  `chapter1HintLevel`, `shownQuestIds`, `calmMode`.
 
 ### Phase 1 save migration
 
@@ -322,12 +322,14 @@ Open `mira_diary.txt` from File Explorer.
   ```
   The Desktop shows directly. Calm Mode is off. `mira_diary.txt` is locked.
 - [ ] Open `mira_diary.txt` and click Hint once. The save now has
-  `"version":2`, `"hintLevel":2`, `"chapter1Complete":false`, and
-  `"chapter1HintLevel":1`. (The migration happens in memory; the stored
-  value changes on the next save.)
+  `"version":3`, `"hintLevel":2`, `"chapter1Complete":false`,
+  `"chapter1HintLevel":1`, and `"shownQuestIds":["find-diary"]` (plus
+  `"learn-print"` if that quest notification was shown). (The migration
+  happens in memory; the stored value changes on the next save, which is
+  the first quest notification shown after the reload.)
 - [ ] Corrupt save: `localStorage.setItem('hallowin.progress', '{oops');
   location.reload();`. The game starts at the boot screen with no error.
-- [ ] Newer version: set `{"version":3}` the same way and reload. The game
+- [ ] Newer version: set `{"version":4}` the same way and reload. The game
   starts at the boot screen with no error.
 
 ### Storage blocked (optional)
@@ -345,7 +347,7 @@ Open `mira_diary.txt` from File Explorer.
 - [ ] "Yes, reset" restarts at the boot screen. All windows, the toast, and
   the dimming are gone. Calm Mode is still on.
 - [ ] The save has `chapter1Complete: false`, `chapter1HintLevel: 0`,
-  `tutorialComplete: false`, and the same `calmMode`.
+  `tutorialComplete: false`, `shownQuestIds: []`, and the same `calmMode`.
 - [ ] Repeat with Calm Mode off. It stays off after reset.
 
 ## 13. Calm Mode
@@ -443,3 +445,279 @@ Use NVDA, VoiceOver, or another screen reader.
 - [ ] "Access granted. mira_diary.txt is open." is announced on success.
 - [ ] The toast text is announced only when the toast is shown.
 - [ ] The clock is not announced on each update.
+
+---
+
+## 19. Quest Notifications (Phase 3)
+
+Quest notifications appear one at a time in the bottom right corner, above
+the clock, using the same toast style as the Wallpaper_Scare toast. Each one
+has a title line, a text line, and a "Close" button.
+
+Start each part from a clean save and play through the tutorial unless the
+item says otherwise.
+
+### Before you start
+
+- Activity means a key press, a mouse button press, or a scroll wheel turn.
+  Moving the mouse without clicking is not activity.
+- A key press anywhere holds quest notifications for 3 seconds (the typing
+  window). For timing checks, use the mouse and keep your hands off the
+  keyboard unless the item says to type.
+- Read the shown ids: `JSON.parse(localStorage.getItem('hallowin.progress')).shownQuestIds`
+- Log every toast with a timestamp (run this after the Desktop is showing;
+  run it again after a Reset or reload, because the Desktop is rebuilt):
+  ```js
+  new MutationObserver(() => console.log(Math.round(performance.now()),
+    [...document.querySelectorAll('.desktop__toasts .toast')]
+      .map((t) => t.dataset.questId || 'wallpaper toast')))
+    .observe(document.querySelector('.desktop__toasts'), { childList: true });
+  ```
+  Each line shows the time in milliseconds and what is visible at that
+  moment. An empty list means no toast is visible.
+
+### Each quest notification at its trigger
+
+- [ ] `find-diary`: finish the tutorial. After the lock screen fades out and
+  the Desktop appears, a quest notification shows "New Quest: Find Mira's
+  diary" and "Open File Explorer and solve the Python problem.". It may wait
+  until 3 seconds after your last key press.
+- [ ] `find-diary` on load: reload before solving Chapter 1 with a save where
+  `find-diary` is not in `shownQuestIds` (for example the Phase 1 migration
+  save in section 11). It shows right after the Desktop appears.
+- [ ] `learn-print`: double click File Explorer (with the mouse). A quest
+  notification shows "Learn: print() shows text" and "Fill in the blank to
+  unlock the file.".
+- [ ] `learn-print` only for File Explorer: on a fresh run, open Notes and
+  Recycle Bin first. No quest notification appears for them. Restoring or
+  focusing an already open File Explorer window does not show it either.
+- [ ] `diary-unlocked`: turn Calm Mode on (so the Wallpaper_Scare does not
+  replace it), solve Chapter 1 with the mouse. Right after the dialog closes
+  and the "mira_diary.txt" window opens, a quest notification shows "Quest
+  complete: Mira's diary unlocked" and "Read what Mira wrote.".
+- [ ] `diary-unlocked` only once: close the diary and open `mira_diary.txt`
+  again from File Explorer. No quest notification appears.
+- [ ] `messages-db` follows directly: after `diary-unlocked` closes, "New
+  Quest: messages.db" and "Coming soon..." show within half a second.
+- [ ] `messages-db` catch-up (a player who finished Chapter 1 before Phase 3):
+  paste this and reload:
+  ```js
+  localStorage.setItem('hallowin.progress', JSON.stringify({
+    version: 2, bootSeen: true, stickyDismissed: true, hintLevel: 3,
+    tutorialComplete: true, chapter1Complete: true, chapter1HintLevel: 3,
+    calmMode: false,
+  }));
+  location.reload();
+  ```
+  The Desktop shows "New Quest: messages.db" and "Coming soon...". "New
+  Quest: Find Mira's diary" and "Quest complete: Mira's diary unlocked" do
+  not appear. `mira_diary.txt` is unlocked. Reload again: nothing shows.
+- [ ] `find-diary-reminder`: see "Idle reminder" below.
+- [ ] No notification text mentions violence or gore, and none contains a
+  link, image, or icon.
+
+### Queue order
+
+- [ ] While "New Quest: Find Mira's diary" is visible, double click File
+  Explorer. The Explorer window opens, but "Learn: print() shows text" does
+  not appear yet. It shows within half a second after the first one closes.
+- [ ] After the Chapter 1 solve (Calm Mode on), the order is `diary-unlocked`,
+  then `messages-db`. Only one quest notification is visible at any time.
+
+### Auto-dismiss
+
+- [ ] Leave a quest notification alone. It closes after 8 seconds.
+- [ ] Hover over it with the pointer for 15 seconds. It stays. Move the
+  pointer away. It closes 8 seconds later (a full 8 seconds, not the time
+  that was left).
+- [ ] Tab into it and wait 15 seconds. It stays. Tab out of it. It closes
+  8 seconds later.
+- [ ] Tab into it and also hover over it. Move the pointer away while focus
+  stays inside. It stays open. It starts the 8 seconds only when both focus
+  and the pointer have left.
+
+### Click and Enter actions
+
+- [ ] Click the body of "New Quest: Find Mira's diary". File Explorer opens
+  (or the open Explorer window is focused, with no second window) and the
+  notification closes.
+- [ ] Click the body of "Learn: print() shows text" while the diary is still
+  locked. The Access Denied dialog for `mira_diary.txt` opens and the
+  notification is gone.
+- [ ] Click the body of "Quest complete: Mira's diary unlocked". The open
+  "mira_diary.txt" window is focused, with no second window. The notification
+  closes.
+- [ ] Click the body of "New Quest: messages.db". It only closes. Nothing
+  opens.
+- [ ] Repeat the first two checks with the keyboard: Tab to the notification
+  body and press Enter. The same action runs and the notification closes.
+
+### Close button and Escape
+
+- [ ] Click "Close" on a quest notification. It closes and nothing opens.
+- [ ] Tab into a quest notification (body or Close button) and press Escape.
+  It closes and nothing opens.
+
+### Holding while typing or in a dialog
+
+- [ ] Typing hold: on a fresh run, close "New Quest: Find Mira's diary". Tab
+  to the icon grid, arrow to File Explorer, and press Enter. Then keep
+  pressing an arrow key in the Explorer list about once a second for 10
+  seconds. "Learn: print() shows text" does not appear while you keep
+  pressing keys. It appears about 3 seconds after your last key press.
+- [ ] Dialog hold: on a fresh run, while "New Quest: Find Mira's diary" is
+  visible, double click File Explorer, then at once double click
+  `mira_diary.txt` in it. The Access Denied dialog opens and the visible
+  quest notification closes at the same moment. No quest notification
+  appears while the dialog is open, even after 20 seconds.
+- [ ] Click Cancel with the mouse. "Learn: print() shows text" appears within
+  half a second.
+- [ ] Repeat the dialog hold with the "Not available yet" dialog (double
+  click `messages.db` instead of `mira_diary.txt`). It holds the same way.
+- [ ] A quest notification that closed because a dialog opened is not shown
+  again later (its id stays in `shownQuestIds`).
+
+### Wallpaper_Scare toast
+
+Calm Mode off. Use the toast log snippet from "Before you start".
+
+- [ ] Visible quest notification closes at once: solve Chapter 1 with the
+  mouse after not pressing a key for 4 seconds. When the wallpaper toast
+  "1 new message from n_corvin" appears, the "Quest complete: Mira's diary
+  unlocked" notification closes at that moment (it may not be visible at
+  all, because both happen right after the diary opens). The log
+  never lists a quest id and `wallpaper toast` in the same line.
+- [ ] `diary-unlocked` still counts as shown: `shownQuestIds` contains
+  `"diary-unlocked"` and it does not show again.
+- [ ] Queued notification waits: "New Quest: messages.db" does not appear
+  while the wallpaper toast is visible. Click the wallpaper toast's Close
+  button. "New Quest: messages.db" appears about 1 second later. In the log,
+  the gap between the line with `[]` and the line with `messages-db` is
+  between 900 and 1500 milliseconds.
+- [ ] Repeat and let the wallpaper toast close by itself after 8 seconds.
+  Same result: about 1 second later, never overlapping.
+- [ ] Solve with Ctrl+Enter instead. "Quest complete: Mira's diary unlocked"
+  appears about 3 seconds after the last key, then closes at once when the
+  wallpaper toast appears about a second later. "New Quest: messages.db"
+  follows about 1 second after the wallpaper toast closes.
+- [ ] The Wallpaper_Scare itself is unchanged: same text, 8 second timeout,
+  darkening, and sound as in section 15.
+
+### Idle reminder
+
+The reminder shows only once per save, so Reset before each item. The
+count only runs while no dialog is open, no quest notification is visible
+or queued, and the tab is visible.
+
+- [ ] On a fresh run, let "New Quest: Find Mira's diary" close by itself (or
+  close it with the mouse). Then do nothing (no clicks, keys, or scrolling)
+  for 60 seconds. A quest notification shows "Still looking for Mira's
+  diary?" and "Open File Explorer, then open mira_diary.txt.".
+- [ ] Click its body. File Explorer opens or is focused.
+- [ ] Activity restarts the count: after 40 idle seconds, click the
+  wallpaper once. The reminder appears 60 seconds after that click, not 20.
+- [ ] Paused while a dialog is open: open the Access Denied dialog and leave
+  it for 90 seconds. No reminder appears. Close it with the mouse. The
+  reminder appears 60 seconds after the close.
+- [ ] Hidden tab does not count: after 30 idle seconds, switch to another
+  browser tab for 2 minutes. Come back without clicking. The reminder does
+  not appear at once. It appears 60 seconds after you came back.
+- [ ] Shows once: after the reminder has shown, wait another 2 minutes idle
+  and reload and wait again. It never shows a second time.
+- [ ] No reminder after Chapter 1: solve Chapter 1 before any reminder has
+  shown, then wait 2 minutes idle. No reminder appears.
+
+### Show once across reload
+
+- [ ] After "New Quest: Find Mira's diary" has shown, reload. It does not
+  show again. `shownQuestIds` lists each shown id once, in the order shown.
+- [ ] Finish the whole flow (all five notifications), reload several times.
+  No quest notification shows again.
+
+### Version 2 save migration
+
+- [ ] Check the migration on its own (nothing is saved):
+  ```js
+  const v2 = { version: 2, bootSeen: true, stickyDismissed: true, hintLevel: 3,
+    tutorialComplete: true, chapter1Complete: false, chapter1HintLevel: 1,
+    calmMode: false };
+  import('./src/game/progress.js').then((m) => console.log(m.migrateProgress(v2)));
+  ```
+  The result has `version: 3`, every value from `v2`, and `shownQuestIds: []`.
+- [ ] Store the same save and reload:
+  ```js
+  localStorage.setItem('hallowin.progress', JSON.stringify(v2));
+  location.reload();
+  ```
+  The Desktop shows directly, Calm Mode is off, and `mira_diary.txt` is
+  locked. "New Quest: Find Mira's diary" shows. The save now has
+  `"version":3`, the same values as `v2`, and `"shownQuestIds":["find-diary"]`
+  (the id of the notification that just showed).
+
+### Reset
+
+- [ ] After some quest notifications have shown, use "Reset game" > "Yes,
+  reset". The save has `shownQuestIds: []` and keeps only `calmMode`.
+- [ ] Play through the tutorial again. "New Quest: Find Mira's diary" shows
+  again.
+- [ ] A quest notification that was visible during the Reset is gone, and
+  no quest notification from the old run appears later.
+
+### Calm Mode and reduced motion
+
+- [ ] With Calm Mode on, quest notifications still show at all their
+  triggers. They appear and disappear instantly, with no slide or fade.
+- [ ] Turn Calm Mode on in the Start_Menu while a quest notification is
+  visible. It stays visible.
+- [ ] Calm Mode off, `prefers-reduced-motion: reduce` on: quest notifications
+  appear and disappear instantly, with no slide or fade.
+- [ ] Run the same short timeline (finish the tutorial, open File Explorer
+  with the mouse) with Calm Mode on and off. The same notifications show in
+  the same order.
+
+### Screen reader
+
+- [ ] When a quest notification appears, the screen reader reads its title
+  and text once, for example "New Quest: Find Mira's diary. Open File
+  Explorer and solve the Python problem.". It is not read twice.
+- [ ] Nothing is read while a notification is held (typing, dialog open,
+  wallpaper toast visible). It is read only when it appears.
+- [ ] In DevTools, the `.quest-toast` element has `role="group"` and
+  `aria-label="Quest notification"`, and no `role="status"` or `aria-live`
+  (the shared `#live-region` does the announcing).
+- [ ] The body button's name is the title and text. The close button's name
+  is "Close quest notification".
+
+### Keyboard-only use
+
+- [ ] When a quest notification appears, focus stays where it was (check
+  `document.activeElement` before and after).
+- [ ] Tab reaches the notification body and then its Close button. Both show
+  a visible focus ring in the focus color.
+- [ ] Note the element focused right before focus enters the notification
+  (Tab or Shift+Tab into it), then press Escape. Focus returns to that
+  element. The same happens after Enter on "New Quest: messages.db" (no
+  action) and after Tab to Close and Enter.
+- [ ] Tab into "Learn: print() shows text" and press Enter while the diary is
+  locked. Focus moves into the Access Denied dialog (the action moved
+  focus) and does not jump back to the old element.
+- [ ] If the element that had focus no longer exists when the notification
+  closes, focus goes to the Desktop icon grid. (Hard to set up by hand; it
+  is covered by `tests/questNotifier.test.js`.)
+
+### Screen sizes
+
+Check at 1280x720 and at 1920x1080 with the longest text ("Quest complete:
+Mira's diary unlocked" and "Open File Explorer, then open mira_diary.txt.").
+
+| Check | 1280x720 | 1920x1080 |
+|---|---|---|
+| Quest notification fits inside the viewport, above the taskbar | [ ] | [ ] |
+| Title and text wrap and are fully readable (text at least 16px) | [ ] | [ ] |
+| Close button visible and reachable | [ ] | [ ] |
+| Does not cover the taskbar controls or the clock | [ ] | [ ] |
+
+### Branding
+
+- [ ] Visible text and accessible names say "notification" or "quest" and
+  contain no Microsoft product names, logos, or branding.
