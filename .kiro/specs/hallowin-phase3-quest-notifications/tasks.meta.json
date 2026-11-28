@@ -1,0 +1,151 @@
+{
+  "pbtResults": {
+    "3.2 Update `tests/progress.v1.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1795862452718
+    },
+    "3.5 Update `tests/progress.roundtrip.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1795862466841
+    },
+    "3.4 Update `tests/progress.reset.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1795862468056
+    },
+    "3.3 Update `tests/progress.migrate.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1795862470758
+    }
+  },
+  "executionHistory": {
+    "1.1 Create `src/game/quests.js`": [
+      {
+        "executionId": "15f66971-ce97-42d5-bdec-5296bfeda364",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795861572901
+      },
+      {
+        "executionId": "15f66971-ce97-42d5-bdec-5296bfeda364",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795861727491
+      }
+    ],
+    "1. Quest catalog (pure leaf)": [
+      {
+        "executionId": "15f66971-ce97-42d5-bdec-5296bfeda364",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795861727672
+      }
+    ],
+    "2.1 Bump `src/game/progress.js` to version 3": [
+      {
+        "executionId": "d4ab21d2-0536-4708-9024-7c0e0db03148",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795861890426
+      },
+      {
+        "executionId": "d4ab21d2-0536-4708-9024-7c0e0db03148",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795862215000
+      }
+    ],
+    "2.2 Add `mergeProgress` and `updateProgress` to `src/game/progress.js`": [
+      {
+        "executionId": "d4ab21d2-0536-4708-9024-7c0e0db03148",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795862220179
+      },
+      {
+        "executionId": "d4ab21d2-0536-4708-9024-7c0e0db03148",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795862346438
+      }
+    ],
+    "2. Progress v3, migration and merged saves": [
+      {
+        "executionId": "d4ab21d2-0536-4708-9024-7c0e0db03148",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795862346502
+      }
+    ],
+    "3.1 Update `tests/progress.migrate.test.js`": [
+      {
+        "executionId": "f8c2fd5a-5478-4c77-9524-71d0170d7f4f",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795862414030
+      },
+      {
+        "executionId": "f8c2fd5a-5478-4c77-9524-71d0170d7f4f",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795862487980
+      }
+    ],
+    "3.2 Update `tests/progress.v1.property.test.js`": [
+      {
+        "executionId": "f8c2fd5a-5478-4c77-9524-71d0170d7f4f",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795862414250
+      },
+      {
+        "executionId": "f8c2fd5a-5478-4c77-9524-71d0170d7f4f",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795862488772
+      }
+    ],
+    "3.3 Update `tests/progress.migrate.property.test.js`": [
+      {
+        "executionId": "f8c2fd5a-5478-4c77-9524-71d0170d7f4f",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795862415221
+      },
+      {
+        "executionId": "f8c2fd5a-5478-4c77-9524-71d0170d7f4f",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795862489779
+      }
+    ],
+    "3.4 Update `tests/progress.reset.property.test.js`": [
+      {
+        "executionId": "f8c2fd5a-5478-4c77-9524-71d0170d7f4f",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795862416239
+      },
+      {
+        "executionId": "f8c2fd5a-5478-4c77-9524-71d0170d7f4f",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795862490805
+      }
+    ],
+    "3.5 Update `tests/progress.roundtrip.property.test.js`": [
+      {
+        "executionId": "f8c2fd5a-5478-4c77-9524-71d0170d7f4f",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795862416846
+      },
+      {
+        "executionId": "f8c2fd5a-5478-4c77-9524-71d0170d7f4f",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795862491312
+      }
+    ],
+    "3. Update the five existing progress test files (Requirement 11)": [
+      {
+        "executionId": "f8c2fd5a-5478-4c77-9524-71d0170d7f4f",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795862491397
+      }
+    ],
+    "4. Checkpoint: pure catalog and progress": [
+      {
+        "executionId": "86ff83e9-179a-46ed-9a47-51d72fe3eb83",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795862660596
+      },
+      {
+        "executionId": "86ff83e9-179a-46ed-9a47-51d72fe3eb83",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795862740217
+      }
+    ]
+  }
+}

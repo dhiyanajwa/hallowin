@@ -8,6 +8,7 @@ import {
   deserializeProgress,
   saveProgress,
 } from '../src/game/progress.js';
+import { QUEST_IDS } from '../src/game/quests.js';
 
 const progressArb = fc.record({
   version: fc.constant(PROGRESS_VERSION),
@@ -17,6 +18,7 @@ const progressArb = fc.record({
   tutorialComplete: fc.boolean(),
   chapter1Complete: fc.boolean(),
   chapter1HintLevel: fc.integer({ min: 0, max: 3 }),
+  shownQuestIds: fc.shuffledSubarray(QUEST_IDS),
   calmMode: fc.boolean(),
 });
 

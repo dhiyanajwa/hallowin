@@ -11,14 +11,20 @@ const v1Save = {
   calmMode: true,
 };
 
-test('real Phase 1 save migrates to v2 and keeps its values', () => {
+test('real Phase 1 save migrates to v3 and keeps its values', () => {
   const result = deserializeProgress(JSON.stringify(v1Save));
-  assert.deepEqual(result, { ...v1Save, version: 2, chapter1Complete: false, chapter1HintLevel: 0 });
+  assert.deepEqual(result, {
+    ...v1Save,
+    version: 3,
+    chapter1Complete: false,
+    chapter1HintLevel: 0,
+    shownQuestIds: [],
+  });
   assert.equal(result.tutorialComplete, true);
 });
 
 test('invalid inputs give defaults', () => {
-  for (const bad of [null, [], 5, 'x', undefined, { ...v1Save, version: 3 }]) {
+  for (const bad of [null, [], 5, 'x', undefined, { ...v1Save, version: 4 }]) {
     assert.deepEqual(migrateProgress(bad), defaultProgress());
   }
 });
@@ -30,5 +36,5 @@ test('version 1 with a bad field gives defaults', () => {
 
 test('valid v2 keeps only known fields', () => {
   const v2 = { ...v1Save, version: 2, chapter1Complete: true, chapter1HintLevel: 3 };
-  assert.deepEqual(migrateProgress({ ...v2, extra: 1 }), v2);
+  assert.deepEqual(migrateProgress({ ...v2, extra: 1 }), { ...v2, version: 3, shownQuestIds: [] });
 });
