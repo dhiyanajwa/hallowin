@@ -221,6 +221,52 @@
   outline-offset: 2px;
 }
 
+/* Quest_Toast: reuses .toast; a text-only body button plus the close button.
+   #f2f5fa on #161c30 is about 15:1; the smallest text is 1rem (16px). */
+.quest-toast {
+  align-items: flex-start;
+  max-width: min(26rem, calc(100vw - 24px));
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Body looks like plain text, not a link. */
+.quest-toast__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 2px 4px;
+  background: transparent;
+  color: var(--text);
+  border: none;
+  border-radius: 6px;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.quest-toast__title {
+  display: block;
+  font-size: 1.15rem; /* about 18px */
+  font-weight: 700;
+}
+
+.quest-toast__text {
+  display: block;
+  font-size: 1rem; /* 16px */
+  font-weight: 400;
+}
+
+.quest-toast__body:focus-visible,
+.quest-toast .toast__close:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
 /* Modal dialogs live here, outside the inert subtree. */
 #dialog-layer {
   position: absolute;
@@ -235,6 +281,13 @@
 
 /* Calm Mode and reduced motion: instant changes. */
 .calm-mode .desktop__dim {
+  transition: none;
+}
+
+/* Quest_Toast appears and disappears instantly in Calm Mode. Reduced motion
+   is covered by the .toast rule below (quest toasts also have class toast). */
+.calm-mode .quest-toast {
+  animation: none;
   transition: none;
 }
 

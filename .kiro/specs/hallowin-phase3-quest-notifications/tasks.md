@@ -223,18 +223,18 @@ Rules for every task:
     - Rendering in the Toast_Host with `toast quest-toast`, no `role="status"` or `aria-live`; body click with and without action; close button and Escape without action; Enter on the body; unknown action closes without throwing; auto-dismiss at 8 s, pause on `focusin` and `pointerenter`, full restart; focus left in place on show; focus return to the previous element or `focusFallback`; exactly one announcement per show and none for dropped ids; `dialogOpened` and `wallpaperShown` close a visible toast and keep its id; Calm_Mode on keeps a visible toast; `destroy` removes the toast and blocks later saves; a throwing `saveProgress` still shows each id once; accessible names contain "quest" or "notification"; the notifier never calls the Desktop `saveProgress`.
     - _Requirements: 4.5, 4.6, 4.7, 4.9, 5.8, 5.9, 7.1, 7.2, 7.3, 7.5, 7.6, 7.7, 7.8, 7.9, 7.10, 8.1, 8.2, 8.3, 8.8, 8.10, 9.10, 11.12, 12.3_
 
-- [ ] 10. Wire up `src/main.js`
-  - [ ] 10.1 Install the Quest_Notifier next to `installAtmosphere`
+- [x] 10. Wire up `src/main.js`
+  - [x] 10.1 Install the Quest_Notifier next to `installAtmosphere`
     - In the `mountDesktop` wrapper, pass `onDesktopShown`, `onAppOpened`, `onDiaryOpenedAfterSolve`, `onDialogOpen`, `onDialogClose` to the real Desktop, forwarding each to `quests.notify(...)`. Pass `onToastChange` to `installAtmosphere`, mapped to `wallpaperShown` and `wallpaperClosed`.
     - Call `installQuestNotifier` with `desktop.toastHost`, `announce`, `isTyping: () => gate.isTyping()`, `getProgress: () => desktop.getProgress()`, `desktop.openApp`, `desktop.openFile`, `desktop.focusIconGrid`, `isWallpaperToastVisible: () => atmosphere.isToastVisible()`, and `document`.
     - `desktop.destroy` destroys the notifier, then the atmosphere, then the Desktop. `showDesktop` calls `desktop.markShown()` after mounting; the tutorial success path calls it in `done.then(() => { lock.destroy(); desktop.markShown(); })`.
     - _Requirements: 2.6, 4.9, 9.8, 10.1, 10.3, 10.4_
 
-  - [ ]* 10.2 Write the import graph test in `tests/imports.test.js`
+  - [x] 10.2 Write the import graph test in `tests/imports.test.js`
     - Read the source files' `import` lines. Check `src/game/quests.js` has no imports, `src/game/questEngine.js` and `src/game/progress.js` import only `./quests.js`, `src/os/questNotifier.js` imports only the modules listed in design.md, and only `src/main.js` imports `questNotifier.js`. This rules out a `progress.js` and `quests.js` cycle.
     - _Requirements: 12.1, 12.5_
 
-- [ ] 11. Quest_Toast styles in `styles/desktop.css`
+- [x] 11. Quest_Toast styles in `styles/desktop.css`
   - Add `.quest-toast`, `.quest-toast__body`, `.quest-toast__title`, `.quest-toast__text` rules next to the existing `.toast` rules (additive). Text at least 16px with at least 4.5:1 contrast on the Toast background; the body button looks like text, not a link.
   - Visible focus indicator with `var(--focus)` on the body and the close button.
   - `.calm-mode .quest-toast { animation: none; transition: none; }`. The existing `prefers-reduced-motion` rule covers Reduced_Motion.

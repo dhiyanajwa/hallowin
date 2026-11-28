@@ -510,6 +510,49 @@
         "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
         "timestamp": 1795872476221
       }
+    ],
+    "10.1 Install the Quest_Notifier next to `installAtmosphere`": [
+      {
+        "executionId": "2ad695ce-df7e-422b-8592-6e7aa99df32b",
+        "chatSessionId": "sess_21f629aa-fb3b-47da-a094-4931698d9ac7",
+        "timestamp": 1795872694106
+      },
+      {
+        "executionId": "2ad695ce-df7e-422b-8592-6e7aa99df32b",
+        "chatSessionId": "sess_21f629aa-fb3b-47da-a094-4931698d9ac7",
+        "timestamp": 1795872782994
+      }
+    ],
+    "10.2 Write the import graph test in `tests/imports.test.js`": [
+      {
+        "executionId": "2ad695ce-df7e-422b-8592-6e7aa99df32b",
+        "chatSessionId": "sess_21f629aa-fb3b-47da-a094-4931698d9ac7",
+        "timestamp": 1795872783673
+      },
+      {
+        "executionId": "2ad695ce-df7e-422b-8592-6e7aa99df32b",
+        "chatSessionId": "sess_21f629aa-fb3b-47da-a094-4931698d9ac7",
+        "timestamp": 1795872933300
+      }
+    ],
+    "10. Wire up `src/main.js`": [
+      {
+        "executionId": "2ad695ce-df7e-422b-8592-6e7aa99df32b",
+        "chatSessionId": "sess_21f629aa-fb3b-47da-a094-4931698d9ac7",
+        "timestamp": 1795872933421
+      }
+    ],
+    "11. Quest_Toast styles in `styles/desktop.css`": [
+      {
+        "executionId": "93f31172-835a-4c92-8d68-31c6ee1154e4",
+        "chatSessionId": "sess_a2df5947-9b0f-48e1-a524-d2e943ca2c67",
+        "timestamp": 1795873012878
+      },
+      {
+        "executionId": "93f31172-835a-4c92-8d68-31c6ee1154e4",
+        "chatSessionId": "sess_a2df5947-9b0f-48e1-a524-d2e943ca2c67",
+        "timestamp": 1795873117919
+      }
     ]
   }
 }

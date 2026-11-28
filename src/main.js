@@ -12,6 +12,7 @@ import { showTutorialProblem, connectRunner, connectHints } from './chapters/tut
 import { runSuccessTransition } from './os/successTransition.js';
 import { mountDesktop as mountRealDesktop } from './os/desktop.js';
 import { installAtmosphere } from './os/atmosphere.js';
+import { installQuestNotifier } from './os/questNotifier.js';
 
 const root = document.getElementById('root');
 const live = getSharedLiveRegion(document);
@@ -44,25 +45,49 @@ function resetToBoot() {
   start();
 }
 
-// Mounts the real Desktop plus the Wallpaper_Scare. destroy() also stops the
-// atmosphere (timers, toast, dimming); the desktop clears windows, timers, listeners.
+// Mounts the real Desktop plus the Wallpaper_Scare and the Quest_Notifier.
+// destroy() stops the notifier, then the atmosphere (timers, toast, dimming),
+// then the desktop (windows, timers, listeners).
 function mountDesktop(parent) {
   let atmosphere = null;
+  let quests = null;
+  // Desktop and atmosphere callbacks are created before the notifier exists: no-op until then.
+  const notify = (event) => {
+    if (quests) quests.notify(event);
+  };
   const desktop = mountRealDesktop(parent, {
     announce,
     onReset: resetToBoot,
     noteKeystroke: () => gate.noteKeystroke(),
     runner,
     requestWallpaperScare: () => atmosphere && atmosphere.requestWallpaperScare(),
+    onDesktopShown: () => notify({ type: 'desktopShown' }),
+    onAppOpened: (appId) => notify({ type: 'appOpened', appId }),
+    onDiaryOpenedAfterSolve: () => notify({ type: 'diaryOpenedAfterSolve' }),
+    onDialogOpen: () => notify({ type: 'dialogOpened' }),
+    onDialogClose: () => notify({ type: 'dialogClosed' }),
   });
   atmosphere = installAtmosphere({
     dimEl: desktop.dimEl,
     toastHost: desktop.toastHost,
     announce,
     onCalmModeChange,
+    onToastChange: (visible) => notify({ type: visible ? 'wallpaperShown' : 'wallpaperClosed' }),
+  });
+  quests = installQuestNotifier({
+    toastHost: desktop.toastHost,
+    announce,
+    isTyping: () => gate.isTyping(),
+    getProgress: () => desktop.getProgress(),
+    openApp: desktop.openApp,
+    openFile: desktop.openFile,
+    focusFallback: desktop.focusIconGrid,
+    isWallpaperToastVisible: () => atmosphere.isToastVisible(),
+    doc: document,
   });
   const destroyDesktop = desktop.destroy;
   desktop.destroy = () => {
+    quests.destroy();
     atmosphere.destroy();
     destroyDesktop();
   };
@@ -77,6 +102,7 @@ function mountScreenControls(container) {
 function showDesktop() {
   const desktop = mountDesktop(root);
   teardown = () => desktop.destroy();
+  desktop.markShown(); // Desktop_Shown_Event on page load
 }
 
 function showBoot() {
@@ -128,8 +154,12 @@ function showLock() {
           oldTeardown();
           desktop.destroy();
         };
-        // Stop the lock screen clock once the fade has removed it.
-        done.then(() => lock.destroy());
+        // Stop the lock screen clock once the fade has removed it, then report
+        // the Desktop_Shown_Event (markShown is a no-op if the Desktop was destroyed).
+        done.then(() => {
+          lock.destroy();
+          desktop.markShown();
+        });
       },
       doc: document,
     });
