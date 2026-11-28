@@ -170,31 +170,31 @@ Rules for every task:
 - [x] 6. Checkpoint: pure core
   - Run `npm test`. All Phase 1, Phase 2 and new pure tests must pass. Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 7. Additive Desktop and atmosphere hooks
-  - [ ] 7.1 Route Desktop saves through `mergeProgress` in `src/os/desktop.js`
+- [x] 7. Additive Desktop and atmosphere hooks
+  - [x] 7.1 Route Desktop saves through `mergeProgress` in `src/os/desktop.js`
     - Add `DESKTOP_FIELDS = ['chapter1Complete', 'chapter1HintLevel']` and one internal `persist(patch)`: return when destroyed; update the session copy with `mergeProgress(progress, patch)` first; then `saveProgressFn(mergeProgress(loadProgressFn(), pick(progress, DESKTOP_FIELDS)))` inside `try`.
     - `handleSolved` returns early when destroyed and calls `persist({ chapter1Complete: true })` (still exactly one `saveProgress` call per solve). The puzzle `save: (next) => persist(pick(next, DESKTOP_FIELDS))`. The puzzle `load: () => progress` stays.
     - This fixes the stale `tutorialComplete` and `calmMode` overwrite and the save after Reset. The `saveProgress` option keeps its `(progressObject) => void` signature, and a throwing `saveProgress` still unlocks for the session.
     - _Requirements: 9.9, 9.10, 10.2, 10.5, 11.11_
 
-  - [ ] 7.2 Add quest callbacks and members to `src/os/desktop.js`
+  - [x] 7.2 Add quest callbacks and members to `src/os/desktop.js`
     - Optional `onDesktopShown`, `onAppOpened(appId)`, `onDiaryOpenedAfterSolve`, `onDialogOpen`, `onDialogClose`, all defaulting to no-ops and each call wrapped in `try`.
     - `markShown()` calls `onDesktopShown` once per Desktop and does nothing after destroy. `getProgress()` returns the session copy.
     - `onAppOpened` fires in `openApp` only when the window was not already open. `onDiaryOpenedAfterSolve` fires in the delayed success callback right after `openNotesWindow({ fileId: 'mira_diary.txt' })` and before `requestWallpaperScare()`. `onDialogOpen` fires after `activeDialog` is set in `openPuzzle` and `openUnavailableDialog`; `onDialogClose` fires in `closeActiveDialog` after `current.close()`.
     - Without these options the Desktop behaves as in Phase 2.
     - _Requirements: 3.3, 3.4, 10.1, 10.2, 10.5_
 
-  - [ ] 7.3 Add `onToastChange` and `isToastVisible` to `src/os/atmosphere.js`
+  - [x] 7.3 Add `onToastChange` and `isToastVisible` to `src/os/atmosphere.js`
     - `installAtmosphere({ ..., onToastChange = () => {} })` calls `onToastChange(true)` right before `toastHost.append(toastEl)` and `onToastChange(false)` in `clearEffect()` after a Toast is removed (timeout, close button, Calm_Mode cancel, destroy). Calls are wrapped in `try`.
     - Return `isToastVisible()`. `registerScare`, `fireScare`, the retry, text, sound and dimming stay unchanged.
     - _Requirements: 4.8, 5.9, 5.11, 10.5_
 
-  - [ ]* 7.4 Write tests in `tests/desktop.quests.test.js`
+  - [x]* 7.4 Write tests in `tests/desktop.quests.test.js`
     - `onAppOpened('explorer')` fires only for a new window; `onDialogOpen` and `onDialogClose` fire for the Puzzle_Dialog and "Not available yet"; `onDiaryOpenedAfterSolve` fires once after the solve and not on later `openFile('mira_diary.txt')`; `markShown` calls `onDesktopShown` once and not after destroy.
     - With no callbacks, one `saveProgress` call per solve. `persist` merges onto stored progress so a stored `tutorialComplete: true` and a changed `calmMode` survive a Chapter 1 save. No save after `destroy()`, including a solve that resolves late.
     - _Requirements: 3.3, 3.4, 9.9, 10.1, 10.2, 11.11_
 
-  - [ ]* 7.5 Write tests in `tests/atmosphere.quests.test.js`
+  - [x]* 7.5 Write tests in `tests/atmosphere.quests.test.js`
     - `onToastChange(true)` happens before the Toast is attached; `onToastChange(false)` on timeout, close, Calm_Mode cancel and destroy; `isToastVisible()` follows the Toast; behavior is unchanged without the option.
     - _Requirements: 4.8, 5.9, 5.11_
 

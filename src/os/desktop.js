@@ -1,7 +1,8 @@
 // Desktop shell: wallpaper, icon grid, windows layer, taskbar, start menu,
 // toast host, dim overlay, and the #dialog-layer (outside the inert subtree).
 //
-// mountDesktop(root, opts) -> { element, destroy, wm, openApp, openFile, refreshFileStates }
+// mountDesktop(root, opts) -> { element, destroy, wm, openApp, openFile, refreshFileStates,
+//   markShown, getProgress, ... }
 //
 // opts (all optional):
 //   progress     in-memory progress object (default loadProgress())
@@ -12,12 +13,17 @@
 //   runner, loadProgress, saveProgress, noteKeystroke, openPuzzleDialog: injectable deps
 //   onSolved     ({ route, stdout, handle, api }) => void. Stub hook until task 12.
 //   doc          document (default globalThis.document)
+//   Quest hooks (Phase 3, all default to no-ops, never called after destroy):
+//   onDesktopShown           via markShown(), once per Desktop
+//   onAppOpened(appId)       a pinned app window was newly opened
+//   onDiaryOpenedAfterSolve  the Chapter 1 success flow opened the diary
+//   onDialogOpen / onDialogClose  an Unlock_Dialog opened / closed
 import { createWindowManager } from './windowManager.js';
 import { createTaskbar } from './taskbar.js';
 import { createStartMenu, PINNED_APPS } from './startMenu.js';
 import { moveIndex, gridRows } from './iconGrid.js';
 import { listFiles, routeOpen } from '../game/files.js';
-import { loadProgress, saveProgress } from '../game/progress.js';
+import { loadProgress, saveProgress, mergeProgress } from '../game/progress.js';
 import { NOTE_LINES, renderNotes } from '../apps/notes.js';
 import { renderExplorer, renderRecycleBin } from '../apps/explorer.js';
 import { CHAPTER1_PUZZLE, DIARY_LINES } from '../chapters/chapter1.js';
@@ -41,6 +47,19 @@ const EMPTY_TEXT = Object.freeze({
   recycle: 'Recycle Bin is empty.',
 });
 
+// Progress fields the Desktop owns (design.md "Field ownership").
+const DESKTOP_FIELDS = Object.freeze(['chapter1Complete', 'chapter1HintLevel']);
+
+// Copies only the listed own fields of `obj` into a new object.
+function pick(obj, keys) {
+  const out = {};
+  if (!obj || typeof obj !== 'object') return out;
+  for (const key of keys) {
+    if (Object.prototype.hasOwnProperty.call(obj, key)) out[key] = obj[key];
+  }
+  return out;
+}
+
 export function mountDesktop(root, opts = {}) {
   const doc = opts.doc || root.ownerDocument || globalThis.document;
   const view = doc.defaultView || null;
@@ -62,6 +81,28 @@ export function mountDesktop(root, opts = {}) {
     return runnerInstance;
   }
   let destroyed = false;
+
+  // Calls an optional quest hook. No-op when missing or after destroy();
+  // a throwing listener cannot break the Desktop.
+  function fireHook(name, ...args) {
+    if (destroyed) return;
+    const fn = opts[name];
+    if (typeof fn !== 'function') return;
+    try {
+      fn(...args);
+    } catch {
+      // Listener failures are ignored.
+    }
+  }
+
+  let shownReported = false;
+
+  // Reports the Desktop_Shown_Event once per Desktop.
+  function markShown() {
+    if (destroyed || shownReported) return;
+    shownReported = true;
+    fireHook('onDesktopShown');
+  }
 
   const getScreen =
     typeof opts.screen === 'function'
@@ -266,10 +307,22 @@ export function mountDesktop(root, opts = {}) {
     return typeof arg === 'string' ? arg : arg && typeof arg === 'object' ? arg.id : undefined;
   }
 
+  function isWindowOpen(id) {
+    const state = wm.getState();
+    return !!(state && state.windows && state.windows[id]);
+  }
+
   function openApp(appId) {
     const cfg = APP_CONFIG[appId];
     if (!cfg || destroyed) return;
     startMenu.close({ restoreFocus: false });
+    const wasOpen = isWindowOpen(cfg.id);
+    openAppWindow(appId, cfg);
+    // Only a newly opened window counts (R3.3); re-focusing does not.
+    if (!wasOpen && isWindowOpen(cfg.id)) fireHook('onAppOpened', appId);
+  }
+
+  function openAppWindow(appId, cfg) {
     wm.open({
       id: cfg.id,
       title: cfg.title,
@@ -316,6 +369,8 @@ export function mountDesktop(root, opts = {}) {
     activeDialog = null;
     wm.setInert(false);
     current.close();
+    // Exactly once per dialog, and only if its open was reported.
+    if (current.openReported) fireHook('onDialogClose');
     const opener = current.opener;
     if (opener && opener !== doc.body && opener.isConnected !== false && typeof opener.focus === 'function') {
       opener.focus();
@@ -359,6 +414,14 @@ export function mountDesktop(root, opts = {}) {
     });
     activeDialog = { close: () => dialog.close(), opener };
     wm.setInert(true);
+    reportDialogOpen(activeDialog);
+  }
+
+  // Fires onDialogOpen and marks the dialog so its close is reported too.
+  function reportDialogOpen(entry) {
+    if (destroyed || !entry) return;
+    entry.openReported = true;
+    fireHook('onDialogOpen');
   }
 
   // ---- Chapter 1 success flow ---------------------------------------------
@@ -428,14 +491,33 @@ export function mountDesktop(root, opts = {}) {
     return reduced ? SUCCESS_STATIC_MS : SUCCESS_BREAK_MS;
   }
 
-  function handleSolved({ route, stdout, handle, definition }) {
-    // 1. In-memory first: a failing save must not re-lock the file this session.
-    progress = { ...progress, chapter1Complete: true };
+  // Latest stored progress; the session copy when loading throws.
+  function loadLatest() {
     try {
-      saveProgressFn(progress);
+      return loadProgressFn();
+    } catch {
+      return progress;
+    }
+  }
+
+  // The one Desktop save path. Updates the session copy first (a failing save
+  // must not re-lock anything this session), then merges the owned fields onto
+  // the latest stored progress so other modules' newer fields are kept.
+  // Does nothing after destroy(), so a late save cannot undo a Reset.
+  function persist(patch) {
+    if (destroyed) return;
+    progress = mergeProgress(progress, patch);
+    try {
+      saveProgressFn(mergeProgress(loadLatest(), pick(progress, DESKTOP_FIELDS)));
     } catch {
       // Storage blocked: stay unlocked for the session.
     }
+  }
+
+  function handleSolved({ route, stdout, handle, definition }) {
+    if (destroyed) return; // a late Python run after Reset or teardown
+    // 1. Session copy first, then exactly one save.
+    persist({ chapter1Complete: true });
     // 2. Animation and chime. The Puzzle_Dialog already showed and announced
     // definition.successText (connectRunner), so it is not announced again here.
     const delay = playLockBreak(handle);
@@ -454,6 +536,8 @@ export function mountDesktop(root, opts = {}) {
       if (destroyed) return;
       closeActiveDialog();
       openNotesWindow({ fileId: 'mira_diary.txt' });
+      // Only this success flow reports the diary opening (R3.4).
+      fireHook('onDiaryOpenedAfterSolve');
       refreshFileStates();
       // 4. Scare only once the diary window is open (R13.1).
       if (typeof opts.requestWallpaperScare === 'function') {
@@ -480,10 +564,8 @@ export function mountDesktop(root, opts = {}) {
       noteKeystroke: typeof opts.noteKeystroke === 'function' ? opts.noteKeystroke : undefined,
       announce,
       load: () => progress,
-      save: (next) => {
-        progress = next; // in-memory first, then persist
-        saveProgressFn(next);
-      },
+      // Only the Desktop-owned fields; drops stale calmMode and tutorialComplete.
+      save: (next) => persist(pick(next, DESKTOP_FIELDS)),
       onSolved: ({ stdout }) => {
         handleSolved({ route, stdout, handle, definition });
       },
@@ -493,6 +575,7 @@ export function mountDesktop(root, opts = {}) {
     });
     activeDialog = { close: () => handle.close(), opener };
     wm.setInert(true);
+    reportDialogOpen(activeDialog);
   }
 
   function desktopApi() {
@@ -549,6 +632,8 @@ export function mountDesktop(root, opts = {}) {
     openApp,
     openFile,
     refreshFileStates,
+    markShown,
+    getProgress: () => progress,
     // Hosts for later tasks (atmosphere toast, dialogs, focus).
     dimEl: dim,
     toastHost,

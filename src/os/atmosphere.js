@@ -22,11 +22,21 @@ export function installAtmosphere({
   clearTimer = (id) => globalThis.clearTimeout(id),
   onCalmModeChange = defaultOnCalmModeChange,
   playSound = playNotifySound,
+  onToastChange = () => {},
 } = {}) {
   let destroyed = false;
   let retryTimer = null;
   let hideTimer = null;
   let toastEl = null;
+
+  // Tell the listener the Toast appeared or went away; listener errors are ignored.
+  function notifyToastChange(visible) {
+    try {
+      onToastChange(visible);
+    } catch {
+      // ignore
+    }
+  }
 
   function clearTimers() {
     if (retryTimer !== null) clearTimer(retryTimer);
@@ -44,6 +54,7 @@ export function installAtmosphere({
       if (typeof toastEl.remove === 'function') toastEl.remove();
       else if (toastEl.parentNode) toastEl.parentNode.removeChild(toastEl);
       toastEl = null;
+      notifyToastChange(false);
     }
   }
 
@@ -70,6 +81,7 @@ export function installAtmosphere({
     clearEffect();
     if (dimEl) dimEl.classList.add('is-dimmed');
     toastEl = buildToast();
+    notifyToastChange(true);
     toastHost.append(toastEl);
     announce(TOAST_TEXT);
     // Notification sound; failures (no audio, autoplay blocked) are ignored.
@@ -117,5 +129,10 @@ export function installAtmosphere({
     registerScare(SCARE_NAME, () => {}); // no replay after destroy
   }
 
-  return { requestWallpaperScare, cancel, destroy };
+  // True while the Wallpaper_Scare_Toast exists (from onToastChange(true) until its removal).
+  function isToastVisible() {
+    return toastEl !== null;
+  }
+
+  return { requestWallpaperScare, cancel, destroy, isToastVisible };
 }

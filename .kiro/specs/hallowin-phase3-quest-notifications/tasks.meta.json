@@ -388,6 +388,73 @@
         "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
         "timestamp": 1795867792285
       }
+    ],
+    "7.1 Route Desktop saves through `mergeProgress` in `src/os/desktop.js`": [
+      {
+        "executionId": "601d2e4d-473d-4af6-9c6e-655375768966",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795867876401
+      },
+      {
+        "executionId": "601d2e4d-473d-4af6-9c6e-655375768966",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795868043127
+      }
+    ],
+    "7.3 Add `onToastChange` and `isToastVisible` to `src/os/atmosphere.js`": [
+      {
+        "executionId": "601d2e4d-473d-4af6-9c6e-655375768966",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795867876523
+      },
+      {
+        "executionId": "601d2e4d-473d-4af6-9c6e-655375768966",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795868044042
+      }
+    ],
+    "7.2 Add quest callbacks and members to `src/os/desktop.js`": [
+      {
+        "executionId": "601d2e4d-473d-4af6-9c6e-655375768966",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795868051646
+      },
+      {
+        "executionId": "601d2e4d-473d-4af6-9c6e-655375768966",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795868220974
+      }
+    ],
+    "7.5 Write tests in `tests/atmosphere.quests.test.js`": [
+      {
+        "executionId": "601d2e4d-473d-4af6-9c6e-655375768966",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795868052297
+      },
+      {
+        "executionId": "601d2e4d-473d-4af6-9c6e-655375768966",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795868221183
+      }
+    ],
+    "7. Additive Desktop and atmosphere hooks": [
+      {
+        "executionId": "601d2e4d-473d-4af6-9c6e-655375768966",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795868221052
+      }
+    ],
+    "7.4 Write tests in `tests/desktop.quests.test.js`": [
+      {
+        "executionId": "601d2e4d-473d-4af6-9c6e-655375768966",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795868228727
+      },
+      {
+        "executionId": "601d2e4d-473d-4af6-9c6e-655375768966",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795868445061
+      }
     ]
   }
 }
