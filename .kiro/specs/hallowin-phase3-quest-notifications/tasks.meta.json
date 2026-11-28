@@ -455,6 +455,61 @@
         "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
         "timestamp": 1795868445061
       }
+    ],
+    "8. Checkpoint: Phase 1 and Phase 2 stay green": [
+      {
+        "executionId": "f5105e40-5364-4d12-9eb7-753f87d71cb8",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795871461297
+      },
+      {
+        "executionId": "f5105e40-5364-4d12-9eb7-753f87d71cb8",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795871547146
+      }
+    ],
+    "9.1 Create `src/os/questNotifier.js` with the loop, rendering and lifecycle": [
+      {
+        "executionId": "1630b861-9e60-4f71-b022-f192a7357636",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795871599527
+      },
+      {
+        "executionId": "1630b861-9e60-4f71-b022-f192a7357636",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795871848743
+      }
+    ],
+    "9.2 Add interaction, focus return and auto-dismiss to `src/os/questNotifier.js`": [
+      {
+        "executionId": "1630b861-9e60-4f71-b022-f192a7357636",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795871857648
+      },
+      {
+        "executionId": "1630b861-9e60-4f71-b022-f192a7357636",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795872124952
+      }
+    ],
+    "9. Quest_Notifier DOM component": [
+      {
+        "executionId": "1630b861-9e60-4f71-b022-f192a7357636",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795872125037
+      }
+    ],
+    "9.3 Write tests in `tests/questNotifier.test.js`": [
+      {
+        "executionId": "1630b861-9e60-4f71-b022-f192a7357636",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795872125845
+      },
+      {
+        "executionId": "1630b861-9e60-4f71-b022-f192a7357636",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795872476221
+      }
     ]
   }
 }

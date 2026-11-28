@@ -198,12 +198,12 @@ Rules for every task:
     - `onToastChange(true)` happens before the Toast is attached; `onToastChange(false)` on timeout, close, Calm_Mode cancel and destroy; `isToastVisible()` follows the Toast; behavior is unchanged without the option.
     - _Requirements: 4.8, 5.9, 5.11_
 
-- [ ] 8. Checkpoint: Phase 1 and Phase 2 stay green
+- [x] 8. Checkpoint: Phase 1 and Phase 2 stay green
   - Run `npm test` (`node --test`). Every Phase 1 and Phase 2 test must pass unchanged, including the single `saveProgress` call assertion in `tests/chapter1.flow.test.js`, the "failing saveProgress still unlocks" test, `tests/desktop*.test.js`, `tests/atmosphere*.test.js`, `tests/scares.*.property.test.js` and `tests/screens.test.js`. Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 11.1, 11.9, 11.10, 11.11, 11.13_
 
-- [ ] 9. Quest_Notifier DOM component
-  - [ ] 9.1 Create `src/os/questNotifier.js` with the loop, rendering and lifecycle
+- [x] 9. Quest_Notifier DOM component
+  - [x] 9.1 Create `src/os/questNotifier.js` with the loop, rendering and lifecycle
     - `installQuestNotifier(options)` with the injectable options from design.md (`toastHost`, `announce`, `isTyping`, `loadProgress`, `saveProgress`, `getProgress`, `openApp`, `openFile`, `focusFallback`, `isWallpaperToastVisible`, `now`, `setTimer`, `clearTimer`, `doc`). Returns `{ notify, destroy, getState }`.
     - Reads `shownQuestIds` once at install; reads `isWallpaperToastVisible()` at install. `notify(event)` runs `step`, removes the element on `closedId`, renders a new `showId`, announces `"<title>. <text>"` once through `announce` (inside `try`), saves through `updateProgress({ shownQuestIds }, { load, save })`, and reschedules one wake timer at `nextWakeAt`. `isTyping` throwing counts as typing.
     - DOM: `div.toast.quest-toast[role=group][aria-label="Quest notification"]` with `data-quest-id` and `data-kind`, a `button.quest-toast__body` (title and text spans) and a `button.toast__close[aria-label="Close quest notification"]`. No `role="status"` or `aria-live`. Text only through `textContent`. Showing does not move focus.
@@ -211,14 +211,14 @@ Rules for every task:
     - `destroy()` removes the toast, clears all timers and listeners, drops the state, and makes later `notify` calls and saves no-ops. Calm_Mode changes are not observed, so a visible toast stays.
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.7, 4.9, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.10, 5.11, 6.2, 6.4, 6.5, 7.6, 7.9, 8.1, 8.2, 8.3, 8.5, 8.8, 8.10, 9.10, 10.4, 11.12, 12.5_
 
-  - [ ] 9.2 Add interaction, focus return and auto-dismiss to `src/os/questNotifier.js`
+  - [x] 9.2 Add interaction, focus return and auto-dismiss to `src/os/questNotifier.js`
     - Body click and Enter on the body (with `preventDefault`) run the action, then close; no action means close only. The close button and Escape inside the toast close without the action. Each close sends `toastClosed`.
     - Actions call `openApp(action.appId)` or `openFile(action.fileId)` inside `try`. Unknown types or targets close without throwing. The close after an action is idempotent (an `openFile` that opens the Puzzle_Dialog already closed the toast through `dialogOpened`).
     - Focus return on close when focus was inside the toast and the action did not move it: the recorded element if still connected, otherwise `focusFallback()`.
     - Auto-dismiss after `TOAST_VISIBLE_MS`. `focusin` or `pointerenter` pauses it; when both focus and pointer have left, a full 8 s timer restarts.
     - _Requirements: 4.5, 4.6, 7.1, 7.2, 7.3, 7.4, 7.5, 7.7, 7.8, 7.10_
 
-  - [ ]* 9.3 Write tests in `tests/questNotifier.test.js`
+  - [x]* 9.3 Write tests in `tests/questNotifier.test.js`
     - Fake DOM and fake timers (injected `now`, `setTimer`, `clearTimer`). Define any missing fake-DOM helpers (for example `isConnected`) inside this file so `tests/fakeDom.js` stays unchanged.
     - Rendering in the Toast_Host with `toast quest-toast`, no `role="status"` or `aria-live`; body click with and without action; close button and Escape without action; Enter on the body; unknown action closes without throwing; auto-dismiss at 8 s, pause on `focusin` and `pointerenter`, full restart; focus left in place on show; focus return to the previous element or `focusFallback`; exactly one announcement per show and none for dropped ids; `dialogOpened` and `wallpaperShown` close a visible toast and keep its id; Calm_Mode on keeps a visible toast; `destroy` removes the toast and blocks later saves; a throwing `saveProgress` still shows each id once; accessible names contain "quest" or "notification"; the notifier never calls the Desktop `saveProgress`.
     - _Requirements: 4.5, 4.6, 4.7, 4.9, 5.8, 5.9, 7.1, 7.2, 7.3, 7.5, 7.6, 7.7, 7.8, 7.9, 7.10, 8.1, 8.2, 8.3, 8.8, 8.10, 9.10, 11.12, 12.3_
