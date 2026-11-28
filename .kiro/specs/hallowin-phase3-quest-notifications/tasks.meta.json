@@ -15,6 +15,38 @@
     "3.3 Update `tests/progress.migrate.property.test.js`": {
       "status": "passed",
       "lastRunTimestamp": 1795862470758
+    },
+    "5.5 Write property test in `tests/questEngine.once.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1795865662257
+    },
+    "5.7 Write property test in `tests/questEngine.typing.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1795865683561
+    },
+    "5.6 Write property test in `tests/questEngine.order.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1795865778798
+    },
+    "5.9 Write property test in `tests/questEngine.single.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1795865986859
+    },
+    "5.10 Write property test in `tests/questEngine.relevance.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1795866170298
+    },
+    "5.13 Write property test in `tests/questEngine.calm.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1795866198156
+    },
+    "5.11 Write property test in `tests/questEngine.idle.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1795866893602
+    },
+    "5.8 Write property test in `tests/questEngine.holds.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1795867611055
     }
   },
   "executionHistory": {
@@ -145,6 +177,216 @@
         "executionId": "86ff83e9-179a-46ed-9a47-51d72fe3eb83",
         "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
         "timestamp": 1795862740217
+      }
+    ],
+    "5.1 Create `src/game/questEngine.js` with state, events and enqueue rules": [
+      {
+        "executionId": "b21523dc-a824-49f8-b8cd-56b4661159ba",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795863135415
+      },
+      {
+        "executionId": "b21523dc-a824-49f8-b8cd-56b4661159ba",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795863272032
+      },
+      {
+        "executionId": "83d7d148-8cc5-4a67-85f6-3589a5e3b3b2",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795867226148
+      },
+      {
+        "executionId": "83d7d148-8cc5-4a67-85f6-3589a5e3b3b2",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795867650715
+      }
+    ],
+    "5.2 Add holds, show decisions, idle and `step` to `src/game/questEngine.js`": [
+      {
+        "executionId": "b21523dc-a824-49f8-b8cd-56b4661159ba",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795863277229
+      },
+      {
+        "executionId": "b21523dc-a824-49f8-b8cd-56b4661159ba",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795863567702
+      }
+    ],
+    "5. Quest engine (pure)": [
+      {
+        "executionId": "b21523dc-a824-49f8-b8cd-56b4661159ba",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795863567784
+      }
+    ],
+    "5.3 Create the test harness `tests/questSim.js`": [
+      {
+        "executionId": "c180fdd2-c0db-4cc8-bc13-f24ee41f2f42",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795864456979
+      },
+      {
+        "executionId": "c180fdd2-c0db-4cc8-bc13-f24ee41f2f42",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795864848941
+      },
+      {
+        "executionId": "83d7d148-8cc5-4a67-85f6-3589a5e3b3b2",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795865162516
+      },
+      {
+        "executionId": "83d7d148-8cc5-4a67-85f6-3589a5e3b3b2",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795865527402
+      }
+    ],
+    "5.4 Write unit tests in `tests/questEngine.test.js`": [
+      {
+        "executionId": "c180fdd2-c0db-4cc8-bc13-f24ee41f2f42",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795864457144
+      },
+      {
+        "executionId": "c180fdd2-c0db-4cc8-bc13-f24ee41f2f42",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795864849252
+      },
+      {
+        "executionId": "83d7d148-8cc5-4a67-85f6-3589a5e3b3b2",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795865163200
+      },
+      {
+        "executionId": "83d7d148-8cc5-4a67-85f6-3589a5e3b3b2",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795865527591
+      }
+    ],
+    "5.5 Write property test in `tests/questEngine.once.property.test.js`": [
+      {
+        "executionId": "83d7d148-8cc5-4a67-85f6-3589a5e3b3b2",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795865535020
+      },
+      {
+        "executionId": "83d7d148-8cc5-4a67-85f6-3589a5e3b3b2",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795865810696
+      }
+    ],
+    "5.6 Write property test in `tests/questEngine.order.property.test.js`": [
+      {
+        "executionId": "83d7d148-8cc5-4a67-85f6-3589a5e3b3b2",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795865535991
+      },
+      {
+        "executionId": "83d7d148-8cc5-4a67-85f6-3589a5e3b3b2",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795865811694
+      }
+    ],
+    "5.7 Write property test in `tests/questEngine.typing.property.test.js`": [
+      {
+        "executionId": "83d7d148-8cc5-4a67-85f6-3589a5e3b3b2",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795865537485
+      },
+      {
+        "executionId": "83d7d148-8cc5-4a67-85f6-3589a5e3b3b2",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795865812681
+      }
+    ],
+    "5.8 Write property test in `tests/questEngine.holds.property.test.js`": [
+      {
+        "executionId": "83d7d148-8cc5-4a67-85f6-3589a5e3b3b2",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795865537873
+      },
+      {
+        "executionId": "83d7d148-8cc5-4a67-85f6-3589a5e3b3b2",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795865813413
+      }
+    ],
+    "5.9 Write property test in `tests/questEngine.single.property.test.js`": [
+      {
+        "executionId": "83d7d148-8cc5-4a67-85f6-3589a5e3b3b2",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795865825389
+      },
+      {
+        "executionId": "83d7d148-8cc5-4a67-85f6-3589a5e3b3b2",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795866009710
+      }
+    ],
+    "5.10 Write property test in `tests/questEngine.relevance.property.test.js`": [
+      {
+        "executionId": "83d7d148-8cc5-4a67-85f6-3589a5e3b3b2",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795866010727
+      },
+      {
+        "executionId": "83d7d148-8cc5-4a67-85f6-3589a5e3b3b2",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795866917850
+      }
+    ],
+    "5.11 Write property test in `tests/questEngine.idle.property.test.js`": [
+      {
+        "executionId": "83d7d148-8cc5-4a67-85f6-3589a5e3b3b2",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795866012202
+      },
+      {
+        "executionId": "83d7d148-8cc5-4a67-85f6-3589a5e3b3b2",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795866919307
+      }
+    ],
+    "5.12 Write property test in `tests/questEngine.hidden.property.test.js`": [
+      {
+        "executionId": "83d7d148-8cc5-4a67-85f6-3589a5e3b3b2",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795866013304
+      },
+      {
+        "executionId": "83d7d148-8cc5-4a67-85f6-3589a5e3b3b2",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795866920303
+      }
+    ],
+    "5.13 Write property test in `tests/questEngine.calm.property.test.js`": [
+      {
+        "executionId": "83d7d148-8cc5-4a67-85f6-3589a5e3b3b2",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795866013871
+      },
+      {
+        "executionId": "83d7d148-8cc5-4a67-85f6-3589a5e3b3b2",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795866920797
+      }
+    ],
+    "6. Checkpoint: pure core": [
+      {
+        "executionId": "83d7d148-8cc5-4a67-85f6-3589a5e3b3b2",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795866928368
+      },
+      {
+        "executionId": "83d7d148-8cc5-4a67-85f6-3589a5e3b3b2",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795867086073
+      },
+      {
+        "executionId": "b43d2c16-1f1e-4408-a65b-1fe327fe0b71",
+        "chatSessionId": "sess_798e2c9e-751d-43cf-8caa-a65d6d28180d",
+        "timestamp": 1795867792285
       }
     ]
   }

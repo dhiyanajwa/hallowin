@@ -101,8 +101,8 @@ Rules for every task:
 - [x] 4. Checkpoint: pure catalog and progress
   - Run `npm test`. All Phase 1 and Phase 2 tests and the new catalog and progress tests must pass. Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 5. Quest engine (pure)
-  - [ ] 5.1 Create `src/game/questEngine.js` with state, events and enqueue rules
+- [x] 5. Quest engine (pure)
+  - [x] 5.1 Create `src/game/questEngine.js` with state, events and enqueue rules
     - Imports only `./quests.js`. Export the constants `IDLE_PERIOD_MS`, `TOAST_VISIBLE_MS`, `NEXT_TOAST_GAP_MS`, `WALLPAPER_GAP_MS`, `WALLPAPER_GAP_MIN_MS`, `WALLPAPER_GAP_MAX_MS`, `TYPING_RECHECK_MS` with the values from design.md.
     - `createQuestState({ shownIds, now })`, `isRelevant(def, progress)`, `activeQuestId(state, progress)` (last shown `quest` id, only if still relevant).
     - `reduce(state, event, ctx)` for every event in the design table: `desktopShown` (with the `messages-db` catch-up), `appOpened` (matching `appId` only), `diaryOpenedAfterSolve`, `dialogOpened`/`dialogClosed`, `wallpaperShown`/`wallpaperClosed`, `visibility`, `activity`, `toastClosed`, `tick`. Opening a dialog or showing the Wallpaper_Scare_Toast closes a visible toast and keeps its id in `shownIds`.
@@ -110,7 +110,7 @@ Rules for every task:
     - Total and immutable: never throws, never mutates input, unknown events and ids return the state unchanged.
     - _Requirements: 2.6, 3.1, 3.2, 3.3, 3.4, 3.5, 3.7, 3.8, 5.8, 5.9, 12.1_
 
-  - [ ] 5.2 Add holds, show decisions, idle and `step` to `src/game/questEngine.js`
+  - [x] 5.2 Add holds, show decisions, idle and `step` to `src/game/questEngine.js`
     - `holdReason(state, ctx)` in the design order: `visible`, `dialog`, `wallpaper`, `hidden`, `typing`, `wallpaperGap`, `toastGap`.
     - `takeNext(state, ctx)`: no show while held; drops unknown or irrelevant heads without adding them to `shownIds`; the first relevant head becomes `visibleId` and is appended to `shownIds`.
     - `nextWakeAt(state, ctx)`: typing recheck, gap end, `now` when showable, idle deadline; `null` when only event-driven holds apply.
@@ -118,56 +118,56 @@ Rules for every task:
     - `step(state, event, ctx)` runs `reduce(event)`, `reduce(tick)`, `takeNext` and returns `{ state, showId, closedId }`.
     - _Requirements: 3.6, 4.1, 4.2, 4.3, 4.4, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 12.1_
 
-  - [ ]* 5.3 Create the test harness `tests/questSim.js`
+  - [x]* 5.3 Create the test harness `tests/questSim.js`
     - Not a test file. Drives `step` and `nextWakeAt` on a fake clock exactly as the notifier loop does, takes a timeline of `{ dt, event }` (plus reloads and progress changes), and returns the show and close log with times. Accepts an optional real `createScareGate` for typing state. Properties 1 to 9 use it.
     - _Requirements: 6.8, 12.1_
 
-  - [ ]* 5.4 Write unit tests in `tests/questEngine.test.js`
+  - [x]* 5.4 Write unit tests in `tests/questEngine.test.js`
     - `messages-db` catch-up on `desktopShown` with `chapter1Complete: true`; `diary-unlocked` followed directly by `messages-db`; `appOpened` with `notes` or `recycle` enqueues nothing; a second `diaryOpenedAfterSolve` after the first is shown enqueues nothing; 300 ms gap after a close; wallpaper gap of 1000 ms; unknown event and unknown id leave the state unchanged; no reminder without an Active_Quest.
     - _Requirements: 2.6, 3.2, 3.3, 3.4, 3.7, 4.3, 5.6, 6.7, 12.3_
 
-  - [ ]* 5.5 Write property test in `tests/questEngine.once.property.test.js`
+  - [x]* 5.5 Write property test in `tests/questEngine.once.property.test.js`
     - **Property 1: Each notification shows at most once, across reloads**
     - Reloads serialize then deserialize progress through `progress.js` and start a fresh engine state.
     - **Validates: Requirements 3.5, 4.4, 9.4, 12.2**
 
-  - [ ]* 5.6 Write property test in `tests/questEngine.order.property.test.js`
+  - [x]* 5.6 Write property test in `tests/questEngine.order.property.test.js`
     - **Property 2: Shown order equals queue order minus drops**
     - **Validates: Requirements 3.1, 3.2, 4.2, 12.2**
 
-  - [ ]* 5.7 Write property test in `tests/questEngine.typing.property.test.js`
+  - [x]* 5.7 Write property test in `tests/questEngine.typing.property.test.js`
     - **Property 3: No toast starts inside the Typing_Window**
     - Keystrokes go to a real `createScareGate` on the fake clock; compare against `TYPING_WINDOW_MS` from `src/game/scares.js`.
     - **Validates: Requirements 5.1, 12.2**
 
-  - [ ]* 5.8 Write property test in `tests/questEngine.holds.property.test.js`
+  - [x]* 5.8 Write property test in `tests/questEngine.holds.property.test.js`
     - **Property 4: Dialog, Wallpaper_Scare and hidden-page holds**
     - Check (a) no start while a dialog is open, the Wallpaper_Scare_Toast is visible, or the page is hidden; (b) no overlap with the Wallpaper_Scare_Toast; (c) shows after a close at `c` start at or after `c + 900`; (d) with no other hold, the next show starts no later than `c + 1500`.
     - **Validates: Requirements 4.8, 5.2, 5.3, 5.4, 5.6, 5.7, 5.9, 12.2**
 
-  - [ ]* 5.9 Write property test in `tests/questEngine.single.property.test.js`
+  - [x]* 5.9 Write property test in `tests/questEngine.single.property.test.js`
     - **Property 5: At most one Quest_Toast is visible**
     - **Validates: Requirements 4.1, 12.2**
 
-  - [ ]* 5.10 Write property test in `tests/questEngine.relevance.property.test.js`
+  - [x]* 5.10 Write property test in `tests/questEngine.relevance.property.test.js`
     - **Property 6: Irrelevant queued notifications are never shown**
     - `chapter1Complete` may flip between enqueue and show.
     - **Validates: Requirements 3.6, 12.2**
 
-  - [ ]* 5.11 Write property test in `tests/questEngine.idle.property.test.js`
+  - [x]* 5.11 Write property test in `tests/questEngine.idle.property.test.js`
     - **Property 7: Idle reminder timing and uniqueness**
     - **Validates: Requirements 6.1, 6.2, 6.3, 6.6, 6.7, 12.2**
 
-  - [ ]* 5.12 Write property test in `tests/questEngine.hidden.property.test.js`
+  - [x]* 5.12 Write property test in `tests/questEngine.hidden.property.test.js`
     - **Property 8: Hidden time never counts toward the Idle_Period**
     - **Validates: Requirements 6.4, 6.5, 12.2**
 
-  - [ ]* 5.13 Write property test in `tests/questEngine.calm.property.test.js`
+  - [x]* 5.13 Write property test in `tests/questEngine.calm.property.test.js`
     - **Property 9: Calm_Mode does not change quest behavior, and the engine is deterministic**
     - Same timeline with a gate whose `isCalmMode()` is `true` and `false` gives identical logs; the same timeline run twice gives identical logs.
     - **Validates: Requirements 3.8, 5.10, 12.2**
 
-- [ ] 6. Checkpoint: pure core
+- [x] 6. Checkpoint: pure core
   - Run `npm test`. All Phase 1, Phase 2 and new pure tests must pass. Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 7. Additive Desktop and atmosphere hooks
