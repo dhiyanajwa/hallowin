@@ -45,8 +45,10 @@ Worker. There is no backend.
   "1 new message from n_corvin". It never fires in Calm Mode or while the
   player is typing.
 - Saved progress moved to version 2. Phase 1 saves migrate automatically.
-- `messages.db` and `contacts.zip` show "Not available yet". They belong to a
-  later phase.
+- Files open in story order: `mira_diary.txt`, then `messages.db`, then
+  `contacts.zip`. Before Chapter 1, `messages.db` and `contacts.zip` show "Not
+  available yet". See [Chapters 2 and 3](#chapters-2-and-3) for the full
+  unlock order.
 
 ### Phase 3: Quest Notifications
 - A small text-only quest notification appears in the existing toast area at
@@ -58,7 +60,8 @@ Worker. There is no backend.
 - The Phase 3 quests: "New Quest: Find Mira's diary" when the Desktop
   appears, "Learn: print() shows text" when File Explorer opens, "Quest
   complete: Mira's diary unlocked" after Chapter 1, then "New Quest:
-  messages.db" (Coming soon...).
+  messages.db". Chapters 2 and 3 changed its text from "Coming soon..." to
+  "Read the signature backwards." and added more quests.
 - Notifications wait while the player is typing, while an "Access Denied"
   dialog is open, while the wallpaper scare toast is visible, and while the
   tab is hidden. After the wallpaper scare toast closes, a waiting
@@ -102,6 +105,54 @@ Worker. There is no backend.
   It is text only and changes with no animation.
 - Full screen does not change scares, Calm Mode, quest notifications, or
   saved progress.
+
+### Chapters 2 and 3
+- Unlock order: Chapter 1 opens `mira_diary.txt`, Chapter 2 opens
+  `messages.db`, and Chapter 3 opens `contacts.zip`. Only the next file in
+  the chain is locked with a puzzle. Files further ahead show "Not available
+  yet", and the dialog names the file to solve first: "Solve mira_diary.txt
+  first." for `messages.db` and "Solve messages.db first." for
+  `contacts.zip`.
+- Chapter 2 teaches string slicing. The lesson says text is a sequence of
+  characters and `text[::-1]` reads it backwards. The messages are signed
+  with a name written backwards, and the player fills in one blank so the
+  script prints the real name.
+- The Chapter 2 reward is the `messages.db` window: six late-night messages
+  from Mira's inbox, each with a time and the signature "- nivroc_n". The
+  tone is polite and unsettling, with no threats.
+- When the `messages.db` window opens right after Chapter 2 is solved, a
+  message toast from `n_corvin` appears in the bottom right. Reopening the
+  file later does not show it again. It is a scare and goes through the
+  same scare gate as the wallpaper scare:
+  - It never shows in Calm Mode, and turning Calm Mode on removes it at once.
+  - It never shows while the player is typing. A blocked toast tries once
+    more about 3 seconds later and is dropped if it is still blocked.
+  - It closes after 8 seconds or with its close button, reuses the existing
+    message sound, and does not dim the wallpaper.
+  - It never shows together with the wallpaper scare toast or a quest
+    notification.
+- Chapter 3 teaches lists and indexing. The lesson says a list holds items
+  in order and counting starts at 0, so the third item is `[2]`. The player
+  fills in the index of the contact who never replied.
+- The Chapter 3 reward is the `contacts.zip` window: four text-only contact
+  cards. A screen reader reads them as a list, one card at a time. Chapter 3
+  triggers no scare.
+- Both chapters use the shared puzzle dialog and the "Access Denied" dialog,
+  check answers by program output only, save hints per chapter, and play the
+  padlock break animation (static in Calm Mode or with reduced motion) and
+  the success chime. Both reward windows move, resize, minimize, and close
+  like the Notes window, and scroll with the mouse and the keyboard. Solved
+  files reopen without a puzzle.
+- New quest notifications follow the chapters: "New Quest: messages.db"
+  ("Read the signature backwards."), "Quest complete: messages.db", "New
+  Quest: contacts.zip", "Quest complete: contacts.zip", and "New Quest:
+  Private/" (Coming soon...). If the player reloads before the next "New
+  Quest" notification has shown, it shows when the Desktop opens. Each
+  notification still shows once per save.
+- Saved progress moved to version 4 with the new fields `chapter2Complete`,
+  `chapter2HintLevel`, `chapter3Complete`, and `chapter3HintLevel`. Version
+  1, 2, and 3 saves migrate automatically. "Reset game" clears the new
+  fields and keeps only Calm Mode.
 
 ## ARG
 
@@ -150,11 +201,12 @@ src/
     windowModel.js        Pure window geometry, stacking, and focus
     iconGrid.js           Pure arrow-key navigation for icon grids and lists
     clockText.js          Pure clock text (date fixed to Oct 31)
-    atmosphere.js         Wallpaper scare and toast
+    atmosphere.js         Wallpaper scare, n_corvin message toast, and toasts
     questNotifier.js      Quest notification toasts (rendering, actions, focus)
   apps/
     explorer.js           File Explorer and Recycle Bin view
-    notes.js              Sticky note and Notes window
+    notes.js              Sticky note, Notes window, and messages.db window
+    contacts.js           contacts.zip window (contact cards)
   game/
     devConsole.js         ARG console message (logged once)
     teamRestore.js        Pure team page restore decision (reads the save)
@@ -162,8 +214,10 @@ src/
     puzzleDialog.js       Shared puzzle dialog
     puzzle.js             Pure output checker and puzzle validation
     answerChecker.js      Tutorial checker (uses puzzle.js)
-    files.js              Pure file catalog, status, and open routing
-    progress.js           Saved progress (version 3), migration, and merged saves
+    files.js              Pure file catalog, chapter chain, status, open routing,
+                          and "Solve ... first." lines
+    progress.js           Saved progress (version 4), migration of versions 1
+                          to 3, and merged saves
     quests.js             Pure quest catalog and quest validation
     questEngine.js        Pure quest queue, relevance, holds, and idle reminder
     scares.js             Scare gate (Calm Mode and typing)
@@ -176,13 +230,15 @@ src/
   chapters/
     tutorial.js           Tutorial puzzle
     chapter1.js           Chapter 1 puzzle, lesson, and diary text
+    chapter2.js           Chapter 2 puzzle (string slicing) and message lines
+    chapter3.js           Chapter 3 puzzle (lists and indexing) and contact cards
   workers/
     pythonWorker.js       Pyodide Web Worker
 styles/
   main.css                Imports every partial below
   a11y.css, boot.css, lockscreen.css, controls.css, notes.css,
   unlockDialog.css, desktop.css, taskbar.css, startMenu.css,
-  windows.css, explorer.css, puzzle.css
+  windows.css, explorer.css, contacts.css, puzzle.css
 assets/images/
   hallowin-logo.svg, mira-avatar.svg, wallpaper.svg,
   team-daniel.svg, team-iris.svg, team-tomas.svg, team-blank.svg
@@ -193,10 +249,11 @@ vellum-labs/
 tests/                    Unit and property tests (node --test, fast-check)
   quests.test.js                      Quest catalog examples
   quests.validate.property.test.js    Quest validation never throws, flags bad fields
-  progress.v3.test.js                 Version 3 saves, migration, and merged saves
-  progress.v2tov3.property.test.js    Version 2 saves migrate to version 3
+  progress.v3.test.js                 Current-version saves, shown ids, and merged saves
+  progress.v2tov3.property.test.js    Version 2 saves migrate to the current version
   progress.shownIds.property.test.js  Shown notification ids are cleaned on load
   progress.merge.property.test.js     Merged saves never revert other fields
+  progress.v4.test.js                 Version 4 defaults, key order, migration, Reset
   questSim.js             Quest engine test harness (not a test file)
 docs/manual-qa.md         Manual QA checklist
 ```
@@ -286,6 +343,51 @@ tests/
 
 `tests/chapter1.test.js` got one new test for the final diary line.
 
+New for Chapters 2 and 3: `src/chapters/chapter2.js`,
+`src/chapters/chapter3.js`, `src/apps/contacts.js`, and
+`styles/contacts.css` (imported from `styles/main.css`). `files.js` got the
+chapter chain and the "Solve ... first." lines, `quests.js` and
+`questEngine.js` the new quests and the `fileOpenedAfterSolve` trigger,
+`progress.js` version 4, `atmosphere.js` the n_corvin message toast,
+`notes.js` a focusable option for the `messages.db` window, `desktop.js` the
+puzzle and reward tables, and `main.js` two callbacks. Small rules were added
+to `styles/notes.css`, `styles/desktop.css`, and `styles/unlockDialog.css`.
+New tests:
+
+```
+tests/
+  chapter2.test.js                          Chapter 2 puzzle and message lines
+  chapter3.test.js                          Chapter 3 puzzle and contact cards
+  puzzle.chapters.property.test.js          Right output accepted from any program, near misses rejected
+  files.chapters.test.js                    File status and route for every chapter combination
+  files.chapterOrder.property.test.js       A later file is never opened before the earlier chapter
+  files.routeStatus.property.test.js        Routing never throws and matches the file status
+  quests.chapters.test.js                   New quests, relevance rules, and catch-up
+  quests.relevanceChain.property.test.js    Relevance rules never throw and follow the chapter chain
+  chapters.quests.property.test.js          Chapter quests show once, in order, only when relevant
+  progress.v4.test.js                       Version 4 defaults, key order, migration, Reset
+  progress.v4.migrate.property.test.js      Migration never throws, always returns version 4
+  progress.v4.legacy.property.test.js       Version 1, 2, and 3 saves migrate without losing a field
+  progress.v4.roundtrip.property.test.js    Version 4 progress round-trips
+  progress.v4.merge.property.test.js        Saves never revert the new chapter fields
+  progress.v4.reset.property.test.js        Reset keeps only Calm Mode
+  contacts.test.js                          Contact cards, list semantics, text only
+  corvin.test.js                            n_corvin toast texts, close, Calm Mode, typing, no dimming
+  corvin.gate.property.test.js              n_corvin toast obeys the scare gate, retries at most once
+  corvin.quests.property.test.js            Quest notification and n_corvin toast never visible together
+  desktop.chapters.test.js                  "Solve ... first." line, Chapter 2 and 3 solves and rewards
+  chapters.static.test.js                   Import rules, wiring, no new assets, no brand names
+```
+
+These existing tests were updated for version 4 and the new unlock order:
+`progress.migrate.test.js`, `progress.v1.property.test.js`,
+`progress.migrate.property.test.js`, `progress.v2tov3.property.test.js`,
+`progress.v3.test.js`, `progress.roundtrip.property.test.js`,
+`progress.merge.property.test.js`, `progress.reset.property.test.js`,
+`progress.shownIds.property.test.js`, `quests.test.js`, `files.test.js`,
+`files.route.property.test.js`, `questEngine.relevance.property.test.js`,
+and `questEngine.idle.property.test.js`. No other existing test file changed.
+
 ## How to run
 
 Serve the repository root with any local static server, then open the printed
@@ -340,12 +442,18 @@ and reuse the existing toast styling.
 The Full screen button adds no sound or image files. It is text only and
 reuses the existing control and taskbar button styling.
 
+Chapters 2 and 3 add no sound or image files. The `messages.db` and
+`contacts.zip` windows and the n_corvin message toast are text only. The
+toast reuses the synthesized message notification sound, and the solves
+reuse the success chime.
+
 ### Sounds
 - Success chime: synthesized in code with the Web Audio API
-  (`src/game/chime.js`). Used for the tutorial and Chapter 1 unlocks. No
-  audio file is used.
+  (`src/game/chime.js`). Used for the tutorial and Chapter 1, 2, and 3
+  unlocks. No audio file is used.
 - Message notification sound: synthesized in code with the Web Audio API
-  (`src/game/notifySound.js`). No audio file is used.
+  (`src/game/notifySound.js`). Used for the wallpaper scare toast and the
+  n_corvin message toast. No audio file is used.
 
 ### Images
 - HalloWin logo: self-made SVG (`assets/images/hallowin-logo.svg`). Made in

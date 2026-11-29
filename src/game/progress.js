@@ -5,7 +5,7 @@
 
 import { QUEST_IDS } from './quests.js';
 
-export const PROGRESS_VERSION = 3;
+export const PROGRESS_VERSION = 4;
 export const STORAGE_KEY = 'hallowin.progress';
 
 // Known fields in serialized order.
@@ -17,6 +17,10 @@ export const PROGRESS_KEYS = Object.freeze([
   'tutorialComplete',
   'chapter1Complete',
   'chapter1HintLevel',
+  'chapter2Complete',
+  'chapter2HintLevel',
+  'chapter3Complete',
+  'chapter3HintLevel',
   'shownQuestIds',
   'calmMode',
 ]);
@@ -31,6 +35,10 @@ export function defaultProgress(calmMode = false) {
     tutorialComplete: false,
     chapter1Complete: false,
     chapter1HintLevel: 0,
+    chapter2Complete: false,
+    chapter2HintLevel: 0,
+    chapter3Complete: false,
+    chapter3HintLevel: 0,
     shownQuestIds: [],
     calmMode: calmMode === true,
   };
@@ -90,61 +98,94 @@ function hasValidV2Fields(p) {
   return hasValidV1Fields(p) && isBool(p.chapter1Complete) && isHint(p.chapter1HintLevel);
 }
 
-// Builds a v3 object with only known fields, in key order.
-function buildV3(p, chapter1Complete, chapter1HintLevel, shownQuestIds) {
+// Valid v3 fields (the Phase 3 shape).
+function hasValidV3Fields(p) {
+  return hasValidV2Fields(p) && isStringArray(p.shownQuestIds);
+}
+
+// Valid v4 fields (Chapters 2 and 3 added).
+function hasValidV4Fields(p) {
+  return (
+    hasValidV3Fields(p) &&
+    isBool(p.chapter2Complete) &&
+    isHint(p.chapter2HintLevel) &&
+    isBool(p.chapter3Complete) &&
+    isHint(p.chapter3HintLevel)
+  );
+}
+
+// Defaults used when an older save lacks these fields.
+const CHAPTER1_DEFAULTS = Object.freeze({ chapter1Complete: false, chapter1HintLevel: 0 });
+const CHAPTER2_3_DEFAULTS = Object.freeze({
+  chapter2Complete: false,
+  chapter2HintLevel: 0,
+  chapter3Complete: false,
+  chapter3HintLevel: 0,
+});
+
+// Builds a v4 object with only known fields, in key order.
+// `chapter1` supplies the Chapter 1 fields, `chapter2and3` the Chapter 2/3 fields.
+function buildV4(p, chapter1, chapter2and3, shownQuestIds) {
   return {
     version: PROGRESS_VERSION,
     bootSeen: p.bootSeen,
     stickyDismissed: p.stickyDismissed,
     hintLevel: p.hintLevel,
     tutorialComplete: p.tutorialComplete,
-    chapter1Complete,
-    chapter1HintLevel,
+    chapter1Complete: chapter1.chapter1Complete,
+    chapter1HintLevel: chapter1.chapter1HintLevel,
+    chapter2Complete: chapter2and3.chapter2Complete,
+    chapter2HintLevel: chapter2and3.chapter2HintLevel,
+    chapter3Complete: chapter2and3.chapter3Complete,
+    chapter3HintLevel: chapter2and3.chapter3HintLevel,
     shownQuestIds,
     calmMode: p.calmMode,
   };
 }
 
-// Migrate to v3. Returns null when the data is not a valid v1, v2 or v3 save.
+// Migrate to v4. Returns null when the data is not a valid v1, v2, v3 or v4 save.
 function tryMigrate(data) {
   if (!isPlainObject(data)) return null;
   if (data.version === 1 && hasValidV1Fields(data)) {
-    return buildV3(data, false, 0, []);
+    return buildV4(data, CHAPTER1_DEFAULTS, CHAPTER2_3_DEFAULTS, []);
   }
   if (data.version === 2 && hasValidV2Fields(data)) {
-    return buildV3(data, data.chapter1Complete, data.chapter1HintLevel, []);
+    return buildV4(data, data, CHAPTER2_3_DEFAULTS, []);
   }
-  if (data.version === PROGRESS_VERSION && hasValidV2Fields(data) && isStringArray(data.shownQuestIds)) {
-    const ids = normalizeShownIds(data.shownQuestIds);
-    return buildV3(data, data.chapter1Complete, data.chapter1HintLevel, ids);
+  if (data.version === 3 && hasValidV3Fields(data)) {
+    return buildV4(data, data, CHAPTER2_3_DEFAULTS, normalizeShownIds(data.shownQuestIds));
+  }
+  if (data.version === PROGRESS_VERSION && hasValidV4Fields(data)) {
+    return buildV4(data, data, data, normalizeShownIds(data.shownQuestIds));
   }
   return null;
 }
 
-// Valid v3 progress -> a fresh copy (catalog ids only). Anything else -> defaults.
-function validV3OrDefault(stored) {
-  if (
-    isPlainObject(stored) &&
-    stored.version === PROGRESS_VERSION &&
-    hasValidV2Fields(stored) &&
-    isStringArray(stored.shownQuestIds)
-  ) {
-    const ids = normalizeShownIds(stored.shownQuestIds);
-    return buildV3(stored, stored.chapter1Complete, stored.chapter1HintLevel, ids);
+// Valid v4 progress -> a fresh copy (catalog ids only). Anything else -> defaults.
+function validV4OrDefault(stored) {
+  if (isPlainObject(stored) && stored.version === PROGRESS_VERSION && hasValidV4Fields(stored)) {
+    return buildV4(stored, stored, stored, normalizeShownIds(stored.shownQuestIds));
   }
   return defaultProgress();
 }
 
 // Merge rules per field (design.md "How saves merge"). `version` is not here.
-const FLAG_KEYS = ['bootSeen', 'stickyDismissed', 'tutorialComplete', 'chapter1Complete'];
-const LEVEL_KEYS = ['hintLevel', 'chapter1HintLevel'];
+const FLAG_KEYS = [
+  'bootSeen',
+  'stickyDismissed',
+  'tutorialComplete',
+  'chapter1Complete',
+  'chapter2Complete',
+  'chapter3Complete',
+];
+const LEVEL_KEYS = ['hintLevel', 'chapter1HintLevel', 'chapter2HintLevel', 'chapter3HintLevel'];
 
 // True when `patch` has its own field `key` (prototype keys are ignored).
 function hasField(patch, key) {
   return Object.prototype.hasOwnProperty.call(patch, key);
 }
 
-// Applies the known, correctly typed patch fields to `base` (a fresh v3 copy).
+// Applies the known, correctly typed patch fields to `base` (a fresh v4 copy).
 function applyPatch(base, patch) {
   for (const key of FLAG_KEYS) {
     if (hasField(patch, key) && isBool(patch[key])) base[key] = base[key] || patch[key];
@@ -167,7 +208,7 @@ function applyPatch(base, patch) {
 export function mergeProgress(stored, patch) {
   let base;
   try {
-    base = validV3OrDefault(stored);
+    base = validV4OrDefault(stored);
   } catch {
     base = defaultProgress();
   }
@@ -180,7 +221,7 @@ export function mergeProgress(stored, patch) {
   }
 }
 
-// Pure, never throws: valid v1/v2/v3 -> v3, anything else -> defaults.
+// Pure, never throws: valid v1/v2/v3/v4 -> v4, anything else -> defaults.
 export function migrateProgress(data) {
   try {
     return tryMigrate(data) ?? defaultProgress();

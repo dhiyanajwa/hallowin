@@ -19,9 +19,13 @@ test('Property 25: valid v1 keeps every value and new fields default', () => {
     fc.property(v1Arb, (v1) => {
       assert.deepEqual(migrateProgress(v1), {
         ...v1,
-        version: 3,
+        version: 4,
         chapter1Complete: false,
         chapter1HintLevel: 0,
+        chapter2Complete: false,
+        chapter2HintLevel: 0,
+        chapter3Complete: false,
+        chapter3HintLevel: 0,
         shownQuestIds: [],
       });
     }),

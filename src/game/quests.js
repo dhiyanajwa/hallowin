@@ -8,6 +8,7 @@ export const QUEST_TRIGGERS = Object.freeze([
   "diaryOpenedAfterSolve",
   "afterNotification",
   "idle",
+  "fileOpenedAfterSolve",
 ]);
 
 // Reads chapter1Complete safely, even from odd inputs.
@@ -19,10 +20,31 @@ function chapter1Done(progress) {
   }
 }
 
+// Chapters completed in order: 0 to 3. Same rule as files.js chapterLevel (R9.18).
+// A flag counts only when it is exactly true and every earlier flag counts.
+// A throwing read stops the count at the last good chapter (R9.19). Never throws.
+const CHAPTER_FLAGS = Object.freeze(["chapter1Complete", "chapter2Complete", "chapter3Complete"]);
+function chapterLevel(progress) {
+  if (progress === null || typeof progress !== "object") return 0;
+  let level = 0;
+  try {
+    for (const key of CHAPTER_FLAGS) {
+      if (progress[key] !== true) break;
+      level += 1;
+    }
+  } catch {
+    // keep the level reached so far
+  }
+  return level;
+}
+
 // Relevance_Conditions by name. Each takes progress and returns a boolean.
 export const RELEVANCE = Object.freeze({
   chapter1Incomplete: (p) => !chapter1Done(p),
   chapter1Complete: (p) => chapter1Done(p),
+  chapter2Pending: (p) => chapterLevel(p) === 1, // Chapter 1 done, Chapter 2 not
+  chapter3Pending: (p) => chapterLevel(p) === 2, // Chapter 2 done, Chapter 3 not
+  chapter4Pending: (p) => chapterLevel(p) >= 3, // Chapter 3 done; no Chapter 4 flag yet
 });
 
 // Freezes an object and every nested object.
@@ -34,7 +56,7 @@ function deepFreeze(value) {
   return value;
 }
 
-// Phase 3 catalog, in design order. Add later quests here.
+// Quest catalog, in design order. Add later quests at the end.
 export const QUEST_CATALOG = deepFreeze([
   {
     id: "find-diary",
@@ -66,9 +88,9 @@ export const QUEST_CATALOG = deepFreeze([
     id: "messages-db",
     kind: "quest",
     title: "New Quest: messages.db",
-    text: "Coming soon...",
+    text: "Read the signature backwards.",
     trigger: { type: "afterNotification", afterId: "diary-unlocked" },
-    relevance: "chapter1Complete",
+    relevance: "chapter2Pending",
   },
   {
     id: "find-diary-reminder",
@@ -79,6 +101,40 @@ export const QUEST_CATALOG = deepFreeze([
     trigger: { type: "idle" },
     action: { type: "openApp", appId: "explorer" },
     relevance: "chapter1Incomplete",
+  },
+  // Chapters 2 and 3, appended after the Phase 3 entries.
+  {
+    id: "messages-unlocked",
+    kind: "complete",
+    title: "Quest complete: messages.db",
+    text: "Read the late-night messages.",
+    trigger: { type: "fileOpenedAfterSolve", fileId: "messages.db" },
+    action: { type: "openFile", fileId: "messages.db" },
+  },
+  {
+    id: "contacts-zip",
+    kind: "quest",
+    title: "New Quest: contacts.zip",
+    text: "Find the contact who never replied.",
+    trigger: { type: "afterNotification", afterId: "messages-unlocked" },
+    action: { type: "openFile", fileId: "contacts.zip" },
+    relevance: "chapter3Pending",
+  },
+  {
+    id: "contacts-unlocked",
+    kind: "complete",
+    title: "Quest complete: contacts.zip",
+    text: "See who is on Mira's list.",
+    trigger: { type: "fileOpenedAfterSolve", fileId: "contacts.zip" },
+    action: { type: "openFile", fileId: "contacts.zip" },
+  },
+  {
+    id: "private-folder",
+    kind: "quest",
+    title: "New Quest: Private/",
+    text: "Coming soon...",
+    trigger: { type: "afterNotification", afterId: "contacts-unlocked" },
+    relevance: "chapter4Pending",
   },
 ]);
 
@@ -152,7 +208,7 @@ function checkKind(obj, problems) {
   return field;
 }
 
-// Checks trigger shape: known type, plus appId or afterId where needed.
+// Checks trigger shape: known type, plus appId, afterId, or fileId where needed.
 function checkTrigger(obj, problems) {
   const field = readField(obj, "trigger", "trigger", problems);
   if (!field.ok) return;
@@ -169,6 +225,7 @@ function checkTrigger(obj, problems) {
   }
   if (type.value === "appOpened") checkTargetString(trigger, "appId", "trigger.appId", problems);
   if (type.value === "afterNotification") checkTargetString(trigger, "afterId", "trigger.afterId", problems);
+  if (type.value === "fileOpenedAfterSolve") checkTargetString(trigger, "fileId", "trigger.fileId", problems);
 }
 
 // Checks a string field inside a trigger or action.

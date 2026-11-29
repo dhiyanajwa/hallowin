@@ -97,7 +97,7 @@ function relevantModel(def, progress) {
   const done = !!(progress && progress.chapter1Complete === true);
   if (def.relevance === undefined) return true;
   if (def.relevance === "chapter1Incomplete") return !done;
-  if (def.relevance === "chapter1Complete") return done;
+  if (def.relevance === "chapter2Pending") return done;
   return false;
 }
 

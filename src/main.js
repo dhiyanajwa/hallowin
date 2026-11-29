@@ -64,9 +64,11 @@ function mountDesktop(parent) {
     noteKeystroke: () => gate.noteKeystroke(),
     runner,
     requestWallpaperScare: () => atmosphere && atmosphere.requestWallpaperScare(),
+    requestCorvinMessage: () => atmosphere && atmosphere.requestCorvinMessage(),
     onDesktopShown: () => notify({ type: 'desktopShown' }),
     onAppOpened: (appId) => notify({ type: 'appOpened', appId }),
     onDiaryOpenedAfterSolve: () => notify({ type: 'diaryOpenedAfterSolve' }),
+    onFileOpenedAfterSolve: (fileId) => notify({ type: 'fileOpenedAfterSolve', fileId }),
     onDialogOpen: () => notify({ type: 'dialogOpened' }),
     onDialogClose: () => notify({ type: 'dialogClosed' }),
   });

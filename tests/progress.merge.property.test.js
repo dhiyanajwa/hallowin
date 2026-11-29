@@ -12,20 +12,34 @@ import {
 import { QUEST_IDS } from '../src/game/quests.js';
 
 // Owner table rows from design.md "How saves merge". Each writer puts only
-// its owned fields in a patch. The Desktop owns two fields (persist re-sends both).
+// its owned fields in a patch. The Desktop owns six fields (persist re-sends all).
 const WRITERS = Object.freeze({
   lockscreen: ['bootSeen'],
   notes: ['stickyDismissed'],
   tutorialHints: ['hintLevel'],
   successTransition: ['tutorialComplete'],
-  desktop: ['chapter1Complete', 'chapter1HintLevel'],
+  desktop: [
+    'chapter1Complete',
+    'chapter1HintLevel',
+    'chapter2Complete',
+    'chapter2HintLevel',
+    'chapter3Complete',
+    'chapter3HintLevel',
+  ],
   questNotifier: ['shownQuestIds'],
   calmToggle: ['calmMode'],
 });
 const WRITER_NAMES = Object.keys(WRITERS);
 
-const FLAG_KEYS = ['bootSeen', 'stickyDismissed', 'tutorialComplete', 'chapter1Complete'];
-const LEVEL_KEYS = ['hintLevel', 'chapter1HintLevel'];
+const FLAG_KEYS = [
+  'bootSeen',
+  'stickyDismissed',
+  'tutorialComplete',
+  'chapter1Complete',
+  'chapter2Complete',
+  'chapter3Complete',
+];
+const LEVEL_KEYS = ['hintLevel', 'chapter1HintLevel', 'chapter2HintLevel', 'chapter3HintLevel'];
 
 // Catalog ids, with unknown strings and duplicates mixed in at a low weight.
 const shownListArb = fc.oneof(
@@ -47,11 +61,15 @@ const freshValuesArb = fc.record({
   tutorialComplete: fc.boolean(),
   chapter1Complete: fc.boolean(),
   chapter1HintLevel: fc.integer({ min: 0, max: 3 }),
+  chapter2Complete: fc.boolean(),
+  chapter2HintLevel: fc.integer({ min: 0, max: 3 }),
+  chapter3Complete: fc.boolean(),
+  chapter3HintLevel: fc.integer({ min: 0, max: 3 }),
   shownQuestIds: shownListArb,
   calmMode: fc.boolean(),
 });
 
-// Valid v3 progress for the initial store.
+// Valid v4 progress for the initial store.
 const validProgressArb = fc.record({
   version: fc.constant(PROGRESS_VERSION),
   bootSeen: fc.boolean(),
@@ -60,6 +78,10 @@ const validProgressArb = fc.record({
   tutorialComplete: fc.boolean(),
   chapter1Complete: fc.boolean(),
   chapter1HintLevel: fc.integer({ min: 0, max: 3 }),
+  chapter2Complete: fc.boolean(),
+  chapter2HintLevel: fc.integer({ min: 0, max: 3 }),
+  chapter3Complete: fc.boolean(),
+  chapter3HintLevel: fc.integer({ min: 0, max: 3 }),
   shownQuestIds: fc.shuffledSubarray([...QUEST_IDS]),
   calmMode: fc.boolean(),
 });

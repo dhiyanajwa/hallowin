@@ -18,6 +18,10 @@ const progressArb = fc.record({
   tutorialComplete: fc.boolean(),
   chapter1Complete: fc.boolean(),
   chapter1HintLevel: fc.integer({ min: 0, max: 3 }),
+  chapter2Complete: fc.boolean(),
+  chapter2HintLevel: fc.integer({ min: 0, max: 3 }),
+  chapter3Complete: fc.boolean(),
+  chapter3HintLevel: fc.integer({ min: 0, max: 3 }),
   shownQuestIds: fc.shuffledSubarray(QUEST_IDS),
   calmMode: fc.boolean(),
 });

@@ -1,6 +1,8 @@
-// Wallpaper_Scare: the wallpaper darkens slightly and a text-only Toast appears.
-// Registered with the existing scare registry, so the Scare_Gate decides
-// whether it may fire. No top-level browser references.
+// Atmosphere scares, both registered with the existing scare registry, so the
+// Scare_Gate decides whether they may fire. No top-level browser references.
+// - Wallpaper_Scare: the wallpaper darkens slightly and a text-only Toast appears.
+// - Corvin_Message_Toast: a message Toast from n_corvin, without dimming.
+// Only one Atmosphere Toast exists at a time.
 
 import { registerScare, fireScare, TYPING_WINDOW_MS } from '../game/scares.js';
 import { onCalmModeChange as defaultOnCalmModeChange } from './controls.js';
@@ -10,6 +12,12 @@ export const SCARE_NAME = 'wallpaperToast';
 export const TOAST_TEXT = '1 new message from n_corvin';
 export const TOAST_TIMEOUT_MS = 8000;
 export const RETRY_DELAY_MS = TYPING_WINDOW_MS + 100;
+
+export const CORVIN_SCARE_NAME = 'corvinMessage';
+export const CORVIN_SENDER = 'n_corvin';
+export const CORVIN_MESSAGE =
+  "Hi! I think you have my colleague's old laptop. It has company data on it. I can collect it, no questions.";
+export const CORVIN_ANNOUNCEMENT = `${CORVIN_SENDER}: ${CORVIN_MESSAGE}`;
 
 // `dimEl` is the overlay over the wallpaper, `toastHost` holds the Toast.
 // Everything else is injectable so tests can use fake timers and a fake DOM.
@@ -25,9 +33,10 @@ export function installAtmosphere({
   onToastChange = () => {},
 } = {}) {
   let destroyed = false;
-  let retryTimer = null;
+  const retryTimers = new Map(); // scare name -> pending retry timer id
   let hideTimer = null;
   let toastEl = null;
+  let toastKind = null; // 'wallpaper' | 'corvin' | null
 
   // Tell the listener the Toast appeared or went away; listener errors are ignored.
   function notifyToastChange(visible) {
@@ -39,13 +48,13 @@ export function installAtmosphere({
   }
 
   function clearTimers() {
-    if (retryTimer !== null) clearTimer(retryTimer);
+    for (const id of retryTimers.values()) clearTimer(id);
+    retryTimers.clear();
     if (hideTimer !== null) clearTimer(hideTimer);
-    retryTimer = null;
     hideTimer = null;
   }
 
-  // Remove the dimming and the Toast right away.
+  // Remove the dimming and the current Toast right away.
   function clearEffect() {
     if (hideTimer !== null) clearTimer(hideTimer);
     hideTimer = null;
@@ -54,36 +63,65 @@ export function installAtmosphere({
       if (typeof toastEl.remove === 'function') toastEl.remove();
       else if (toastEl.parentNode) toastEl.parentNode.removeChild(toastEl);
       toastEl = null;
+      toastKind = null;
       notifyToastChange(false);
     }
   }
 
-  function buildToast() {
-    const toast = doc.createElement('div');
-    toast.className = 'toast';
-    toast.setAttribute('role', 'status');
-    const text = doc.createElement('span');
-    text.className = 'toast__text';
-    text.textContent = TOAST_TEXT;
+  // Shared close button for both Toasts.
+  function buildCloseButton() {
     const close = doc.createElement('button');
     close.type = 'button';
     close.className = 'toast__close';
     close.setAttribute('aria-label', 'Close notification');
     close.textContent = 'Close';
     close.addEventListener('click', () => clearEffect());
-    toast.append(text, close);
+    return close;
+  }
+
+  // Wallpaper_Scare_Toast: unchanged DOM.
+  function buildWallpaperToast() {
+    const toast = doc.createElement('div');
+    toast.className = 'toast';
+    toast.setAttribute('role', 'status');
+    const text = doc.createElement('span');
+    text.className = 'toast__text';
+    text.textContent = TOAST_TEXT;
+    toast.append(text, buildCloseButton());
+    return toast;
+  }
+
+  // Corvin_Message_Toast: sender above the message. No role="status", because
+  // the single announcement goes through the shared Live_Region.
+  function buildCorvinToast() {
+    const toast = doc.createElement('div');
+    toast.className = 'toast toast--message';
+    toast.setAttribute('role', 'group');
+    toast.setAttribute('aria-label', `Message from ${CORVIN_SENDER}`);
+    const body = doc.createElement('div');
+    body.className = 'toast__body';
+    const sender = doc.createElement('span');
+    sender.className = 'toast__sender';
+    sender.textContent = CORVIN_SENDER;
+    const text = doc.createElement('span');
+    text.className = 'toast__text';
+    text.textContent = CORVIN_MESSAGE;
+    body.append(sender, text);
+    toast.append(body, buildCloseButton());
     return toast;
   }
 
   // The scare effect. Runs only after the Scare_Gate allowed it.
-  function show() {
+  function show(kind) {
     if (destroyed || !toastHost) return;
     clearEffect();
-    if (dimEl) dimEl.classList.add('is-dimmed');
-    toastEl = buildToast();
+    const isWallpaper = kind === 'wallpaper';
+    if (isWallpaper && dimEl) dimEl.classList.add('is-dimmed');
+    toastEl = isWallpaper ? buildWallpaperToast() : buildCorvinToast();
+    toastKind = isWallpaper ? 'wallpaper' : 'corvin';
     notifyToastChange(true);
     toastHost.append(toastEl);
-    announce(TOAST_TEXT);
+    announce(isWallpaper ? TOAST_TEXT : CORVIN_ANNOUNCEMENT);
     // Notification sound; failures (no audio, autoplay blocked) are ignored.
     try {
       Promise.resolve(playSound()).catch(() => {});
@@ -96,22 +134,27 @@ export function installAtmosphere({
     }, TOAST_TIMEOUT_MS);
   }
 
-  registerScare(SCARE_NAME, show);
+  registerScare(SCARE_NAME, () => show('wallpaper'));
+  registerScare(CORVIN_SCARE_NAME, () => show('corvin'));
 
   // Fire now. If the gate blocks it, try exactly once more after the typing window.
-  function requestWallpaperScare() {
+  function requestScare(name) {
     if (destroyed) return false;
-    if (fireScare(SCARE_NAME)) return true;
-    if (retryTimer !== null) return false;
-    retryTimer = setTimer(() => {
-      retryTimer = null;
+    if (fireScare(name)) return true;
+    if (retryTimers.has(name)) return false;
+    const id = setTimer(() => {
+      retryTimers.delete(name);
       if (destroyed) return;
-      fireScare(SCARE_NAME); // dropped if still blocked
+      fireScare(name); // dropped if still blocked
     }, RETRY_DELAY_MS);
+    retryTimers.set(name, id);
     return false;
   }
 
-  // Clear timers, dimming, and the Toast immediately.
+  const requestWallpaperScare = () => requestScare(SCARE_NAME);
+  const requestCorvinMessage = () => requestScare(CORVIN_SCARE_NAME);
+
+  // Clear every timer, the dimming, and the Toast immediately.
   function cancel() {
     clearTimers();
     clearEffect();
@@ -126,13 +169,27 @@ export function installAtmosphere({
     cancel();
     destroyed = true;
     if (typeof unsubscribe === 'function') unsubscribe();
-    registerScare(SCARE_NAME, () => {}); // no replay after destroy
+    // No replay after destroy.
+    registerScare(SCARE_NAME, () => {});
+    registerScare(CORVIN_SCARE_NAME, () => {});
   }
 
-  // True while the Wallpaper_Scare_Toast exists (from onToastChange(true) until its removal).
+  // True while either Atmosphere Toast exists (from onToastChange(true) until its removal).
   function isToastVisible() {
     return toastEl !== null;
   }
 
-  return { requestWallpaperScare, cancel, destroy, isToastVisible };
+  // 'wallpaper', 'corvin', or null.
+  function visibleToastKind() {
+    return toastKind;
+  }
+
+  return {
+    requestWallpaperScare,
+    requestCorvinMessage,
+    cancel,
+    destroy,
+    isToastVisible,
+    visibleToastKind,
+  };
 }

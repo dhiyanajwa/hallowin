@@ -25,10 +25,10 @@ test("note.txt is always unlocked", () => {
 });
 
 test("later-phase files are unavailable", () => {
-  for (const id of ["messages.db", "contacts.zip"]) {
-    assert.equal(getFileStatus(id, after), "unavailable");
-    assert.deepEqual(routeOpen(id, after), { kind: "unavailable", fileId: id });
-  }
+  assert.equal(getFileStatus("messages.db", after), "locked");
+  assert.deepEqual(routeOpen("messages.db", after), { kind: "puzzle", puzzleId: "chapter2", fileId: "messages.db" });
+  assert.equal(getFileStatus("contacts.zip", after), "unavailable");
+  assert.deepEqual(routeOpen("contacts.zip", after), { kind: "unavailable", fileId: "contacts.zip" });
 });
 
 test("unknown and non-string ids are unavailable", () => {
@@ -49,5 +49,5 @@ test("listFiles adds status to each file", () => {
   const list = listFiles(after);
   assert.equal(list.length, FILES.length);
   assert.equal(list.find((f) => f.id === "mira_diary.txt").status, "unlocked");
-  assert.equal(list.find((f) => f.id === "messages.db").status, "unavailable");
+  assert.equal(list.find((f) => f.id === "messages.db").status, "locked");
 });

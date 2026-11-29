@@ -6,7 +6,7 @@ import { FILES, routeOpen } from "../src/game/files.js";
 // Feature: hallowin-phase2-desktop, Property 31: File routing is total
 // **Validates: Requirements 7.8, 7.10**
 
-const KINDS = ["notes", "puzzle", "unavailable"];
+const KINDS = ["notes", "puzzle", "unavailable", "contacts"];
 const catalogIds = new Set(FILES.map((f) => f.id));
 
 const idArb = fc.oneof(

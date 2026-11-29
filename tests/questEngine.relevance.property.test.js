@@ -220,7 +220,7 @@ test("Property 6: irrelevant queued notifications are never shown", (t) => {
       if (flipped) seen.flipWhileQueued += 1;
       if (result.drops.length > 0) seen.withDrops += 1;
       if (flipped && result.drops.length > 0) seen.flipAndDrop += 1;
-      if (result.drops.some((d) => getQuest(d.id).relevance === "chapter1Complete")) seen.droppedComplete += 1;
+      if (result.drops.some((d) => getQuest(d.id).relevance === "chapter2Pending")) seen.droppedComplete += 1;
       if (result.drops.some((d) => getQuest(d.id).relevance === "chapter1Incomplete")) seen.droppedIncomplete += 1;
     }),
     { numRuns: 300 },

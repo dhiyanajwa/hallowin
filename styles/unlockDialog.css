@@ -29,6 +29,13 @@
   gap: 12px;
 }
 
+/* Prerequisite_Line in the Not_Available_Dialog: same look as the message line */
+.unlock-dialog__prerequisite {
+  margin-top: 4px;
+  font-size: inherit;
+  color: inherit;
+}
+
 /* Tutorial_Problem content */
 .tutorial {
   display: flex;

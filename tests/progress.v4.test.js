@@ -1,0 +1,177 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  PROGRESS_VERSION,
+  PROGRESS_KEYS,
+  defaultProgress,
+  deserializeProgress,
+  migrateProgress,
+  resetProgressObject,
+  serializeProgress,
+} from '../src/game/progress.js';
+import { shouldRestoreMira } from '../src/game/teamRestore.js';
+
+// The R10.2 key order.
+const EXPECTED_KEYS = [
+  'version',
+  'bootSeen',
+  'stickyDismissed',
+  'hintLevel',
+  'tutorialComplete',
+  'chapter1Complete',
+  'chapter1HintLevel',
+  'chapter2Complete',
+  'chapter2HintLevel',
+  'chapter3Complete',
+  'chapter3HintLevel',
+  'shownQuestIds',
+  'calmMode',
+];
+
+// deepEqual ignores key order, so also check the keys in order.
+function assertExact(actual, expected) {
+  assert.deepEqual(actual, expected);
+  assert.deepEqual(Object.keys(actual), Object.keys(expected));
+}
+
+// A full v4 object with non-default values in every field.
+function fullV4(calmMode) {
+  return {
+    version: 4,
+    bootSeen: true,
+    stickyDismissed: true,
+    hintLevel: 3,
+    tutorialComplete: true,
+    chapter1Complete: true,
+    chapter1HintLevel: 2,
+    chapter2Complete: true,
+    chapter2HintLevel: 1,
+    chapter3Complete: true,
+    chapter3HintLevel: 3,
+    shownQuestIds: ['learn-print', 'find-diary'],
+    calmMode,
+  };
+}
+
+test('PROGRESS_VERSION is 4', () => {
+  assert.equal(PROGRESS_VERSION, 4);
+});
+
+test('defaultProgress is the exact v4 default object', () => {
+  assertExact(defaultProgress(), {
+    version: 4,
+    bootSeen: false,
+    stickyDismissed: false,
+    hintLevel: 0,
+    tutorialComplete: false,
+    chapter1Complete: false,
+    chapter1HintLevel: 0,
+    chapter2Complete: false,
+    chapter2HintLevel: 0,
+    chapter3Complete: false,
+    chapter3HintLevel: 0,
+    shownQuestIds: [],
+    calmMode: false,
+  });
+  assert.equal(defaultProgress(true).calmMode, true);
+});
+
+test('PROGRESS_KEYS has the exact R10.2 order', () => {
+  assert.deepEqual([...PROGRESS_KEYS], EXPECTED_KEYS);
+  assert.deepEqual(Object.keys(JSON.parse(serializeProgress(defaultProgress()))), EXPECTED_KEYS);
+});
+
+test('valid v1 save migrates to an exact v4 object', () => {
+  const v1 = { version: 1, bootSeen: true, stickyDismissed: true, hintLevel: 2, tutorialComplete: true, calmMode: true };
+  assertExact(migrateProgress(v1), {
+    version: 4,
+    bootSeen: true,
+    stickyDismissed: true,
+    hintLevel: 2,
+    tutorialComplete: true,
+    chapter1Complete: false,
+    chapter1HintLevel: 0,
+    chapter2Complete: false,
+    chapter2HintLevel: 0,
+    chapter3Complete: false,
+    chapter3HintLevel: 0,
+    shownQuestIds: [],
+    calmMode: true,
+  });
+});
+
+test('valid v2 save migrates to an exact v4 object', () => {
+  const v2 = {
+    version: 2,
+    bootSeen: true,
+    stickyDismissed: false,
+    hintLevel: 1,
+    tutorialComplete: true,
+    chapter1Complete: true,
+    chapter1HintLevel: 3,
+    calmMode: false,
+  };
+  assertExact(migrateProgress(v2), {
+    version: 4,
+    bootSeen: true,
+    stickyDismissed: false,
+    hintLevel: 1,
+    tutorialComplete: true,
+    chapter1Complete: true,
+    chapter1HintLevel: 3,
+    chapter2Complete: false,
+    chapter2HintLevel: 0,
+    chapter3Complete: false,
+    chapter3HintLevel: 0,
+    shownQuestIds: [],
+    calmMode: false,
+  });
+});
+
+test('valid v3 save migrates to an exact v4 object with cleaned shownQuestIds', () => {
+  const v3 = {
+    version: 3,
+    bootSeen: true,
+    stickyDismissed: true,
+    hintLevel: 0,
+    tutorialComplete: true,
+    chapter1Complete: true,
+    chapter1HintLevel: 1,
+    // Unknown id and duplicate are dropped; order is kept.
+    shownQuestIds: ['find-diary', 'not-a-quest', 'learn-print', 'find-diary'],
+    calmMode: true,
+  };
+  assertExact(migrateProgress(v3), {
+    version: 4,
+    bootSeen: true,
+    stickyDismissed: true,
+    hintLevel: 0,
+    tutorialComplete: true,
+    chapter1Complete: true,
+    chapter1HintLevel: 1,
+    chapter2Complete: false,
+    chapter2HintLevel: 0,
+    chapter3Complete: false,
+    chapter3HintLevel: 0,
+    shownQuestIds: ['find-diary', 'learn-print'],
+    calmMode: true,
+  });
+});
+
+test('version 5 gives defaults', () => {
+  assertExact(migrateProgress({ version: 5 }), defaultProgress());
+  assertExact(migrateProgress({ ...fullV4(true), version: 5 }), defaultProgress());
+  assertExact(deserializeProgress('{"version":5}'), defaultProgress());
+});
+
+test('resetProgressObject of a full v4 object keeps only calmMode', () => {
+  assertExact(resetProgressObject(fullV4(true)), defaultProgress(true));
+  assertExact(resetProgressObject(fullV4(false)), defaultProgress(false));
+});
+
+test('shouldRestoreMira follows chapter1Complete for serialized v4 saves', () => {
+  const complete = fullV4(false);
+  assert.equal(shouldRestoreMira(serializeProgress(complete)), true);
+  const notComplete = { ...complete, chapter1Complete: false };
+  assert.equal(shouldRestoreMira(serializeProgress(notComplete)), false);
+});

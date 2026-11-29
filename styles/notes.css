@@ -63,6 +63,12 @@
   line-height: 1.5;
 }
 
+/* Focusable reward article (messages.db) gets the shared focus outline */
+.notes-article:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
 .notes-article--handwriting {
   font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", "Chalkboard SE", cursive;
   font-size: 1.125rem;

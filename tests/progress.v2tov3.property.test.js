@@ -9,7 +9,7 @@ import {
   migrateProgress,
 } from '../src/game/progress.js';
 
-// Feature: hallowin-phase3-quest-notifications, Property 12: v2 to v3 migration keeps every field. For any valid version 2 object, migrateProgress returns the same field values with version: 3 and shownQuestIds: [].
+// Feature: hallowin-phase3-quest-notifications, Property 12: v2 to v3 migration keeps every field. For any valid version 2 object, migrateProgress returns the same field values with version: 4, default Chapter 2 and 3 fields, and shownQuestIds: [].
 // **Validates: Requirements 9.2, 12.2**
 
 // A valid Phase 2 save: every v2 field with a valid type and range.
@@ -24,8 +24,23 @@ const v2Arb = fc.record({
   calmMode: fc.boolean(),
 });
 
-// Expected v3 result: same values, version 3, empty shownQuestIds.
-const expectedV3 = (v2) => ({ ...v2, version: 3, shownQuestIds: [] });
+// Expected v4 result: same values, version 4, default Chapter 2 and 3 fields,
+// empty shownQuestIds. Keys in PROGRESS_KEYS order.
+const expectedV4 = (v2) => ({
+  version: 4,
+  bootSeen: v2.bootSeen,
+  stickyDismissed: v2.stickyDismissed,
+  hintLevel: v2.hintLevel,
+  tutorialComplete: v2.tutorialComplete,
+  chapter1Complete: v2.chapter1Complete,
+  chapter1HintLevel: v2.chapter1HintLevel,
+  chapter2Complete: false,
+  chapter2HintLevel: 0,
+  chapter3Complete: false,
+  chapter3HintLevel: 0,
+  shownQuestIds: [],
+  calmMode: v2.calmMode,
+});
 
 // Runs fn with a fake localStorage that holds one raw saved string.
 const withSavedString = (raw, fn) => {
@@ -47,10 +62,10 @@ const withSavedString = (raw, fn) => {
   }
 };
 
-test('Property 12: valid v2 migrates to v3 keeping every value, with shownQuestIds []', () => {
+test('Property 12: valid v2 migrates to v4 keeping every value, with shownQuestIds []', () => {
   fc.assert(
     fc.property(v2Arb, (v2) => {
-      const expected = expectedV3(v2);
+      const expected = expectedV4(v2);
       const migrated = migrateProgress(v2);
       assert.deepEqual(migrated, expected);
       assert.deepEqual(Object.keys(migrated), [...PROGRESS_KEYS]);

@@ -3,7 +3,8 @@
 This checklist covers what the automated tests cannot: real pointer input,
 focus order, animation, sound, Pyodide output, and screen size. Phase 1,
 Phase 2, Phase 3 (Quest Notifications, section 19), the Full Screen
-button (section 20), and the ARG layer (section 21) are covered.
+button (section 20), the ARG layer (section 21), and Chapters 2 and 3
+(section 22) are covered.
 
 ## How to run
 
@@ -206,10 +207,15 @@ Open File Explorer and Notes for these checks.
   click or Enter opens.
 - [ ] Open `note.txt`. A "note.txt" window shows Mira's 8 lines in the
   handwriting font, with no "OK, I'll help" button.
-- [ ] Open `messages.db`. A dialog titled "Not available yet" says
-  "messages.db is not available yet." with one "Close" button that has
+- [ ] Before Chapter 1, open `messages.db`. A dialog titled "Not available
+  yet" says "messages.db is not available yet." and, on its own line below
+  it, "Solve mira_diary.txt first.". It has one "Close" button that has
   focus. No code box or Python status appears.
-- [ ] Open `contacts.zip`. Same as above, with `contacts.zip` in the text.
+- [ ] Open `contacts.zip`. Same as above, with "contacts.zip is not
+  available yet." and the line "Solve messages.db first.".
+- [ ] After Chapter 1, open `messages.db`. The Access Denied dialog opens
+  with the Chapter 2 puzzle (section 22), not the "Not available yet"
+  dialog.
 - [ ] Close the "Not available yet" dialog with Close and with Escape. Focus
   returns to the row that opened it.
 - [ ] Open a file that is already open in a window. That window is focused.
@@ -306,10 +312,11 @@ Open `mira_diary.txt` from File Explorer.
 
 - [ ] After Chapter 1, reload. The Desktop shows and `mira_diary.txt` is
   still unlocked. No windows are reopened (open windows are not saved).
-- [ ] `localStorage.getItem('hallowin.progress')` shows `"version":3` and
+- [ ] `localStorage.getItem('hallowin.progress')` shows `"version":4` and
   `"chapter1Complete":true`, with keys in this order: `version`, `bootSeen`,
   `stickyDismissed`, `hintLevel`, `tutorialComplete`, `chapter1Complete`,
-  `chapter1HintLevel`, `shownQuestIds`, `calmMode`.
+  `chapter1HintLevel`, `chapter2Complete`, `chapter2HintLevel`,
+  `chapter3Complete`, `chapter3HintLevel`, `shownQuestIds`, `calmMode`.
 
 ### Phase 1 save migration
 
@@ -323,14 +330,16 @@ Open `mira_diary.txt` from File Explorer.
   ```
   The Desktop shows directly. Calm Mode is off. `mira_diary.txt` is locked.
 - [ ] Open `mira_diary.txt` and click Hint once. The save now has
-  `"version":3`, `"hintLevel":2`, `"chapter1Complete":false`,
-  `"chapter1HintLevel":1`, and `"shownQuestIds":["find-diary"]` (plus
+  `"version":4`, `"hintLevel":2`, `"chapter1Complete":false`,
+  `"chapter1HintLevel":1`, the four Chapter 2 and 3 fields at their
+  defaults (`false`, `0`, `false`, `0`), and
+  `"shownQuestIds":["find-diary"]` (plus
   `"learn-print"` if that quest notification was shown). (The migration
   happens in memory; the stored value changes on the next save, which is
   the first quest notification shown after the reload.)
 - [ ] Corrupt save: `localStorage.setItem('hallowin.progress', '{oops');
   location.reload();`. The game starts at the boot screen with no error.
-- [ ] Newer version: set `{"version":4}` the same way and reload. The game
+- [ ] Newer version: set `{"version":5}` the same way and reload. The game
   starts at the boot screen with no error.
 
 ### Storage blocked (optional)
@@ -499,7 +508,8 @@ item says otherwise.
 - [ ] `diary-unlocked` only once: close the diary and open `mira_diary.txt`
   again from File Explorer. No quest notification appears.
 - [ ] `messages-db` follows directly: after `diary-unlocked` closes, "New
-  Quest: messages.db" and "Coming soon..." show within half a second.
+  Quest: messages.db" and "Read the signature backwards." show within half
+  a second.
 - [ ] `messages-db` catch-up (a player who finished Chapter 1 before Phase 3):
   paste this and reload:
   ```js
@@ -510,7 +520,8 @@ item says otherwise.
   }));
   location.reload();
   ```
-  The Desktop shows "New Quest: messages.db" and "Coming soon...". "New
+  The Desktop shows "New Quest: messages.db" and "Read the signature
+  backwards.". "New
   Quest: Find Mira's diary" and "Quest complete: Mira's diary unlocked" do
   not appear. `mira_diary.txt` is unlocked. Reload again: nothing shows.
 - [ ] `find-diary-reminder`: see "Idle reminder" below.
@@ -574,7 +585,8 @@ item says otherwise.
 - [ ] Click Cancel with the mouse. "Learn: print() shows text" appears within
   half a second.
 - [ ] Repeat the dialog hold with the "Not available yet" dialog (double
-  click `messages.db` instead of `mira_diary.txt`). It holds the same way.
+  click `messages.db` instead of `mira_diary.txt`; before Chapter 1 it
+  also shows "Solve mira_diary.txt first."). It holds the same way.
 - [ ] A quest notification that closed because a dialog opened is not shown
   again later (its id stays in `shownQuestIds`).
 
@@ -632,7 +644,8 @@ or queued, and the tab is visible.
 
 - [ ] After "New Quest: Find Mira's diary" has shown, reload. It does not
   show again. `shownQuestIds` lists each shown id once, in the order shown.
-- [ ] Finish the whole flow (all five notifications), reload several times.
+- [ ] Finish the whole Phase 3 flow (all five Phase 3 notifications), reload
+  several times.
   No quest notification shows again.
 
 ### Version 2 save migration
@@ -644,7 +657,9 @@ or queued, and the tab is visible.
     calmMode: false };
   import('./src/game/progress.js').then((m) => console.log(m.migrateProgress(v2)));
   ```
-  The result has `version: 3`, every value from `v2`, and `shownQuestIds: []`.
+  The result has `version: 4`, every value from `v2`, `shownQuestIds: []`,
+  and the four Chapter 2 and 3 fields at their defaults, in the key order of
+  section 11.
 - [ ] Store the same save and reload:
   ```js
   localStorage.setItem('hallowin.progress', JSON.stringify(v2));
@@ -652,7 +667,8 @@ or queued, and the tab is visible.
   ```
   The Desktop shows directly, Calm Mode is off, and `mira_diary.txt` is
   locked. "New Quest: Find Mira's diary" shows. The save now has
-  `"version":3`, the same values as `v2`, and `"shownQuestIds":["find-diary"]`
+  `"version":4`, the same values as `v2`, the four Chapter 2 and 3 fields
+  at their defaults, and `"shownQuestIds":["find-diary"]`
   (the id of the notification that just showed).
 
 ### Reset
@@ -790,7 +806,7 @@ agree.
   does not try to enter full screen by itself (no console error, no browser
   prompt).
 - [ ] `localStorage.getItem('hallowin.progress')` has no new key for full
-  screen, before and after using the button (still `"version":3`).
+  screen, before and after using the button (still `"version":4`).
 
 ### Not supported or blocked
 
@@ -940,7 +956,7 @@ message, the last diary line, and the Vellum Labs team page at
   live site.
 - Save with Chapter 1 complete (paste in the console on the game or team
   page, then reload):
-  `localStorage.setItem('hallowin.progress', JSON.stringify({version:3,bootSeen:true,stickyDismissed:true,hintLevel:0,tutorialComplete:true,chapter1Complete:true,chapter1HintLevel:0,shownQuestIds:[],calmMode:false}))`
+  `localStorage.setItem('hallowin.progress', JSON.stringify({version:4,bootSeen:true,stickyDismissed:true,hintLevel:0,tutorialComplete:true,chapter1Complete:true,chapter1HintLevel:0,chapter2Complete:false,chapter2HintLevel:0,chapter3Complete:false,chapter3HintLevel:0,shownQuestIds:[],calmMode:false}))`
 - Corrupt save: `localStorage.setItem('hallowin.progress', '{oops')`
 
 ### Title
@@ -1030,3 +1046,403 @@ message, the last diary line, and the Vellum Labs team page at
 - [ ] After a push to `main`, the Pages site serves
   `/vellum-labs/team.html` and `/vellum-labs/team`, with styles and
   avatars.
+
+---
+
+## 22. Chapters 2 and 3
+
+Chapter 2 unlocks `messages.db` (string slicing). Chapter 3 unlocks
+`contacts.zip` (lists and indexing). The files open in story order:
+`mira_diary.txt`, then `messages.db`, then `contacts.zip`.
+
+### Before you start
+
+- Use the toast log snippet from section 19 ("Before you start"). It lists
+  the n_corvin message toast as `wallpaper toast`, because it has no quest
+  id.
+- Paste-in saves (version 4, keys in the order of section 11). Paste one in
+  the console, then the page reloads.
+- Save C1, Chapter 1 done, no quest notification pending:
+  ```js
+  localStorage.setItem('hallowin.progress', JSON.stringify({
+    version: 4, bootSeen: true, stickyDismissed: true, hintLevel: 0,
+    tutorialComplete: true, chapter1Complete: true, chapter1HintLevel: 0,
+    chapter2Complete: false, chapter2HintLevel: 0,
+    chapter3Complete: false, chapter3HintLevel: 0,
+    shownQuestIds: ['find-diary', 'learn-print', 'diary-unlocked', 'messages-db'],
+    calmMode: false,
+  }));
+  location.reload();
+  ```
+- Save C2, Chapter 2 done, `contacts-zip` not shown yet:
+  ```js
+  localStorage.setItem('hallowin.progress', JSON.stringify({
+    version: 4, bootSeen: true, stickyDismissed: true, hintLevel: 0,
+    tutorialComplete: true, chapter1Complete: true, chapter1HintLevel: 0,
+    chapter2Complete: true, chapter2HintLevel: 0,
+    chapter3Complete: false, chapter3HintLevel: 0,
+    shownQuestIds: ['find-diary', 'learn-print', 'diary-unlocked', 'messages-db',
+      'messages-unlocked'],
+    calmMode: false,
+  }));
+  location.reload();
+  ```
+- Save C3, Chapter 3 done, `private-folder` not shown yet:
+  ```js
+  localStorage.setItem('hallowin.progress', JSON.stringify({
+    version: 4, bootSeen: true, stickyDismissed: true, hintLevel: 0,
+    tutorialComplete: true, chapter1Complete: true, chapter1HintLevel: 0,
+    chapter2Complete: true, chapter2HintLevel: 0,
+    chapter3Complete: true, chapter3HintLevel: 0,
+    shownQuestIds: ['find-diary', 'learn-print', 'diary-unlocked', 'messages-db',
+      'messages-unlocked', 'contacts-zip', 'contacts-unlocked'],
+    calmMode: false,
+  }));
+  location.reload();
+  ```
+- For Calm Mode checks, turn Calm Mode on in the Start_Menu after the
+  reload (or paste the save with `calmMode: true`).
+
+### Not available yet and the Prerequisite_Line
+
+- [ ] From a clean save, finish the tutorial and open `messages.db`. The
+  "Not available yet" dialog shows "messages.db is not available yet.",
+  then on its own line "Solve mira_diary.txt first.", then the "Close"
+  button, which has focus. No code box or Python status appears.
+- [ ] Open `contacts.zip` at the same point. The dialog shows
+  "contacts.zip is not available yet." and "Solve messages.db first.".
+- [ ] With Save C1, open `contacts.zip`. It still shows "Solve messages.db
+  first.".
+- [ ] Open `note.txt`. It opens in a window as before (no dialog).
+- [ ] Close the dialog with Close and with Escape. Focus returns to the
+  row or menu item that opened it. No window opens.
+- [ ] File Explorer and the Start_Menu show, before Chapter 1:
+  `mira_diary.txt` locked, `messages.db` and `contacts.zip` not available
+  yet. With Save C1: `mira_diary.txt` unlocked, `messages.db` locked,
+  `contacts.zip` not available yet. With Save C2: `messages.db` unlocked,
+  `contacts.zip` locked. With Save C3: all four unlocked.
+
+### Chapter 2 puzzle
+
+Load Save C1 and open `messages.db` from File Explorer.
+
+- [ ] The Access Denied dialog shows "To unlock this file, solve the
+  problem below.", then the lesson lines "Text is a sequence of
+  characters." and "text[::-1] reads it backwards.", then the prompt "The
+  messages are signed with a name written backwards. Fill in the blank so
+  the script prints the real name.", then the code box with:
+  ```
+  signature = "nivroc_n"
+  print(___)
+  ```
+- [ ] Cancel, Escape, the focus trap, and `inert` work as in section 9.
+- [ ] Hint reveals, one per click: "Try reading the signature backwards.",
+  "Slicing with a step of -1 reverses text.", "print(signature[::-1])".
+  Earlier hints stay visible. A fourth click adds nothing.
+- [ ] Reveal 2 hints, Cancel, and reopen. The 2 hints are still shown.
+  Reload and reopen. They are still shown, and the save has
+  `"chapter2HintLevel":2`.
+
+Failure paths (the dialog stays open after each):
+
+- [ ] Unfilled starter code `print(___)`: "The laptop is resisting you.
+  NameError: name '___' is not defined".
+- [ ] `print(signature)` (prints `nivroc_n`): "That is not the real name.
+  messages.db stays locked."
+- [ ] `print("n_corvin ")` (extra space): the same wrong text.
+
+Happy path (Calm Mode on, so the n_corvin toast does not interfere):
+
+- [ ] Run `print(signature[::-1])`. The padlock shows the static "unlocked"
+  state, the chime plays (if audio is allowed), and the screen reader hears
+  "Access granted. messages.db is open." once.
+- [ ] Within about 1.2 seconds the dialog closes and a "messages.db" window
+  opens (see "Messages window" below).
+- [ ] File Explorer and the Start_Menu now show `messages.db` unlocked and
+  `contacts.zip` locked.
+- [ ] With Calm Mode off, the padlock breaks apart (about 1 second) before
+  the window opens.
+- [ ] Other programs with the same output also unlock (load Save C1 again
+  before each): `print("n_corvin")`, `print("".join(reversed(signature)))`,
+  and `print(signature[::-1], end="")`.
+
+### Messages window
+
+- [ ] The "messages.db" window shows these 6 lines, in order, in the normal
+  font (not the handwriting font):
+  "[00:14] Hi Mira. Working late again? So am I. - nivroc_n"
+  "[01:02] I read your commit notes tonight. Very tidy work. - nivroc_n"
+  "[01:47] Your desk lamp is still on. You should get some rest. - nivroc_n"
+  "[02:30] I would love to see what you found. Only if you want to share. - nivroc_n"
+  "[03:05] You moved some files today. I noticed. - nivroc_n"
+  "[03:41] No reply again. That's fine. I'm patient too. - nivroc_n"
+- [ ] No line contains a threat, violence, or gore.
+- [ ] The window moves, resizes, minimizes, maximizes, and closes with the
+  pointer and the keyboard, as in sections 6 and 7.
+- [ ] Make the window small (about 320 by 200). The text scrolls with the
+  mouse wheel. Tab to the text area (it shows a focus ring) and use the
+  arrow keys. It scrolls with the keyboard too.
+
+### n_corvin message toast
+
+Calm Mode off. Load Save C1 before each item, because the toast is
+requested once per Chapter 2 solve.
+
+- [ ] Normal mode: type `print(signature[::-1])`, wait 4 seconds without
+  pressing any key, then click Run Code with the mouse. The toast does not
+  appear while the Access Denied dialog is open. Right after the
+  "messages.db" window opens, a toast shows the sender line "n_corvin" and
+  under it "Hi! I think you have my colleague's old laptop. It has company
+  data on it. I can collect it, no questions.", with a Close button.
+- [ ] The wallpaper keeps its normal brightness (no darkening). A short
+  notification sound may play.
+- [ ] The screen reader hears "n_corvin: Hi! I think you have my
+  colleague's old laptop. It has company data on it. I can collect it, no
+  questions." once.
+- [ ] The toast has text only (no images or links). After 8 seconds it
+  disappears. On a second run, the Close button removes it at once.
+- [ ] Calm Mode: turn Calm Mode on and solve. No n_corvin toast appears,
+  even after waiting 10 seconds.
+- [ ] Calm Mode mid-toast: while the toast is showing, open the Start_Menu
+  and turn Calm Mode on. The toast vanishes at once.
+- [ ] Typing, then shows once: solve with Ctrl+Enter. The toast does not
+  show at once. It shows about 4 seconds after the last key (the
+  "messages.db" window opens first, then the retry waits out the 3 second
+  typing window). It shows only once.
+- [ ] Typing, then dropped: solve with Ctrl+Enter, then keep pressing a key
+  (for example an arrow key) about once a second for 5 seconds. No toast
+  appears, not even later.
+- [ ] Turning Calm Mode on during the 3 second wait drops the retry.
+- [ ] Reload, or close and reopen `messages.db`. The toast does not appear
+  again.
+- [ ] Solving Chapter 1 shows only the "1 new message from n_corvin"
+  wallpaper toast (section 15), never this message toast. Solving Chapter 3
+  shows neither.
+- [ ] No announcement is made when the toast is blocked or dropped.
+- [ ] The wallpaper toast and the n_corvin toast are never visible together
+  (hard to set up by hand; it is covered by `tests/corvin.test.js`).
+
+### Chapter 3 puzzle
+
+Load Save C2. Close the "New Quest: contacts.zip" notification, then open
+`contacts.zip` from File Explorer.
+
+- [ ] The dialog shows "To unlock this file, solve the problem below.",
+  then the lesson lines "A list holds items in order." and "Counting starts
+  at 0, so the third item is [2].", then the prompt "One of Mira's contacts
+  never replied. Fill in the blank so the script prints that contact's
+  name.", then the code box with:
+  ```
+  contacts = ["Iris Navarro", "Tomas Reyes", "Daniel Corvin", "Mira Hale"]
+  # The third contact never replied.
+  print(contacts[___])
+  ```
+- [ ] Hint reveals, one per click: "Lists start counting at 0.", "The third
+  item has index 2.", "print(contacts[2])". Earlier hints stay visible.
+- [ ] Reveal 1 hint, reload, and reopen. The hint is still shown, and the
+  save has `"chapter3HintLevel":1`.
+
+Failure paths (the dialog stays open after each):
+
+- [ ] Unfilled starter code: "The laptop is resisting you. NameError: name
+  '___' is not defined".
+- [ ] `print(contacts[3])` (prints "Mira Hale"): "That is not the contact
+  who never replied. contacts.zip stays locked."
+- [ ] `print(contacts[4])`: feedback starts with "The laptop is resisting
+  you. IndexError".
+
+Happy path:
+
+- [ ] Run `print(contacts[2])`. The padlock breaks apart (static under Calm
+  Mode), the chime plays (if audio is allowed), and the screen reader hears
+  "Access granted. contacts.zip is open." once.
+- [ ] Within about 1.2 seconds the dialog closes and a "contacts.zip"
+  window opens (see "Contacts window" below).
+- [ ] File Explorer and the Start_Menu now show `contacts.zip` unlocked.
+- [ ] No toast other than quest notifications appears, even after waiting
+  10 seconds with Calm Mode off.
+- [ ] Also accepted (load Save C2 again before each): `print(contacts[-2])`
+  and `print("Daniel Corvin")`.
+
+### Contacts window
+
+- [ ] The "contacts.zip" window lists four cards, in order: "Iris Navarro"
+  with "QA Lead", "Tomas Reyes" with "Sound Designer", "Daniel Corvin" with
+  "never replied", and a card with an empty name line and only the word
+  "Developer".
+- [ ] The cards are text only: no images, links, or icons.
+- [ ] Names are larger and bold, details are normal text. All text is at
+  least 16px.
+- [ ] The window moves, resizes, minimizes, maximizes, and closes as in
+  sections 6 and 7. Make it small; the list scrolls with the mouse wheel,
+  and with the arrow keys after you Tab to the list (it shows a focus
+  ring).
+
+### Quest notifications
+
+Start from Save C1 with Calm Mode on, so the n_corvin toast does not
+replace any notification. Use the mouse.
+
+- [ ] Solve Chapter 2. Right after the "messages.db" window opens, a quest
+  notification shows "Quest complete: messages.db" and "Read the
+  late-night messages.".
+- [ ] After it closes, "New Quest: contacts.zip" and "Find the contact who
+  never replied." show within half a second.
+- [ ] Solve Chapter 3. Right after the "contacts.zip" window opens, "Quest
+  complete: contacts.zip" and "See who is on Mira's list." show. After it
+  closes, "New Quest: Private/" and "Coming soon..." show within half a
+  second.
+- [ ] Only one quest notification is visible at any time, and each one
+  shows only once (reopening `messages.db` or `contacts.zip` shows nothing).
+- [ ] Actions, by clicking the body (repeat each with Tab to the body and
+  Enter):
+  - "Quest complete: messages.db" focuses the open "messages.db" window. No
+    second window opens. If you closed it first, it opens again.
+  - "New Quest: contacts.zip" opens the Access Denied dialog with the
+    Chapter 3 puzzle while `contacts.zip` is locked.
+  - "Quest complete: contacts.zip" focuses the open "contacts.zip" window.
+  - "New Quest: Private/" only closes. Nothing opens.
+  The notification closes after each action.
+- [ ] With Calm Mode off, solve Chapter 2 with the mouse after not pressing
+  a key for 4 seconds. When the n_corvin toast appears, "Quest complete:
+  messages.db" closes at that moment (it may not be visible at all). "New
+  Quest: contacts.zip" does not appear while the n_corvin toast is
+  visible. It appears about 1 second after that toast closes: in the log,
+  the gap between the line with `[]` and the line with `contacts-zip` is
+  between 900 and 1500 milliseconds. The log never lists a quest id and
+  `wallpaper toast` in the same line.
+- [ ] No new notification text mentions violence or gore, and none
+  contains a link, image, or icon. No idle reminder exists for Chapters 2
+  and 3: after either solve, wait 2 minutes idle; no "Still looking"
+  notification appears.
+
+### Catch-up after reload
+
+- [ ] Load Save C2. Right after the Desktop appears, "New Quest:
+  contacts.zip" and "Find the contact who never replied." show, and no
+  other quest notification. Reload again: nothing shows.
+- [ ] Load Save C3. Right after the Desktop appears, "New Quest: Private/"
+  and "Coming soon..." show, and no other quest notification. Reload again:
+  nothing shows.
+- [ ] Load Save C1. No quest notification shows (`messages-db` is already
+  in `shownQuestIds`).
+
+### Reopening unlocked files
+
+- [ ] With Save C3, open `messages.db` and `contacts.zip` from File
+  Explorer and from the Start_Menu. Each opens straight in its window, with
+  no dialog and no toast.
+- [ ] Open each file again while its window is open (or minimized). The
+  existing window is restored and focused. No second window opens.
+
+### Version 3 save migration
+
+- [ ] Check the migration on its own (nothing is saved):
+  ```js
+  const v3 = { version: 3, bootSeen: true, stickyDismissed: true, hintLevel: 3,
+    tutorialComplete: true, chapter1Complete: true, chapter1HintLevel: 2,
+    shownQuestIds: ['find-diary', 'learn-print', 'diary-unlocked', 'messages-db'],
+    calmMode: false };
+  import('./src/game/progress.js').then((m) => console.log(m.migrateProgress(v3)));
+  ```
+  The result has `version: 4`, every value from `v3`,
+  `chapter2Complete: false`, `chapter2HintLevel: 0`,
+  `chapter3Complete: false`, and `chapter3HintLevel: 0`, in the key order
+  of section 11.
+- [ ] Store the same save and reload:
+  ```js
+  localStorage.setItem('hallowin.progress', JSON.stringify(v3));
+  location.reload();
+  ```
+  The Desktop shows directly. `mira_diary.txt` is unlocked, `messages.db`
+  is locked, and `contacts.zip` is not available yet. No quest notification
+  shows.
+- [ ] Open `messages.db` and click Hint once. The save now has
+  `"version":4`, `"hintLevel":3`, `"chapter1Complete":true`,
+  `"chapter1HintLevel":2`, `"chapter2Complete":false`,
+  `"chapter2HintLevel":1`, `"chapter3Complete":false`,
+  `"chapter3HintLevel":0`, the same `shownQuestIds`, and
+  `"calmMode":false`, in that key order.
+- [ ] Repeat with `shownQuestIds: ['find-diary', 'learn-print',
+  'diary-unlocked']`. After the reload, "New Quest: messages.db" and "Read
+  the signature backwards." show.
+
+### Reset
+
+- [ ] With Save C3, Calm Mode on, and the "messages.db" and "contacts.zip"
+  windows open, use "Reset game" > "Yes, reset". The game restarts at the
+  boot screen and all windows are gone.
+- [ ] The save has `chapter2Complete: false`, `chapter2HintLevel: 0`,
+  `chapter3Complete: false`, `chapter3HintLevel: 0`, `chapter1Complete:
+  false`, `shownQuestIds: []`, and the same `calmMode`.
+- [ ] With Calm Mode off, solve Chapter 2 from Save C1 and use Reset while
+  the n_corvin toast is visible. The toast is gone and does not come back.
+- [ ] Play through the tutorial and Chapter 1 again. `messages.db` is
+  locked (Chapter 2 puzzle, no hints shown) and `contacts.zip` is not
+  available yet.
+
+### Keyboard-only pass
+
+Unplug or ignore the mouse. Load Save C1.
+
+- [ ] Tab to the icon grid, open File Explorer with Enter, arrow to
+  `messages.db`, and press Enter. The Chapter 2 dialog opens with focus in
+  the code box.
+- [ ] Replace `___` with `signature[::-1]` and press Ctrl+Enter. The
+  "messages.db" window opens and gets focus.
+- [ ] Tab to the message text and scroll it with the arrow keys. Close the
+  window with Tab to Close and Enter.
+- [ ] Back in File Explorer, open `contacts.zip` with Enter, replace `___`
+  with `2`, and press Ctrl+Enter. The "contacts.zip" window opens and gets
+  focus.
+- [ ] Tab to the contact list, move the window with the keyboard (title
+  bar, Enter, arrows, Enter), then close it.
+- [ ] Tab to a quest notification body, press Enter, and check that its
+  action runs. Press Escape on another one; it closes and focus returns as
+  in section 19.
+- [ ] Load Save C1 again and open `contacts.zip` from the Start_Menu with
+  the keyboard. The "Not available yet" dialog opens with focus on Close.
+  Escape closes it. The menu closed when you activated the item, so focus
+  goes to the icon grid, as in section 9.
+- [ ] Every focused element showed a visible focus ring along the way.
+
+### Screen reader
+
+Use NVDA, VoiceOver, or another screen reader.
+
+- [ ] The "Not available yet" dialog reads the message line and then the
+  Prerequisite_Line ("Solve mira_diary.txt first." or "Solve messages.db
+  first.").
+- [ ] The Chapter 2 and Chapter 3 dialogs read as dialogs. Hints and
+  feedback are announced when they appear. "Access granted. messages.db is
+  open." and "Access granted. contacts.zip is open." are announced once.
+- [ ] The message text area is read as "messages.db" when it gets focus,
+  and each message line is readable.
+- [ ] The contacts area is read as "contacts.zip", then a list "Contacts"
+  with 4 items: "Iris Navarro, QA Lead", "Tomas Reyes, Sound Designer",
+  "Daniel Corvin, never replied", and "Developer".
+- [ ] The n_corvin toast text is announced once when it appears, and
+  nothing is announced when it is blocked. Its close button is read as
+  "Close notification".
+- [ ] Each new quest notification is read once, with its title and text.
+
+### Screen sizes
+
+Check at 1280x720 and at 1920x1080.
+
+| Check | 1280x720 | 1920x1080 |
+|---|---|---|
+| Chapter 2 and 3 dialogs: all buttons visible, body scrolls if needed | [ ] | [ ] |
+| "Not available yet" dialog shows the Prerequisite_Line and Close | [ ] | [ ] |
+| "messages.db" window fits above the taskbar, longest line readable | [ ] | [ ] |
+| "contacts.zip" window fits above the taskbar, all four cards readable | [ ] | [ ] |
+| Maximized "messages.db" and "contacts.zip" fill the area above the taskbar | [ ] | [ ] |
+| n_corvin toast fits inside the viewport, text wraps, Close visible | [ ] | [ ] |
+| n_corvin toast does not cover the taskbar controls | [ ] | [ ] |
+| New quest notifications fit and wrap as in section 19 | [ ] | [ ] |
+
+- [ ] Text in the two new windows and the n_corvin toast is at least 16px,
+  with a contrast of at least 4.5:1 (check with the DevTools color picker).
+- [ ] No Microsoft product name, logo, or branding appears in the new
+  dialogs, windows, toasts, or notifications. DevTools > Network shows no
+  new image, sound, or font file.

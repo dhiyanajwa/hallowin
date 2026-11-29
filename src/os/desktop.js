@@ -9,24 +9,29 @@
 //   announce     (text) => void (default: shared live region when present)
 //   screen       () => ({ width, height }) (default: window size)
 //   onReset      called after a confirmed "Reset game" (Start_Menu footer)
-//   renderers    overrides for { explorer, notes, recycle } (default: real apps)
+//   renderers    overrides for { explorer, notes, recycle, contacts } (default: real apps)
 //   runner, loadProgress, saveProgress, noteKeystroke, openPuzzleDialog: injectable deps
 //   onSolved     ({ route, stdout, handle, api }) => void. Stub hook until task 12.
 //   doc          document (default globalThis.document)
+//   requestWallpaperScare / requestCorvinMessage  scare requests after a Success_Flow
 //   Quest hooks (Phase 3, all default to no-ops, never called after destroy):
 //   onDesktopShown           via markShown(), once per Desktop
 //   onAppOpened(appId)       a pinned app window was newly opened
 //   onDiaryOpenedAfterSolve  the Chapter 1 success flow opened the diary
+//   onFileOpenedAfterSolve(fileId)  the Chapter 2 or 3 success flow opened its reward
 //   onDialogOpen / onDialogClose  an Unlock_Dialog opened / closed
 import { createWindowManager } from './windowManager.js';
 import { createTaskbar } from './taskbar.js';
 import { createStartMenu, PINNED_APPS } from './startMenu.js';
 import { moveIndex, gridRows } from './iconGrid.js';
-import { listFiles, routeOpen } from '../game/files.js';
+import { FILES, listFiles, routeOpen, prerequisiteLine } from '../game/files.js';
 import { loadProgress, saveProgress, mergeProgress } from '../game/progress.js';
 import { NOTE_LINES, renderNotes } from '../apps/notes.js';
 import { renderExplorer, renderRecycleBin } from '../apps/explorer.js';
+import { renderContacts } from '../apps/contacts.js';
 import { CHAPTER1_PUZZLE, DIARY_LINES } from '../chapters/chapter1.js';
+import { CHAPTER2_PUZZLE, MESSAGE_LINES } from '../chapters/chapter2.js';
+import { CHAPTER3_PUZZLE, CONTACT_CARDS } from '../chapters/chapter3.js';
 import { openPuzzleDialog } from '../game/puzzleDialog.js';
 import { openUnlockDialog } from '../game/unlockDialog.js';
 import { playSuccessChime } from '../game/chime.js';
@@ -47,8 +52,52 @@ const EMPTY_TEXT = Object.freeze({
   recycle: 'Recycle Bin is empty.',
 });
 
-// Progress fields the Desktop owns (design.md "Field ownership").
-const DESKTOP_FIELDS = Object.freeze(['chapter1Complete', 'chapter1HintLevel']);
+// Progress fields the Desktop owns (design.md "Field ownership", R8.8).
+const DESKTOP_FIELDS = Object.freeze([
+  'chapter1Complete', 'chapter1HintLevel',
+  'chapter2Complete', 'chapter2HintLevel',
+  'chapter3Complete', 'chapter3HintLevel',
+]);
+
+// Puzzle_Definition per puzzle Route (R8.1).
+const PUZZLES = Object.freeze({
+  chapter1: CHAPTER1_PUZZLE,
+  chapter2: CHAPTER2_PUZZLE,
+  chapter3: CHAPTER3_PUZZLE,
+});
+
+// What each Success_Flow saves, opens, reports, and requests (R4, R7, R8).
+const SOLVE_FLOWS = Object.freeze({
+  chapter1: Object.freeze({ completeKey: 'chapter1Complete', rewardFileId: 'mira_diary.txt', scare: 'requestWallpaperScare' }),
+  chapter2: Object.freeze({ completeKey: 'chapter2Complete', rewardFileId: 'messages.db', scare: 'requestCorvinMessage' }),
+  chapter3: Object.freeze({ completeKey: 'chapter3Complete', rewardFileId: 'contacts.zip', scare: null }),
+});
+
+// Notes content per file id. Only messages.db is focusable (R11.2, R11.3).
+const NOTES_CONTENT = Object.freeze({
+  'note.txt': Object.freeze({ lines: NOTE_LINES, handwriting: true }),
+  'mira_diary.txt': Object.freeze({ lines: DIARY_LINES, handwriting: false }),
+  'messages.db': Object.freeze({ lines: MESSAGE_LINES, handwriting: false, focusable: true, label: 'messages.db' }),
+});
+
+// Own-property lookup, so keys such as "constructor" or "__proto__" find nothing.
+function ownValue(table, key) {
+  if (typeof key !== 'string') return null;
+  return Object.prototype.hasOwnProperty.call(table, key) ? table[key] : null;
+}
+
+// Puzzle_Definition for a puzzleId, or null (own properties only, R8.1, R8.2).
+export function puzzleFor(puzzleId) {
+  return ownValue(PUZZLES, puzzleId);
+}
+
+// Which reward window a catalog file opens ('notes' | 'contacts'), or null.
+function opensFor(fileId) {
+  for (const file of FILES) {
+    if (file.id === fileId) return file.opens;
+  }
+  return null;
+}
 
 // Copies only the listed own fields of `obj` into a new object.
 function pick(obj, keys) {
@@ -70,6 +119,7 @@ export function mountDesktop(root, opts = {}) {
   const renderNotesFn = renderers.notes || renderNotes;
   const renderExplorerFn = renderers.explorer || renderExplorer;
   const renderRecycleFn = renderers.recycle || renderRecycleBin;
+  const renderContactsFn = renderers.contacts || renderContacts;
   const openPuzzleDialogFn = opts.openPuzzleDialog || openPuzzleDialog;
   let progress = opts.progress || loadProgressFn();
   let runnerInstance = opts.runner || null;
@@ -379,17 +429,44 @@ export function mountDesktop(root, opts = {}) {
   }
 
   function openNotesWindow(route) {
-    const isNote = route.fileId === 'note.txt';
-    const lines = isNote ? NOTE_LINES : route.fileId === 'mira_diary.txt' ? DIARY_LINES : [];
-    const windowId = `file:${route.fileId}`;
+    const content = ownValue(NOTES_CONTENT, route.fileId);
+    const ctx = {
+      lines: content ? content.lines : [],
+      handwriting: !!(content && content.handwriting),
+      doc,
+    };
+    // Only messages.db passes the keyboard-scroll options (R11.2, R11.3).
+    if (content && content.focusable) {
+      ctx.focusable = true;
+      ctx.label = content.label;
+    }
     wm.open({
-      id: windowId,
+      id: `file:${route.fileId}`,
       title: route.fileId,
       render: (contentEl) => {
-        renderNotesFn(contentEl, { lines, handwriting: isNote, doc });
+        renderNotesFn(contentEl, ctx);
         return undefined;
       },
     });
+  }
+
+  // The Contacts_Window for contacts.zip (R7.3, R7.9).
+  function openContactsWindow() {
+    wm.open({
+      id: 'file:contacts.zip',
+      title: 'contacts.zip',
+      render: (contentEl) => {
+        renderContactsFn(contentEl, { cards: CONTACT_CARDS, doc });
+        return undefined;
+      },
+    });
+  }
+
+  // Opens (or focuses) an unlocked file's window by its catalog `opens` value.
+  function openRewardWindow(fileId) {
+    const opens = opensFor(fileId);
+    if (opens === 'notes') openNotesWindow({ fileId });
+    else if (opens === 'contacts') openContactsWindow();
   }
 
   function openUnavailableDialog(route) {
@@ -403,7 +480,16 @@ export function mountDesktop(root, opts = {}) {
     closeBtn.className = 'unlock-dialog__close';
     closeBtn.textContent = 'Close';
     closeBtn.addEventListener('click', closeActiveDialog);
-    content.append(p, closeBtn);
+    content.append(p);
+    // Prerequisite_Line names the file to solve first (R2.2-R2.4); others keep the Phase 2 DOM.
+    const line = prerequisiteLine(route.fileId);
+    if (typeof line === 'string') {
+      const pre = doc.createElement('p');
+      pre.className = 'unlock-dialog__prerequisite';
+      pre.textContent = line;
+      content.append(pre);
+    }
+    content.append(closeBtn);
     const dialog = openUnlockDialog(dialogLayer, {
       title: 'Not available yet',
       content,
@@ -424,7 +510,7 @@ export function mountDesktop(root, opts = {}) {
     fireHook('onDialogOpen');
   }
 
-  // ---- Chapter 1 success flow ---------------------------------------------
+  // ---- Success flows (Chapters 1 to 3) -------------------------------------
 
   const SUCCESS_BREAK_MS = 900; // Lock_Break_Animation length
   const SUCCESS_STATIC_MS = 500; // static "unlocked" state hold
@@ -514,44 +600,56 @@ export function mountDesktop(root, opts = {}) {
     }
   }
 
-  function handleSolved({ route, stdout, handle, definition }) {
-    if (destroyed) return; // a late Python run after Reset or teardown
-    // 1. Session copy first, then exactly one save.
-    persist({ chapter1Complete: true });
-    // 2. Animation and chime. The Puzzle_Dialog already showed and announced
-    // definition.successText (connectRunner), so it is not announced again here.
-    const delay = playLockBreak(handle);
+  // Calls an optional scare request by option name (none when `name` is null).
+  function requestScare(name) {
+    if (typeof name !== 'string' || typeof opts[name] !== 'function') return;
+    try {
+      opts[name]();
+    } catch {
+      // Optional atmosphere; ignore failures.
+    }
+  }
+
+  function playChime() {
     try {
       const chime = (opts.playSuccessChime || playSuccessChime)();
       if (chime && typeof chime.catch === 'function') chime.catch(() => {});
     } catch {
       // Audio is optional.
     }
+  }
+
+  // Shared Success_Flow for every chapter (R8). Chapter 1 keeps its steps and order.
+  function handleSolved({ route, stdout, handle, definition }) {
+    if (destroyed) return; // a late Python run after Reset or teardown (R8.9)
+    const flow = ownValue(SOLVE_FLOWS, definition && definition.id);
+    if (!flow) return;
+    // 1. Session copy first, then exactly one save (R4.1, R7.1).
+    persist({ [flow.completeKey]: true });
+    // 2. Animation and chime. The Puzzle_Dialog already showed and announced
+    // definition.successText (connectRunner), so it is not announced again here.
+    const delay = playLockBreak(handle);
+    playChime();
     refreshFileStates();
     if (typeof opts.onSolved === 'function') {
       opts.onSolved({ route, stdout, handle, api: desktopApi() });
     }
-    // 3. After the animation (<= 1.2 s) close the dialog and open the diary.
+    // 3. After the animation (<= 1.2 s) close the dialog and open the reward.
     later(() => {
       if (destroyed) return;
       closeActiveDialog();
-      openNotesWindow({ fileId: 'mira_diary.txt' });
-      // Only this success flow reports the diary opening (R3.4).
-      fireHook('onDiaryOpenedAfterSolve');
+      openRewardWindow(flow.rewardFileId);
+      // Only Success_Flows report these openings (R3.4, R8.5 to R8.7).
+      if (definition.id === 'chapter1') fireHook('onDiaryOpenedAfterSolve');
+      else fireHook('onFileOpenedAfterSolve', flow.rewardFileId);
       refreshFileStates();
-      // 4. Scare only once the diary window is open (R13.1).
-      if (typeof opts.requestWallpaperScare === 'function') {
-        try {
-          opts.requestWallpaperScare();
-        } catch {
-          // Optional atmosphere; ignore failures.
-        }
-      }
+      // 4. Scare only once the reward window is open; Chapter 3 has none (R5.1, R7.11).
+      requestScare(flow.scare);
     }, delay);
   }
 
   function openPuzzle(route) {
-    const definition = route.puzzleId === CHAPTER1_PUZZLE.id ? CHAPTER1_PUZZLE : null;
+    const definition = puzzleFor(route.puzzleId);
     if (!definition) {
       openUnavailableDialog(route);
       return;
@@ -595,7 +693,7 @@ export function mountDesktop(root, opts = {}) {
     startMenu.close({ restoreFocus: false });
     const route = routeOpen(fileId, progress);
     if (activeDialog) return route;
-    if (route.kind === 'notes') openNotesWindow(route);
+    if (route.kind === 'notes' || route.kind === 'contacts') openRewardWindow(route.fileId);
     else if (route.kind === 'puzzle') openPuzzle(route);
     else openUnavailableDialog(route);
     return route;

@@ -1,0 +1,42 @@
+/* Contacts_Window content (contacts.zip). Text-only cards. */
+.contacts {
+  padding: 16px 20px;
+  color: var(--text);
+}
+
+.contacts:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.contacts__list {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Card background #1c2440 keeps both text colors well above 4.5:1 */
+.contact-card {
+  padding: 12px 16px;
+  background: #1c2440;
+  border: 1px solid #3a4666;
+  border-radius: 8px;
+}
+
+/* #f2f5fa on #1c2440 is about 14:1. min-height keeps the blank name line visible. */
+.contact-card__name {
+  margin: 0 0 4px;
+  min-height: 1.4em;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* #c3cbdb on #1c2440 is about 9:1 */
+.contact-card__detail {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--text-muted);
+}

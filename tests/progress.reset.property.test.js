@@ -15,6 +15,10 @@ const progressArb = fc.record({
   tutorialComplete: fc.boolean(),
   chapter1Complete: fc.boolean(),
   chapter1HintLevel: fc.integer({ min: 0, max: 3 }),
+  chapter2Complete: fc.boolean(),
+  chapter2HintLevel: fc.integer({ min: 0, max: 3 }),
+  chapter3Complete: fc.boolean(),
+  chapter3HintLevel: fc.integer({ min: 0, max: 3 }),
   shownQuestIds: fc.shuffledSubarray(QUEST_IDS),
   calmMode: fc.boolean(),
 });
@@ -31,6 +35,10 @@ test('Property 5: reset keeps calmMode and defaults every other field', () => {
         tutorialComplete: false,
         chapter1Complete: false,
         chapter1HintLevel: 0,
+        chapter2Complete: false,
+        chapter2HintLevel: 0,
+        chapter3Complete: false,
+        chapter3HintLevel: 0,
         shownQuestIds: [],
         calmMode: progress.calmMode,
       });

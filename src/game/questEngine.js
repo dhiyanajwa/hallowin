@@ -161,6 +161,14 @@ function onAppOpened(state, event, progress) {
   return offerAll(state, match, progress);
 }
 
+// fileOpenedAfterSolve: only defs with the same fileId (R9.8). A non-string fileId matches nothing.
+function onFileOpenedAfterSolve(state, event, progress) {
+  if (typeof event.fileId !== "string") return state;
+  const match = (def) =>
+    def.trigger.type === "fileOpenedAfterSolve" && def.trigger.fileId === event.fileId;
+  return offerAll(state, match, progress);
+}
+
 // Closes a visible toast; its id stays in shownIds (R5.8, R5.9).
 function closeVisible(state, now) {
   if (state.visibleId === null) return state;
@@ -231,6 +239,8 @@ function applyEvent(state, event, now, progress) {
       return onAppOpened(state, event, progress);
     case "diaryOpenedAfterSolve":
       return offerAll(state, triggerIs("diaryOpenedAfterSolve"), progress);
+    case "fileOpenedAfterSolve":
+      return onFileOpenedAfterSolve(state, event, progress);
     case "dialogOpened":
       return onDialogOpened(state, now);
     case "dialogClosed":

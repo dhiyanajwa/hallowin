@@ -85,9 +85,18 @@ export function showStickyNote({
 
 // Notes window content: a read-only article with one paragraph per line.
 // `handwriting` is true only for note.txt; other content uses the body font.
-export function renderNotes(contentEl, { lines = [], handwriting = false, doc = globalThis.document } = {}) {
+// `focusable` (default off) adds tabindex="0" so keyboard users can reach and
+// scroll the article; `label` sets its aria-label when focusable (R11.2, R11.3).
+export function renderNotes(
+  contentEl,
+  { lines = [], handwriting = false, focusable = false, label, doc = globalThis.document } = {},
+) {
   const article = doc.createElement('article');
   article.className = handwriting ? 'notes-article notes-article--handwriting' : 'notes-article';
+  if (focusable) {
+    article.setAttribute('tabindex', '0');
+    if (label) article.setAttribute('aria-label', label);
+  }
   for (const line of lines) {
     const p = doc.createElement('p');
     p.className = 'notes-article__line';
