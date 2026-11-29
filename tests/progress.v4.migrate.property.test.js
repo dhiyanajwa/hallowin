@@ -8,6 +8,7 @@ import {
   migrateProgress,
 } from '../src/game/progress.js';
 import { QUEST_IDS } from '../src/game/quests.js';
+import { THOUGHT_IDS } from '../src/game/thoughts.js';
 
 // Feature: hallowin-chapters-2-3, Property 8: Migration is total and returns valid version 4 progress
 // **Validates: Requirements 10.7, 10.8**
@@ -34,34 +35,39 @@ const V5 = {
   chapter6HintLevel: isHint,
   endingChosen: isEnding,
 };
-const REQUIRED = new Map([[1, V1], [2, V2], [3, V3], [4, V4], [5, V5]]);
+const V6 = { ...V5, shownThoughtIds: isStrArr };
+const REQUIRED = new Map([[1, V1], [2, V2], [3, V3], [4, V4], [5, V5], [6, V6]]);
+const ID_LISTS = new Map([['shownQuestIds', QUEST_IDS], ['shownThoughtIds', THOUGHT_IDS]]);
 
-// True when `v` is a valid v1, v2, v3, v4, or v5 save.
+// True when `v` is a valid v1, v2, v3, v4, v5, or v6 save.
 function isValidSave(v) {
   if (v === null || typeof v !== 'object' || Array.isArray(v)) return false;
   const checks = REQUIRED.get(v.version);
   return !!checks && Object.entries(checks).every(([k, ok]) => ok(v[k]));
 }
 
-// Asserts `p` is valid v5 progress with keys exactly PROGRESS_KEYS, in order.
-function assertValidV5(p) {
+// Asserts `p` is valid v6 progress with keys exactly PROGRESS_KEYS, in order.
+function assertValidV6(p) {
   assert.deepEqual(Object.keys(p), [...PROGRESS_KEYS]);
-  assert.equal(p.version, 5);
-  for (const [k, ok] of Object.entries(V5)) {
-    if (k !== 'shownQuestIds') assert.ok(ok(p[k]), `bad ${k}: ${String(p[k])}`);
+  assert.equal(p.version, 6);
+  for (const [k, ok] of Object.entries(V6)) {
+    if (!ID_LISTS.has(k)) assert.ok(ok(p[k]), `bad ${k}: ${String(p[k])}`);
   }
-  assert.ok(Array.isArray(p.shownQuestIds));
-  assert.ok(p.shownQuestIds.every((id) => QUEST_IDS.includes(id)));
-  assert.equal(new Set(p.shownQuestIds).size, p.shownQuestIds.length);
+  // Both id lists hold only catalog ids, each once.
+  for (const [k, catalog] of ID_LISTS) {
+    assert.ok(Array.isArray(p[k]), `bad ${k}`);
+    assert.ok(p[k].every((id) => catalog.includes(id)), `unknown id in ${k}`);
+    assert.equal(new Set(p[k]).size, p[k].length, `duplicate id in ${k}`);
+  }
 }
 
-// Checks one input against the property: valid v5 always, defaults when not a valid save.
+// Checks one input against the property: valid v6 always, defaults when not a valid save.
 function checkMigrate(input) {
   let out;
   assert.doesNotThrow(() => {
     out = migrateProgress(input);
   });
-  assertValidV5(out);
+  assertValidV6(out);
   if (!isValidSave(input)) assert.deepStrictEqual(out, defaultProgress());
 }
 
@@ -71,7 +77,7 @@ function checkDeserialize(str) {
   assert.doesNotThrow(() => {
     out = deserializeProgress(str);
   });
-  assertValidV5(out);
+  assertValidV6(out);
   let parsed;
   let parsedOk = true;
   try {
@@ -121,6 +127,11 @@ const v5 = fc
     chapter6HintLevel: h6,
     endingChosen: ending,
   }));
+// Thought catalog ids mixed with unknown strings and repeats.
+const thoughtIds = fc.array(fc.oneof(fc.constantFrom(...THOUGHT_IDS), fc.string()), { maxLength: 8 });
+const v6 = fc
+  .tuple(v5, thoughtIds)
+  .map(([s, list]) => ({ ...s, version: 6, shownThoughtIds: list }));
 
 // Unknown extra keys placed before the save fields (they must be dropped).
 const extras = fc.dictionary(
@@ -129,11 +140,11 @@ const extras = fc.dictionary(
   { maxKeys: 3 },
 );
 const validSave = fc
-  .tuple(fc.oneof(v1, v2, v3, v4, v5), extras)
+  .tuple(fc.oneof(v1, v2, v3, v4, v5, v6), extras)
   .map(([save, extra]) => Object.assign({}, extra, save));
 
-const BOOL_KEYS = Object.keys(V5).filter((k) => V5[k] === isBool);
-const HINT_KEYS = Object.keys(V5).filter((k) => V5[k] === isHint);
+const BOOL_KEYS = Object.keys(V6).filter((k) => V6[k] === isBool);
+const HINT_KEYS = Object.keys(V6).filter((k) => V6[k] === isHint);
 
 // Values of the wrong type for each kind of field.
 const notBool = fc.oneof(fc.string(), fc.double(), fc.constant(null), fc.array(fc.boolean()), fc.object());
@@ -153,7 +164,7 @@ const badHint = fc.oneof(
   fc.constantFrom(NaN, Infinity, -Infinity),
 );
 const badVersion = fc.oneof(
-  fc.integer({ min: 6 }),
+  fc.integer({ min: 7 }),
   fc.integer({ max: 0 }),
   fc.double({ min: 1.01, max: 3.99 }).filter((n) => !Number.isInteger(n)),
   fc.constantFrom(NaN, Infinity),
@@ -163,14 +174,14 @@ const badIds = fc.oneof(
   fc.integer({ min: 1, max: 5 }).map((n) => new Array(n)),
 );
 
-// A valid v5 save with one field removed, retyped, or set out of range.
-const brokenV5 = fc
-  .tuple(v5, fc.constantFrom(...PROGRESS_KEYS), fc.constantFrom('remove', 'retype', 'range'))
+// A valid v6 save with one field removed, retyped, or set out of range.
+const brokenV6 = fc
+  .tuple(v6, fc.constantFrom(...PROGRESS_KEYS), fc.constantFrom('remove', 'retype', 'range'))
   .chain(([save, key, how]) => {
     if (how === 'remove') return fc.constant({ save, key, remove: true });
     let bad;
     if (key === 'version') bad = how === 'retype' ? notNumber : badVersion;
-    else if (key === 'shownQuestIds') bad = how === 'retype' ? notArray : badIds;
+    else if (ID_LISTS.has(key)) bad = how === 'retype' ? notArray : badIds;
     else if (BOOL_KEYS.includes(key)) bad = notBool;
     else if (HINT_KEYS.includes(key)) bad = how === 'retype' ? notNumber : badHint;
     else if (key === 'endingChosen') bad = notEnding;
@@ -183,14 +194,14 @@ const brokenV5 = fc
     return copy;
   });
 
-// Valid v5 fields with version 6 or higher.
+// Valid v6 fields with version 7 or higher.
 const futureVersion = fc
-  .tuple(v5, fc.oneof(fc.integer({ min: 6 }), fc.constant(Number.MAX_SAFE_INTEGER)))
+  .tuple(v6, fc.oneof(fc.integer({ min: 7 }), fc.constant(Number.MAX_SAFE_INTEGER)))
   .map(([save, version]) => ({ ...save, version }));
 
 // Plain descriptor for a throwing-getter object; built inside the property.
 const throwingDescriptor = fc
-  .oneof(v1, v2, v3, v4, v5)
+  .oneof(v1, v2, v3, v4, v5, v6)
   .chain((save) =>
     fc.record({
       save: fc.constant(save),
@@ -219,7 +230,7 @@ function buildThrowing({ save, key, proxy }) {
 
 // --- Properties ---------------------------------------------------------
 
-test('Property 8: fc.anything() migrates to valid v5, defaults when not a valid save', () => {
+test('Property 8: fc.anything() migrates to valid v6, defaults when not a valid save', () => {
   fc.assert(
     fc.property(fc.anything(), (v) => {
       checkMigrate(v);
@@ -235,7 +246,7 @@ test('Property 8: fc.anything() migrates to valid v5, defaults when not a valid 
   );
 });
 
-test('Property 8: arbitrary JSON and non-JSON strings deserialize to valid v5', () => {
+test('Property 8: arbitrary JSON and non-JSON strings deserialize to valid v6', () => {
   fc.assert(
     fc.property(fc.oneof(fc.json(), fc.string(), validSave.map((s) => JSON.stringify(s))), (s) => {
       checkDeserialize(s);
@@ -244,7 +255,7 @@ test('Property 8: arbitrary JSON and non-JSON strings deserialize to valid v5', 
   );
 });
 
-test('Property 8: valid v1 to v5 saves migrate to valid v5 with only known keys', () => {
+test('Property 8: valid v1 to v6 saves migrate to valid v6 with only known keys', () => {
   fc.assert(
     fc.property(validSave, (save) => {
       assert.ok(isValidSave(save));
@@ -255,9 +266,9 @@ test('Property 8: valid v1 to v5 saves migrate to valid v5 with only known keys'
   );
 });
 
-test('Property 8: v5 with one field removed, retyped, or out of range gives defaults', () => {
+test('Property 8: v6 with one field removed, retyped, or out of range gives defaults', () => {
   fc.assert(
-    fc.property(brokenV5, (save) => {
+    fc.property(brokenV6, (save) => {
       assert.ok(!isValidSave(save));
       checkMigrate(save);
       const s = JSON.stringify(save);
@@ -267,7 +278,7 @@ test('Property 8: v5 with one field removed, retyped, or out of range gives defa
   );
 });
 
-test('Property 8: version 6 or higher gives defaults', () => {
+test('Property 8: version 7 or higher gives defaults', () => {
   fc.assert(
     fc.property(futureVersion, (save) => {
       checkMigrate(save);
@@ -286,7 +297,7 @@ test('Property 8: objects with throwing getters give defaults without throwing',
       assert.doesNotThrow(() => {
         out = migrateProgress(obj);
       });
-      assertValidV5(out);
+      assertValidV6(out);
       assert.deepStrictEqual(out, defaultProgress());
     }),
     RUNS,

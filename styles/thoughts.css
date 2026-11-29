@@ -1,0 +1,88 @@
+/* Thought_Bubble: bottom center, clear of the Taskbar, and clear of the
+   Toast_Area at viewport widths from 1280 to 1920 (narrower may touch it).
+   #e6e9f2 on #0f1424 is about 15:1. No title, no close button, no sound. */
+.thought-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: 64px; /* 48px Taskbar + 16px (R5.2) */
+  transform: translateX(-50%); /* centered (R5.1) */
+  box-sizing: border-box;
+  width: max-content;
+  /* 288px floor; clear of the Toast_Area from 1280 to 1920 (R5.3) */
+  max-width: min(36rem, max(18rem, calc(100vw - 944px)));
+  margin: 0;
+  padding: 12px 18px;
+  background: #0f1424;
+  color: #e6e9f2;
+  border: 1px solid #3a4666;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  font-style: italic;
+  font-size: 1.0625rem; /* 17px (R5.6) */
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: break-word; /* wraps every text (R5.9) */
+  z-index: 800; /* above windows, below #dialog-layer (R5.4) */
+  cursor: pointer;
+}
+
+.thought-bubble__text {
+  margin: 0;
+}
+
+.thought-bubble:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.thought-bubble.is-leaving {
+  pointer-events: none;
+}
+
+/* 300 ms fades. Only opacity animates, so translateX(-50%) centering stays. */
+.thought-bubble--fade {
+  animation: thought-in 300ms ease-out both;
+}
+
+.thought-bubble--fade.is-leaving {
+  animation: thought-out 300ms ease-in both;
+}
+
+@keyframes thought-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes thought-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Second guard: the shell already skips the fade class in these modes (R4.9). */
+.calm-mode .thought-bubble {
+  animation: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thought-bubble {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Thought_Voice in the Thoughts_Window: the Notes colors, in italics (R6.13). */
+.notes-article--thought {
+  font-style: italic;
+  font-size: 1rem;
+}

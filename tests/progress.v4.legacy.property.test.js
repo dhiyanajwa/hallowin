@@ -65,12 +65,49 @@ const V3_LATER = Object.keys(NEW_DEFAULTS);
 const withStrays = (saveArb, laterKeys) =>
   fc.tuple(saveArb, strays(laterKeys)).map(([save, extra]) => Object.assign({}, extra, save));
 
+// --- Catch-up oracle ----------------------------------------------------
+
+// Independent copy of the R8.1 table: thought id -> minimum Chapter_Level.
+// `t-desktop` also holds when tutorialComplete is exactly true.
+const CATCH_UP_TABLE = [
+  ['t-desktop', 1],
+  ['t-diary', 1],
+  ['t-teamlink', 1],
+  ['t-messages', 2],
+  ['t-underneath', 2],
+  ['t-contacts', 3],
+  ['t-checkaddress', 3],
+  ['t-private', 4],
+  ['t-lookdeeper', 4],
+  ['t-doorlog', 5],
+  ['t-trace', 6],
+  ['t-choice', 6],
+];
+
+// Chapter_Level chain rule: count flags that are exactly true, in order, until one is not.
+function oracleLevel(p) {
+  let level = 0;
+  for (let n = 1; n <= 6; n += 1) {
+    if (p[`chapter${n}Complete`] !== true) break;
+    level = n;
+  }
+  return level;
+}
+
+// Expected Catch_Up_Ids of migrated fields, in table order.
+function oracleCatchUp(p) {
+  const level = oracleLevel(p);
+  return CATCH_UP_TABLE.filter(
+    ([id, min]) => level >= min || (id === 't-desktop' && p.tutorialComplete === true),
+  ).map(([id]) => id);
+}
+
 // --- Expected results ---------------------------------------------------
 
-// Expected v5 object, keys in PROGRESS_KEYS order.
-function expectedV5(save, chapter1, shownQuestIds) {
-  return {
-    version: 5,
+// Expected v6 object, keys in PROGRESS_KEYS order.
+function expectedV6(save, chapter1, shownQuestIds) {
+  const expected = {
+    version: 6,
     bootSeen: save.bootSeen,
     stickyDismissed: save.stickyDismissed,
     hintLevel: save.hintLevel,
@@ -79,8 +116,12 @@ function expectedV5(save, chapter1, shownQuestIds) {
     chapter1HintLevel: chapter1.chapter1HintLevel,
     ...NEW_DEFAULTS,
     shownQuestIds,
+    shownThoughtIds: [],
     calmMode: save.calmMode,
   };
+  // Catch-up is computed from the migrated fields, so stray later keys never count.
+  expected.shownThoughtIds = oracleCatchUp(expected);
+  return expected;
 }
 
 // Checks migrateProgress and deserializeProgress against `expected`.
@@ -99,7 +140,7 @@ function checkMigration(save, expected) {
 test('Property 9: valid v3 keeps every field, cleans shownQuestIds, new fields default', () => {
   fc.assert(
     fc.property(withStrays(v3, V3_LATER), (save) => {
-      const expected = expectedV5(save, save, normalizeShownIds(save.shownQuestIds));
+      const expected = expectedV6(save, save, normalizeShownIds(save.shownQuestIds));
       checkMigration(save, expected);
     }),
     RUNS,
@@ -109,7 +150,7 @@ test('Property 9: valid v3 keeps every field, cleans shownQuestIds, new fields d
 test('Property 9: valid v2 keeps every field, shownQuestIds [], new fields default', () => {
   fc.assert(
     fc.property(withStrays(v2, V2_LATER), (save) => {
-      checkMigration(save, expectedV5(save, save, []));
+      checkMigration(save, expectedV6(save, save, []));
     }),
     RUNS,
   );
@@ -119,7 +160,7 @@ test('Property 9: valid v1 keeps every field, Chapter 1 defaults, shownQuestIds 
   fc.assert(
     fc.property(withStrays(v1, V1_LATER), (save) => {
       const chapter1 = { chapter1Complete: false, chapter1HintLevel: 0 };
-      checkMigration(save, expectedV5(save, chapter1, []));
+      checkMigration(save, expectedV6(save, chapter1, []));
     }),
     RUNS,
   );

@@ -10,6 +10,7 @@ import {
   updateProgress,
 } from '../src/game/progress.js';
 import { QUEST_IDS } from '../src/game/quests.js';
+import { THOUGHT_IDS } from '../src/game/thoughts.js';
 
 // Owner table rows from design.md "How saves merge". Each writer puts only
 // its owned fields in a patch. The Desktop owns thirteen fields (persist re-sends all).
@@ -34,6 +35,7 @@ const WRITERS = Object.freeze({
     'endingChosen',
   ],
   questNotifier: ['shownQuestIds'],
+  thoughtBubble: ['shownThoughtIds'],
   calmToggle: ['calmMode'],
 });
 const WRITER_NAMES = Object.keys(WRITERS);
@@ -94,10 +96,11 @@ const freshValuesArb = fc.record({
   chapter6HintLevel: fc.integer({ min: 0, max: 3 }),
   endingChosen: fc.constantFrom('A', 'B', null),
   shownQuestIds: shownListArb,
+  shownThoughtIds: fc.shuffledSubarray([...THOUGHT_IDS]),
   calmMode: fc.boolean(),
 });
 
-// Valid v5 progress for the initial store.
+// Valid v6 progress for the initial store.
 const validProgressArb = fc.record({
   version: fc.constant(PROGRESS_VERSION),
   bootSeen: fc.boolean(),
@@ -118,6 +121,7 @@ const validProgressArb = fc.record({
   chapter6HintLevel: fc.integer({ min: 0, max: 3 }),
   endingChosen: fc.constantFrom('A', 'B', null),
   shownQuestIds: fc.shuffledSubarray([...QUEST_IDS]),
+  shownThoughtIds: fc.shuffledSubarray([...THOUGHT_IDS]),
   calmMode: fc.boolean(),
 });
 
@@ -138,24 +142,31 @@ const stepArb = fc.oneof(
 );
 
 // Ordered union of catalog ids, first occurrence kept.
-function unionIds(stored, added) {
+function unionIds(stored, added, catalog = QUEST_IDS) {
   const out = [];
   for (const id of [...stored, ...added]) {
-    if (QUEST_IDS.includes(id) && !out.includes(id)) out.push(id);
+    if (catalog.includes(id) && !out.includes(id)) out.push(id);
   }
   return out;
 }
 
 // Reference model: OR for flags, max for levels, highest Ending_Rank for endingChosen,
-// ordered union for ids, last write for calmMode.
+// ordered union for quest and thought ids, last write for calmMode.
 function modelApply(model, patch) {
-  const next = { ...model, shownQuestIds: [...model.shownQuestIds] };
+  const next = {
+    ...model,
+    shownQuestIds: [...model.shownQuestIds],
+    shownThoughtIds: [...model.shownThoughtIds],
+  };
   for (const key of FLAG_KEYS) if (key in patch) next[key] = model[key] || patch[key];
   for (const key of LEVEL_KEYS) if (key in patch) next[key] = Math.max(model[key], patch[key]);
   if ('endingChosen' in patch && ENDING_RANK[patch.endingChosen] > ENDING_RANK[model.endingChosen]) {
     next.endingChosen = patch.endingChosen;
   }
   if ('shownQuestIds' in patch) next.shownQuestIds = unionIds(model.shownQuestIds, patch.shownQuestIds);
+  if ('shownThoughtIds' in patch) {
+    next.shownThoughtIds = unionIds(model.shownThoughtIds, patch.shownThoughtIds, THOUGHT_IDS);
+  }
   if ('calmMode' in patch) next.calmMode = patch.calmMode;
   return next;
 }

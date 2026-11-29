@@ -511,11 +511,13 @@ test("puzzleFor returns chapter1 to chapter6 and null for anything else", () => 
 // ---- File listing ---------------------------------------------------------------
 
 test(
-  "the File_Explorer lists eight Story_Files and the Start_Menu four",
+  "the File_Explorer lists nine files and the Start_Menu four",
   withDesktop({ progress: progressAt(4) }, (f) => {
     f.desktop.openApp("explorer");
     const rows = f.desktop.element.querySelectorAll("div.explorer__item");
-    assert.deepEqual(rows.map((r) => r.dataset.fileId), STORY.map(([id]) => id));
+    // The eight Story_Files with thoughts.txt directly after note.txt.
+    const expectedIds = STORY.map(([id]) => id).flatMap((id) => (id === "note.txt" ? [id, "thoughts.txt"] : [id]));
+    assert.deepEqual(rows.map((r) => r.dataset.fileId), expectedIds);
     for (const [fileId, status] of Object.entries(statusesAt(4))) {
       assert.equal(explorerStatus(f, fileId), status, fileId);
     }

@@ -12,6 +12,8 @@ export const NOTE_LINES = [
   "And if the computer starts acting strange... don't panic. It's only trying to help you.",
   'Probably.',
   '- Mira',
+  // Postscript hint that more is hidden off screen (R10.1).
+  'P.S. Not everything I left is on the screen.',
 ];
 
 export const NOTE_TEXT = NOTE_LINES.join('\n');
@@ -83,16 +85,30 @@ export function showStickyNote({
   return { element: win, button, close };
 }
 
+// Picks the article class: Thought_Voice, handwriting, or the plain body font.
+function articleClass(handwriting, thought) {
+  if (thought === true) return 'notes-article notes-article--thought';
+  return handwriting ? 'notes-article notes-article--handwriting' : 'notes-article';
+}
+
 // Notes window content: a read-only article with one paragraph per line.
 // `handwriting` is true only for note.txt; other content uses the body font.
 // `focusable` (default off) adds tabindex="0" so keyboard users can reach and
 // scroll the article; `label` sets its aria-label when focusable (R11.2, R11.3).
+// `thought` (default off) uses the Thought_Voice style for thoughts.txt (R6.11).
 export function renderNotes(
   contentEl,
-  { lines = [], handwriting = false, focusable = false, label, doc = globalThis.document } = {},
+  {
+    lines = [],
+    handwriting = false,
+    focusable = false,
+    label,
+    thought = false,
+    doc = globalThis.document,
+  } = {},
 ) {
   const article = doc.createElement('article');
-  article.className = handwriting ? 'notes-article notes-article--handwriting' : 'notes-article';
+  article.className = articleClass(handwriting, thought);
   if (focusable) {
     article.setAttribute('tabindex', '0');
     if (label) article.setAttribute('aria-label', label);

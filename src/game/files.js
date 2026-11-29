@@ -102,3 +102,28 @@ export function listFiles(progress) {
 export function listStoryFiles(progress) {
   return [...FILES, ...LATE_FILES].map((file) => ({ ...file, status: getFileStatus(file.id, progress) }));
 }
+
+// Thoughts_File: always unlocked, no puzzle, no chapter, opened by the Desktop
+// itself (never through routeOpen). Kept apart so every existing list is unchanged.
+export const THOUGHTS_FILE = Object.freeze({
+  id: "thoughts.txt", name: "thoughts.txt", kind: "text", puzzleId: null, phase: 5, chapter: null, opens: "thoughts",
+});
+
+// Inserts thoughts.txt, always unlocked, directly after note.txt.
+function withThoughtsFile(storyFiles) {
+  const out = [];
+  for (const file of storyFiles) {
+    out.push(file);
+    if (file.id === "note.txt") out.push({ ...THOUGHTS_FILE, status: "unlocked" });
+  }
+  return out;
+}
+
+// Explorer_Files: the eight Story_Files plus thoughts.txt, nine in total (R6.3). Never throws.
+export function listExplorerFiles(progress) {
+  try {
+    return withThoughtsFile(listStoryFiles(progress));
+  } catch {
+    return withThoughtsFile(listStoryFiles(null)); // level 0
+  }
+}

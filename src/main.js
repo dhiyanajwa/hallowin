@@ -13,6 +13,7 @@ import { runSuccessTransition } from './os/successTransition.js';
 import { mountDesktop as mountRealDesktop } from './os/desktop.js';
 import { installAtmosphere } from './os/atmosphere.js';
 import { installQuestNotifier } from './os/questNotifier.js';
+import { installThoughtBubble } from './os/thoughtBubble.js';
 import { logConsoleMessage } from './game/devConsole.js';
 // ARG clue in the developer console. Top level, so "Reset game" does not repeat it.
 logConsoleMessage();
@@ -38,6 +39,16 @@ runner.start().catch(() => {
   // Load failures show in the tutorial through the runner status ('load-error').
 });
 
+// Visibility_Source for the Thought_Bubble (R12.3). The bubble never reads the document itself.
+const visibilitySource = Object.freeze({
+  isPageHidden: () => document.visibilityState === 'hidden',
+  subscribe(fn) {
+    const handler = () => fn(document.visibilityState === 'hidden');
+    document.addEventListener('visibilitychange', handler);
+    return () => document.removeEventListener('visibilitychange', handler);
+  },
+});
+
 // Tracks what is on screen so a reset can tear it down.
 let teardown = () => {};
 
@@ -48,15 +59,20 @@ function resetToBoot() {
   start();
 }
 
-// Mounts the real Desktop plus the Wallpaper_Scare and the Quest_Notifier.
-// destroy() stops the notifier, then the atmosphere (timers, toast, dimming),
-// then the desktop (windows, timers, listeners).
+// Mounts the real Desktop plus the Wallpaper_Scare, the Quest_Notifier, and the Thought_Bubble.
+// destroy() stops the bubble, then the notifier, then the atmosphere (timers, toast,
+// dimming), then the desktop (windows, timers, listeners).
 function mountDesktop(parent) {
   let atmosphere = null;
   let quests = null;
+  let thoughts = null;
   // Desktop and atmosphere callbacks are created before the notifier exists: no-op until then.
   const notify = (event) => {
     if (quests) quests.notify(event);
+  };
+  // Same for the Thought_Bubble, installed after the notifier.
+  const think = (event) => {
+    if (thoughts) thoughts.notify(event);
   };
   const desktop = mountRealDesktop(parent, {
     announce,
@@ -69,14 +85,35 @@ function mountDesktop(parent) {
     // Ending_B's Sign_In_Toast; the Desktop reports the choice (cancel below) first.
     showSignInToast: (o) => atmosphere && atmosphere.showSignIn(o),
     onCountdownEnded: () => notify({ type: 'countdownEnded' }),
-    // Clear any Atmosphere Toast or pending scare retry when an ending starts.
-    onEndingChosen: () => atmosphere && atmosphere.cancel(),
-    onDesktopShown: () => notify({ type: 'desktopShown' }),
+    // Clear any Atmosphere Toast or pending scare retry when an ending starts,
+    // then tell both listeners (R12.1).
+    onEndingChosen: (choice) => {
+      if (atmosphere) atmosphere.cancel();
+      notify({ type: 'endingChosen', choice });
+      think({ type: 'endingChosen', choice });
+    },
+    // Each forwarded callback sends the same event to both listeners (R12.1).
+    onDesktopShown: () => {
+      notify({ type: 'desktopShown' });
+      think({ type: 'desktopShown' });
+    },
     onAppOpened: (appId) => notify({ type: 'appOpened', appId }),
-    onDiaryOpenedAfterSolve: () => notify({ type: 'diaryOpenedAfterSolve' }),
-    onFileOpenedAfterSolve: (fileId) => notify({ type: 'fileOpenedAfterSolve', fileId }),
-    onDialogOpen: () => notify({ type: 'dialogOpened' }),
-    onDialogClose: () => notify({ type: 'dialogClosed' }),
+    onDiaryOpenedAfterSolve: () => {
+      notify({ type: 'diaryOpenedAfterSolve' });
+      think({ type: 'diaryOpenedAfterSolve' });
+    },
+    onFileOpenedAfterSolve: (fileId) => {
+      notify({ type: 'fileOpenedAfterSolve', fileId });
+      think({ type: 'fileOpenedAfterSolve', fileId });
+    },
+    onDialogOpen: () => {
+      notify({ type: 'dialogOpened' });
+      think({ type: 'dialogOpened' });
+    },
+    onDialogClose: () => {
+      notify({ type: 'dialogClosed' });
+      think({ type: 'dialogClosed' });
+    },
   });
   atmosphere = installAtmosphere({
     dimEl: desktop.dimEl,
@@ -96,8 +133,21 @@ function mountDesktop(parent) {
     isWallpaperToastVisible: () => atmosphere.isToastVisible(),
     doc: document,
   });
+  // Reads only isTyping() from the Scare_Gate (R3.18) and page visibility through visibilitySource.
+  thoughts = installThoughtBubble({
+    host: desktop.thoughtHost,
+    announce,
+    isTyping: () => gate.isTyping(),
+    visibility: visibilitySource,
+    isCalm: isCalmMode,
+    getProgress: () => desktop.getProgress(),
+    onShownChange: (ids) => desktop.setShownThoughtIds(ids),
+    focusFallback: desktop.focusIconGrid,
+    doc: document,
+  });
   const destroyDesktop = desktop.destroy;
   desktop.destroy = () => {
+    thoughts.destroy();
     quests.destroy();
     atmosphere.destroy();
     destroyDesktop();

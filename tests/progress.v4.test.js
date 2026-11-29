@@ -32,6 +32,7 @@ const EXPECTED_KEYS = [
   'chapter6HintLevel',
   'endingChosen',
   'shownQuestIds',
+  'shownThoughtIds',
   'calmMode',
 ];
 
@@ -41,10 +42,10 @@ function assertExact(actual, expected) {
   assert.deepEqual(Object.keys(actual), Object.keys(expected));
 }
 
-// A full v5 object with non-default values in every v4 field.
+// A full v6 object with non-default values in every v4 field.
 function fullV4(calmMode) {
   return {
-    version: 5,
+    version: 6,
     bootSeen: true,
     stickyDismissed: true,
     hintLevel: 3,
@@ -63,17 +64,18 @@ function fullV4(calmMode) {
     chapter6HintLevel: 0,
     endingChosen: null,
     shownQuestIds: ['learn-print', 'find-diary'],
+    shownThoughtIds: ['t-desktop', 't-diary', 't-teamlink'],
     calmMode,
   };
 }
 
-test('PROGRESS_VERSION is 5', () => {
-  assert.equal(PROGRESS_VERSION, 5);
+test('PROGRESS_VERSION is 6', () => {
+  assert.equal(PROGRESS_VERSION, 6);
 });
 
-test('defaultProgress is the exact v5 default object', () => {
+test('defaultProgress is the exact v6 default object', () => {
   assertExact(defaultProgress(), {
-    version: 5,
+    version: 6,
     bootSeen: false,
     stickyDismissed: false,
     hintLevel: 0,
@@ -92,6 +94,7 @@ test('defaultProgress is the exact v5 default object', () => {
     chapter6HintLevel: 0,
     endingChosen: null,
     shownQuestIds: [],
+    shownThoughtIds: [],
     calmMode: false,
   });
   assert.equal(defaultProgress(true).calmMode, true);
@@ -102,10 +105,10 @@ test('PROGRESS_KEYS has the exact R10.2 order', () => {
   assert.deepEqual(Object.keys(JSON.parse(serializeProgress(defaultProgress()))), EXPECTED_KEYS);
 });
 
-test('valid v1 save migrates to an exact v5 object', () => {
+test('valid v1 save migrates to an exact v6 object', () => {
   const v1 = { version: 1, bootSeen: true, stickyDismissed: true, hintLevel: 2, tutorialComplete: true, calmMode: true };
   assertExact(migrateProgress(v1), {
-    version: 5,
+    version: 6,
     bootSeen: true,
     stickyDismissed: true,
     hintLevel: 2,
@@ -124,11 +127,13 @@ test('valid v1 save migrates to an exact v5 object', () => {
     chapter6HintLevel: 0,
     endingChosen: null,
     shownQuestIds: [],
+    // Catch_Up_Ids: tutorialComplete is true, Chapter_Level 0.
+    shownThoughtIds: ['t-desktop'],
     calmMode: true,
   });
 });
 
-test('valid v2 save migrates to an exact v5 object', () => {
+test('valid v2 save migrates to an exact v6 object', () => {
   const v2 = {
     version: 2,
     bootSeen: true,
@@ -140,7 +145,7 @@ test('valid v2 save migrates to an exact v5 object', () => {
     calmMode: false,
   };
   assertExact(migrateProgress(v2), {
-    version: 5,
+    version: 6,
     bootSeen: true,
     stickyDismissed: false,
     hintLevel: 1,
@@ -159,11 +164,13 @@ test('valid v2 save migrates to an exact v5 object', () => {
     chapter6HintLevel: 0,
     endingChosen: null,
     shownQuestIds: [],
+    // Catch_Up_Ids: Chapter_Level 1.
+    shownThoughtIds: ['t-desktop', 't-diary', 't-teamlink'],
     calmMode: false,
   });
 });
 
-test('valid v3 save migrates to an exact v5 object with cleaned shownQuestIds', () => {
+test('valid v3 save migrates to an exact v6 object with cleaned shownQuestIds', () => {
   const v3 = {
     version: 3,
     bootSeen: true,
@@ -177,7 +184,7 @@ test('valid v3 save migrates to an exact v5 object with cleaned shownQuestIds', 
     calmMode: true,
   };
   assertExact(migrateProgress(v3), {
-    version: 5,
+    version: 6,
     bootSeen: true,
     stickyDismissed: true,
     hintLevel: 0,
@@ -196,22 +203,24 @@ test('valid v3 save migrates to an exact v5 object with cleaned shownQuestIds', 
     chapter6HintLevel: 0,
     endingChosen: null,
     shownQuestIds: ['find-diary', 'learn-print'],
+    // Catch_Up_Ids: Chapter_Level 1.
+    shownThoughtIds: ['t-desktop', 't-diary', 't-teamlink'],
     calmMode: true,
   });
 });
 
-test('version 6 gives defaults', () => {
-  assertExact(migrateProgress({ version: 6 }), defaultProgress());
-  assertExact(migrateProgress({ ...fullV4(true), version: 6 }), defaultProgress());
-  assertExact(deserializeProgress('{"version":6}'), defaultProgress());
+test('version 7 gives defaults', () => {
+  assertExact(migrateProgress({ version: 7 }), defaultProgress());
+  assertExact(migrateProgress({ ...fullV4(true), version: 7 }), defaultProgress());
+  assertExact(deserializeProgress('{"version":7}'), defaultProgress());
 });
 
-test('resetProgressObject of a full v5 object keeps only calmMode', () => {
+test('resetProgressObject of a full v6 object keeps only calmMode', () => {
   assertExact(resetProgressObject(fullV4(true)), defaultProgress(true));
   assertExact(resetProgressObject(fullV4(false)), defaultProgress(false));
 });
 
-test('shouldRestoreMira follows Ending_A for serialized v5 saves', () => {
+test('shouldRestoreMira follows Ending_A for serialized v6 saves', () => {
   const endingA = { ...fullV4(false), endingChosen: 'A' };
   assert.equal(shouldRestoreMira(serializeProgress(endingA)), true);
   const endingB = { ...endingA, endingChosen: 'B' };

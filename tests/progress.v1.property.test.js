@@ -14,12 +14,51 @@ const v1Arb = fc.record({
   calmMode: fc.boolean(),
 });
 
+// Independent oracle of the R8.1 Catch_Up_Condition table, in Thought_Catalog order.
+const CHAPTER_FLAGS = [
+  'chapter1Complete',
+  'chapter2Complete',
+  'chapter3Complete',
+  'chapter4Complete',
+  'chapter5Complete',
+  'chapter6Complete',
+];
+const CATCH_UP_TABLE = [
+  ['t-desktop', (p, level) => p.tutorialComplete === true || level >= 1],
+  ['t-diary', (p, level) => level >= 1],
+  ['t-teamlink', (p, level) => level >= 1],
+  ['t-messages', (p, level) => level >= 2],
+  ['t-underneath', (p, level) => level >= 2],
+  ['t-contacts', (p, level) => level >= 3],
+  ['t-checkaddress', (p, level) => level >= 3],
+  ['t-private', (p, level) => level >= 4],
+  ['t-lookdeeper', (p, level) => level >= 4],
+  ['t-doorlog', (p, level) => level >= 5],
+  ['t-trace', (p, level) => level >= 6],
+  ['t-choice', (p, level) => level >= 6],
+];
+
+// Chapter_Level chain rule: count flags until the first one not exactly true.
+function chapterLevel(p) {
+  let level = 0;
+  for (const flag of CHAPTER_FLAGS) {
+    if (p[flag] !== true) break;
+    level += 1;
+  }
+  return level;
+}
+
+const expectedCatchUp = (p) => {
+  const level = chapterLevel(p);
+  return CATCH_UP_TABLE.filter(([, holds]) => holds(p, level)).map(([id]) => id);
+};
+
 test('Property 25: valid v1 keeps every value and new fields default', () => {
   fc.assert(
     fc.property(v1Arb, (v1) => {
       assert.deepEqual(migrateProgress(v1), {
         ...v1,
-        version: 5,
+        version: 6,
         chapter1Complete: false,
         chapter1HintLevel: 0,
         chapter2Complete: false,
@@ -34,6 +73,7 @@ test('Property 25: valid v1 keeps every value and new fields default', () => {
         chapter6HintLevel: 0,
         endingChosen: null,
         shownQuestIds: [],
+        shownThoughtIds: expectedCatchUp(v1),
       });
     }),
     { numRuns: 100 },

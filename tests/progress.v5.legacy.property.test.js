@@ -9,7 +9,7 @@ import {
 } from '../src/game/progress.js';
 import { QUEST_IDS } from '../src/game/quests.js';
 
-// Feature: hallowin-chapters-4-6-ending, Property 7: Older saves migrate to version 5 without losing a field
+// Feature: hallowin-chapters-4-6-ending, Property 7: Older saves migrate to version 6 without losing a field
 // **Validates: Requirements 16.3, 16.4**
 
 const RUNS = { numRuns: 200 };
@@ -89,10 +89,43 @@ const withStrays = (saveArb, laterKeys) =>
 
 // --- Expected results ---------------------------------------------------
 
-// Expected v5 object, keys in PROGRESS_KEYS order.
-function expectedV5(save, chapter1, chapters23, shownQuestIds) {
-  return {
-    version: 5,
+// Independent copy of the R8.1 catch-up table (not catchUpIds), in catalog
+// order: each Thought with the lowest Chapter_Level that catches it up.
+// `t-desktop` also holds when tutorialComplete is exactly true.
+const CATCH_UP_TABLE = [
+  ['t-desktop', 1],
+  ['t-diary', 1],
+  ['t-teamlink', 1],
+  ['t-messages', 2],
+  ['t-underneath', 2],
+  ['t-contacts', 3],
+  ['t-checkaddress', 3],
+  ['t-private', 4],
+  ['t-lookdeeper', 4],
+  ['t-doorlog', 5],
+  ['t-trace', 6],
+  ['t-choice', 6],
+];
+
+// Chapter_Level chain rule: stop at the first flag that is not exactly true.
+function chapterLevelOf(p) {
+  let level = 0;
+  while (level < 6 && p[`chapter${level + 1}Complete`] === true) level += 1;
+  return level;
+}
+
+// Expected Catch_Up_Ids of a migrated object, in catalog order.
+function expectedCatchUp(p) {
+  const level = chapterLevelOf(p);
+  return CATCH_UP_TABLE.filter(
+    ([id, min]) => level >= min || (id === 't-desktop' && p.tutorialComplete === true),
+  ).map(([id]) => id);
+}
+
+// Expected v6 object, keys in PROGRESS_KEYS order.
+function expectedV6(save, chapter1, chapters23, shownQuestIds) {
+  const out = {
+    version: 6,
     bootSeen: save.bootSeen,
     stickyDismissed: save.stickyDismissed,
     hintLevel: save.hintLevel,
@@ -105,8 +138,12 @@ function expectedV5(save, chapter1, chapters23, shownQuestIds) {
     chapter3HintLevel: chapters23.chapter3HintLevel,
     ...LATE_DEFAULTS,
     shownQuestIds,
+    shownThoughtIds: [],
     calmMode: save.calmMode,
   };
+  // Older saves gain the Catch_Up_Ids of their migrated fields (R7.5, R8.5).
+  out.shownThoughtIds = expectedCatchUp(out);
+  return out;
 }
 
 // Checks migrateProgress and deserializeProgress against `expected`.
@@ -125,7 +162,7 @@ function checkMigration(save, expected) {
 test('Property 7: valid v4 keeps every field, cleans shownQuestIds, seven new fields default', () => {
   fc.assert(
     fc.property(withStrays(v4, V4_LATER), (save) => {
-      const expected = expectedV5(save, save, save, normalizeShownIds(save.shownQuestIds));
+      const expected = expectedV6(save, save, save, normalizeShownIds(save.shownQuestIds));
       checkMigration(save, expected);
     }),
     RUNS,
@@ -135,7 +172,7 @@ test('Property 7: valid v4 keeps every field, cleans shownQuestIds, seven new fi
 test('Property 7: valid v3 follows the v3 rules, seven new fields default', () => {
   fc.assert(
     fc.property(withStrays(v3, V3_LATER), (save) => {
-      const expected = expectedV5(save, save, CHAPTER2_3_DEFAULTS, normalizeShownIds(save.shownQuestIds));
+      const expected = expectedV6(save, save, CHAPTER2_3_DEFAULTS, normalizeShownIds(save.shownQuestIds));
       checkMigration(save, expected);
     }),
     RUNS,
@@ -145,7 +182,7 @@ test('Property 7: valid v3 follows the v3 rules, seven new fields default', () =
 test('Property 7: valid v2 follows the v2 rules, seven new fields default', () => {
   fc.assert(
     fc.property(withStrays(v2, V2_LATER), (save) => {
-      checkMigration(save, expectedV5(save, save, CHAPTER2_3_DEFAULTS, []));
+      checkMigration(save, expectedV6(save, save, CHAPTER2_3_DEFAULTS, []));
     }),
     RUNS,
   );
@@ -155,7 +192,7 @@ test('Property 7: valid v1 follows the v1 rules, seven new fields default', () =
   fc.assert(
     fc.property(withStrays(v1, V1_LATER), (save) => {
       const chapter1 = { chapter1Complete: false, chapter1HintLevel: 0 };
-      checkMigration(save, expectedV5(save, chapter1, CHAPTER2_3_DEFAULTS, []));
+      checkMigration(save, expectedV6(save, chapter1, CHAPTER2_3_DEFAULTS, []));
     }),
     RUNS,
   );

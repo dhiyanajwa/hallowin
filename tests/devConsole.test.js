@@ -4,10 +4,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { CONSOLE_LINES, logConsoleMessage } from "../src/game/devConsole.js";
 
-test("the console message is exactly three lines", () => {
+test("the console message is exactly four lines", () => {
   assert.deepEqual([...CONSOLE_LINES], [
     "If you can read this, you're already learning.",
     "They erased me from the team page. Look at what's left.",
+    "I'm not where they think I am.",
     "\u2014 M",
   ]);
   assert.ok(Object.isFrozen(CONSOLE_LINES));
@@ -21,7 +22,7 @@ test("logs each line with its own log() call, then never again", () => {
   assert.deepEqual(calls, CONSOLE_LINES.map((line) => [line]));
   assert.equal(logConsoleMessage(logger), false);
   assert.equal(logConsoleMessage(logger), false);
-  assert.equal(calls.length, 3);
+  assert.equal(calls.length, CONSOLE_LINES.length);
 });
 
 test("a missing or throwing console does not throw", async () => {

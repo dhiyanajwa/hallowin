@@ -12,6 +12,7 @@ import {
   resetProgress,
 } from '../src/game/progress.js';
 import { QUEST_IDS } from '../src/game/quests.js';
+import { THOUGHT_IDS } from '../src/game/thoughts.js';
 
 // The thirteen Desktop-owned fields (design.md "Field ownership", R8.8, R16.11).
 const DESKTOP_FIELDS = Object.freeze([
@@ -37,6 +38,7 @@ const OTHER_WRITERS = Object.freeze({
   tutorialHints: ['hintLevel'],
   successTransition: ['tutorialComplete'],
   questNotifier: ['shownQuestIds'],
+  thoughtBubble: ['shownThoughtIds'],
   calmToggle: ['calmMode'],
 });
 const OTHER_NAMES = Object.keys(OTHER_WRITERS);
@@ -70,7 +72,19 @@ const shownListArb = fc.oneof(
   }
 );
 
-// Valid v5 progress for the initial store.
+// Thought catalog ids, with unknown strings and duplicates mixed in at a low weight.
+const thoughtListArb = fc.oneof(
+  { weight: 3, arbitrary: fc.shuffledSubarray([...THOUGHT_IDS]) },
+  {
+    weight: 1,
+    arbitrary: fc.array(
+      fc.oneof(fc.constantFrom(...THOUGHT_IDS), fc.constantFrom('nope', '', 'T-DESKTOP')),
+      { maxLength: 8 }
+    ),
+  }
+);
+
+// Valid v6 progress for the initial store.
 const validProgressArb = fc.record({
   version: fc.constant(PROGRESS_VERSION),
   bootSeen: fc.boolean(),
@@ -91,6 +105,7 @@ const validProgressArb = fc.record({
   chapter6HintLevel: fc.integer({ min: 0, max: 3 }),
   endingChosen: fc.constantFrom('A', 'B', null),
   shownQuestIds: fc.shuffledSubarray([...QUEST_IDS]),
+  shownThoughtIds: fc.shuffledSubarray([...THOUGHT_IDS]),
   calmMode: fc.boolean(),
 });
 
@@ -101,6 +116,7 @@ const otherFreshArb = fc.record({
   hintLevel: levelArb,
   tutorialComplete: fc.boolean(),
   shownQuestIds: shownListArb,
+  shownThoughtIds: thoughtListArb,
   calmMode: fc.boolean(),
 });
 
@@ -173,19 +189,23 @@ const stepArb = fc.oneof(
 const isValidFlag = (v) => typeof v === 'boolean';
 const isValidLevel = (v) => Number.isInteger(v) && v >= 0 && v <= 3;
 
-// Ordered union of catalog ids, first occurrence kept.
-function unionIds(stored, added) {
+// Ordered union of ids from `catalog`, first occurrence kept.
+function unionIds(stored, added, catalog = QUEST_IDS) {
   const out = [];
   for (const id of [...stored, ...added]) {
-    if (QUEST_IDS.includes(id) && !out.includes(id)) out.push(id);
+    if (catalog.includes(id) && !out.includes(id)) out.push(id);
   }
   return out;
 }
 
 // Reference model: OR of valid flag writes, max of valid level writes,
-// highest Ending_Rank for endingChosen, ordered union for ids, last write for calmMode.
+// highest Ending_Rank for endingChosen, ordered union for both id lists, last write for calmMode.
 function modelApply(model, patch) {
-  const next = { ...model, shownQuestIds: [...model.shownQuestIds] };
+  const next = {
+    ...model,
+    shownQuestIds: [...model.shownQuestIds],
+    shownThoughtIds: [...model.shownThoughtIds],
+  };
   for (const key of FLAG_KEYS) {
     if (key in patch && isValidFlag(patch[key])) next[key] = model[key] || patch[key];
   }
@@ -196,6 +216,9 @@ function modelApply(model, patch) {
     next.endingChosen = patch.endingChosen;
   }
   if ('shownQuestIds' in patch) next.shownQuestIds = unionIds(model.shownQuestIds, patch.shownQuestIds);
+  if ('shownThoughtIds' in patch) {
+    next.shownThoughtIds = unionIds(model.shownThoughtIds, patch.shownThoughtIds, THOUGHT_IDS);
+  }
   if ('calmMode' in patch) next.calmMode = patch.calmMode;
   return next;
 }
@@ -279,7 +302,13 @@ test('Property 11: saves never revert the new chapter fields', () => {
         fc.array(stepArb, { maxLength: 40 }),
         (initial, steps) => {
           storage.reset(initial);
-          let model = initial === null ? defaultProgress() : { ...initial, shownQuestIds: [...initial.shownQuestIds] };
+          let model = initial === null
+            ? defaultProgress()
+            : {
+              ...initial,
+              shownQuestIds: [...initial.shownQuestIds],
+              shownThoughtIds: [...initial.shownThoughtIds],
+            };
           // Every stored state seen so far: the pool of stale snapshots.
           const history = [loadProgress()];
           assert.deepEqual(history[0], model);

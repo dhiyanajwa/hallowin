@@ -9,7 +9,7 @@ import {
   migrateProgress,
 } from '../src/game/progress.js';
 
-// Feature: hallowin-phase3-quest-notifications, Property 12: v2 to v3 migration keeps every field. For any valid version 2 object, migrateProgress returns the same field values with version: 5, default Chapter 2 to 6 fields and endingChosen, and shownQuestIds: [].
+// Feature: hallowin-phase3-quest-notifications, Property 12: v2 to v3 migration keeps every field. For any valid version 2 object, migrateProgress returns the same field values with version: 6, default Chapter 2 to 6 fields and endingChosen, shownQuestIds: [], and shownThoughtIds equal to the Catch_Up_Ids of the save.
 // **Validates: Requirements 9.2, 12.2**
 
 // A valid Phase 2 save: every v2 field with a valid type and range.
@@ -24,10 +24,50 @@ const v2Arb = fc.record({
   calmMode: fc.boolean(),
 });
 
-// Expected v5 result: same values, version 5, default Chapter 2 to 6 fields
-// and endingChosen, empty shownQuestIds. Keys in PROGRESS_KEYS order.
-const expectedV5 = (v2) => ({
-  version: 5,
+// Independent oracle of the R8.1 Catch_Up_Condition table, in Thought_Catalog order.
+const CHAPTER_FLAGS = [
+  'chapter1Complete',
+  'chapter2Complete',
+  'chapter3Complete',
+  'chapter4Complete',
+  'chapter5Complete',
+  'chapter6Complete',
+];
+const CATCH_UP_TABLE = [
+  ['t-desktop', (p, level) => p.tutorialComplete === true || level >= 1],
+  ['t-diary', (p, level) => level >= 1],
+  ['t-teamlink', (p, level) => level >= 1],
+  ['t-messages', (p, level) => level >= 2],
+  ['t-underneath', (p, level) => level >= 2],
+  ['t-contacts', (p, level) => level >= 3],
+  ['t-checkaddress', (p, level) => level >= 3],
+  ['t-private', (p, level) => level >= 4],
+  ['t-lookdeeper', (p, level) => level >= 4],
+  ['t-doorlog', (p, level) => level >= 5],
+  ['t-trace', (p, level) => level >= 6],
+  ['t-choice', (p, level) => level >= 6],
+];
+
+// Chapter_Level chain rule: count flags until the first one not exactly true.
+function chapterLevel(p) {
+  let level = 0;
+  for (const flag of CHAPTER_FLAGS) {
+    if (p[flag] !== true) break;
+    level += 1;
+  }
+  return level;
+}
+
+const expectedCatchUp = (p) => {
+  const level = chapterLevel(p);
+  return CATCH_UP_TABLE.filter(([, holds]) => holds(p, level)).map(([id]) => id);
+};
+
+// Expected v6 result: same values, version 6, default Chapter 2 to 6 fields
+// and endingChosen, empty shownQuestIds, catch-up shownThoughtIds.
+// Keys in PROGRESS_KEYS order.
+const expectedV6 = (v2) => ({
+  version: 6,
   bootSeen: v2.bootSeen,
   stickyDismissed: v2.stickyDismissed,
   hintLevel: v2.hintLevel,
@@ -46,6 +86,7 @@ const expectedV5 = (v2) => ({
   chapter6HintLevel: 0,
   endingChosen: null,
   shownQuestIds: [],
+  shownThoughtIds: expectedCatchUp(v2),
   calmMode: v2.calmMode,
 });
 
@@ -69,10 +110,10 @@ const withSavedString = (raw, fn) => {
   }
 };
 
-test('Property 12: valid v2 migrates to v5 keeping every value, with shownQuestIds []', () => {
+test('Property 12: valid v2 migrates to v6 keeping every value, with shownQuestIds [] and catch-up shownThoughtIds', () => {
   fc.assert(
     fc.property(v2Arb, (v2) => {
-      const expected = expectedV5(v2);
+      const expected = expectedV6(v2);
       const migrated = migrateProgress(v2);
       assert.deepEqual(migrated, expected);
       assert.deepEqual(Object.keys(migrated), [...PROGRESS_KEYS]);

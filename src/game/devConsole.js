@@ -3,6 +3,7 @@
 export const CONSOLE_LINES = Object.freeze([
   "If you can read this, you're already learning.",
   "They erased me from the team page. Look at what's left.",
+  "I'm not where they think I am.",
   '\u2014 M',
 ]);
 let logged = false;

@@ -40,7 +40,7 @@ test("diary has 6 to 8 lines with required mentions", () => {
 
 test("diary ends with the team page clue after the original lines", () => {
   assert.equal(DIARY_LINES.length, 8);
-  assert.equal(DIARY_LINES.at(-1), "They took my name off the team page. vellum-labs/team");
+  assert.equal(DIARY_LINES.at(-1), "They took my name off our team page. If you need proof I existed, it's still there: /vellum-labs/team");
   assert.match(DIARY_LINES.at(-2), /^Next, open messages\.db\./);
 });
 test("diary and chapter text contain no gore words", () => {

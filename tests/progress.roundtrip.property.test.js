@@ -9,6 +9,7 @@ import {
   saveProgress,
 } from '../src/game/progress.js';
 import { QUEST_IDS } from '../src/game/quests.js';
+import { THOUGHT_IDS } from '../src/game/thoughts.js';
 
 const progressArb = fc.record({
   version: fc.constant(PROGRESS_VERSION),
@@ -30,6 +31,7 @@ const progressArb = fc.record({
   chapter6HintLevel: fc.integer({ min: 0, max: 3 }),
   endingChosen: fc.constantFrom('A', 'B', null),
   shownQuestIds: fc.shuffledSubarray(QUEST_IDS),
+  shownThoughtIds: fc.shuffledSubarray(THOUGHT_IDS),
   calmMode: fc.boolean(),
 });
 

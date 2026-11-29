@@ -8,6 +8,7 @@ import {
   resetProgressObject,
 } from '../src/game/progress.js';
 import { QUEST_IDS } from '../src/game/quests.js';
+import { THOUGHT_IDS } from '../src/game/thoughts.js';
 
 // Feature: hallowin-chapters-2-3, Property 12: Reset keeps only Calm_Mode
 // **Validates: Requirements 10.13**
@@ -16,9 +17,9 @@ const RUNS = { numRuns: 200 };
 
 const hint = fc.integer({ min: 0, max: 3 });
 
-// Any valid v5 Progress: every field set, shownQuestIds a unique subset of the catalog.
+// Any valid v6 Progress: every field set, shownQuestIds a unique subset of the catalog.
 const v4Progress = fc.record({
-  version: fc.constant(5),
+  version: fc.constant(6),
   bootSeen: fc.boolean(),
   stickyDismissed: fc.boolean(),
   hintLevel: hint,
@@ -37,13 +38,14 @@ const v4Progress = fc.record({
   chapter6HintLevel: fc.integer({ min: 0, max: 3 }),
   endingChosen: fc.constantFrom('A', 'B', null),
   shownQuestIds: fc.uniqueArray(fc.constantFrom(...QUEST_IDS), { maxLength: QUEST_IDS.length }),
+  shownThoughtIds: fc.shuffledSubarray([...THOUGHT_IDS]),
   calmMode: fc.boolean(),
 });
 
 test('Property 12: resetProgressObject(p) deep-equals defaultProgress(p.calmMode)', () => {
   fc.assert(
     fc.property(v4Progress, (p) => {
-      // The generated object is valid v5: migration keeps it unchanged.
+      // The generated object is valid v6: migration keeps it unchanged.
       assert.deepStrictEqual(migrateProgress(p), p);
       const before = structuredClone(p);
 
@@ -57,10 +59,12 @@ test('Property 12: resetProgressObject(p) deep-equals defaultProgress(p.calmMode
       assert.equal(out.chapter2HintLevel, 0);
       assert.equal(out.chapter3HintLevel, 0);
       assert.deepStrictEqual(out.shownQuestIds, []);
+      assert.deepStrictEqual(out.shownThoughtIds, []);
       // Input is not mutated and the result is a fresh object.
       assert.deepStrictEqual(p, before);
       assert.notEqual(out, p);
       assert.notEqual(out.shownQuestIds, p.shownQuestIds);
+      assert.notEqual(out.shownThoughtIds, p.shownThoughtIds);
     }),
     RUNS,
   );

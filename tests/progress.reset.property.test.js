@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fc from 'fast-check';
 import { PROGRESS_VERSION, resetProgressObject } from '../src/game/progress.js';
 import { QUEST_IDS } from '../src/game/quests.js';
+import { THOUGHT_IDS } from '../src/game/thoughts.js';
 
 // Feature: hallowin-phase1-intro, Property 5: Reset preserves Calm Mode only
 // **Validates: Requirements 11.8, 11.9**
@@ -27,6 +28,7 @@ const progressArb = fc.record({
   chapter6HintLevel: fc.integer({ min: 0, max: 3 }),
   endingChosen: fc.constantFrom('A', 'B', null),
   shownQuestIds: fc.shuffledSubarray(QUEST_IDS),
+  shownThoughtIds: fc.shuffledSubarray(THOUGHT_IDS),
   calmMode: fc.boolean(),
 });
 
@@ -54,6 +56,7 @@ test('Property 5: reset keeps calmMode and defaults every other field', () => {
         chapter6HintLevel: 0,
         endingChosen: null,
         shownQuestIds: [],
+        shownThoughtIds: [],
         calmMode: progress.calmMode,
       });
     }),

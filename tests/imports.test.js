@@ -203,8 +203,8 @@ test("src/game/questEngine.js imports only ./quests.js", () => {
   assert.deepEqual(resolvedSet(ENGINE), [QUESTS]);
 });
 
-test("src/game/progress.js imports only ./quests.js", () => {
-  assert.deepEqual(resolvedSet(PROGRESS), [QUESTS]);
+test("src/game/progress.js imports only ./quests.js and ./thoughts.js", () => {
+  assert.deepEqual(resolvedSet(PROGRESS), [QUESTS, "src/game/thoughts.js"]);
 });
 
 test("progress.js and quests.js do not form a cycle", () => {

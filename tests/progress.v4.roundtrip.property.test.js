@@ -7,12 +7,13 @@ import {
   deserializeProgress,
 } from '../src/game/progress.js';
 import { QUEST_IDS } from '../src/game/quests.js';
+import { THOUGHT_IDS } from '../src/game/thoughts.js';
 
 const hintArb = fc.integer({ min: 0, max: 3 });
 
-// Any valid version 5 Progress, fields in the R16.2 key order.
+// Any valid version 6 Progress, fields in the R16.2 key order.
 const v4Arb = fc.record({
-  version: fc.constant(5),
+  version: fc.constant(6),
   bootSeen: fc.boolean(),
   stickyDismissed: fc.boolean(),
   hintLevel: hintArb,
@@ -31,12 +32,13 @@ const v4Arb = fc.record({
   chapter6HintLevel: fc.integer({ min: 0, max: 3 }),
   endingChosen: fc.constantFrom('A', 'B', null),
   shownQuestIds: fc.shuffledSubarray([...QUEST_IDS]),
+  shownThoughtIds: fc.shuffledSubarray([...THOUGHT_IDS]),
   calmMode: fc.boolean(),
 });
 
 // Feature: hallowin-chapters-2-3, Property 10: Version 4 progress round-trips
 // **Validates: Requirements 10.2, 10.6, 10.9**
-test('Property 10: version 5 progress round-trips and re-serializes to the same string', () => {
+test('Property 10: version 6 progress round-trips and re-serializes to the same string', () => {
   fc.assert(
     fc.property(v4Arb, (p) => {
       const json = serializeProgress(p);

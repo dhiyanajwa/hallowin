@@ -8,21 +8,22 @@ import {
   migrateProgress,
 } from '../src/game/progress.js';
 import { QUEST_IDS } from '../src/game/quests.js';
+import { THOUGHT_IDS } from '../src/game/thoughts.js';
 
-// Feature: hallowin-chapters-4-6-ending, Property 2: Migration never throws and gives valid version 5 Progress
+// Feature: hallowin-chapters-4-6-ending, Property 2: Migration never throws and gives valid version 6 Progress
 // **Validates: Requirements 16.2, 16.6, 16.7**
 
 const RUNS = { numRuns: 200 };
 
 // --- Independent validity oracle (written from Requirement 16, not the module) ---
 
-// Expected key order of version 5 Progress (Requirement 16.2), typed out by hand.
-const V5_ORDER = [
+// Expected key order of version 6 Progress (Requirement 7.2), typed out by hand.
+const V6_ORDER = [
   'version', 'bootSeen', 'stickyDismissed', 'hintLevel', 'tutorialComplete',
   'chapter1Complete', 'chapter1HintLevel', 'chapter2Complete', 'chapter2HintLevel',
   'chapter3Complete', 'chapter3HintLevel', 'chapter4Complete', 'chapter4HintLevel',
   'chapter5Complete', 'chapter5HintLevel', 'chapter6Complete', 'chapter6HintLevel',
-  'endingChosen', 'shownQuestIds', 'calmMode',
+  'endingChosen', 'shownQuestIds', 'shownThoughtIds', 'calmMode',
 ];
 
 // Field kind per key.
@@ -31,7 +32,7 @@ const KIND = {
   chapter1Complete: 'bool', chapter1HintLevel: 'hint', shownQuestIds: 'ids',
   chapter2Complete: 'bool', chapter2HintLevel: 'hint', chapter3Complete: 'bool', chapter3HintLevel: 'hint',
   chapter4Complete: 'bool', chapter4HintLevel: 'hint', chapter5Complete: 'bool', chapter5HintLevel: 'hint',
-  chapter6Complete: 'bool', chapter6HintLevel: 'hint', endingChosen: 'ending',
+  chapter6Complete: 'bool', chapter6HintLevel: 'hint', endingChosen: 'ending', shownThoughtIds: 'ids',
 };
 
 // Fields each save version adds on top of the previous one.
@@ -44,9 +45,10 @@ const ADDED = {
     'chapter4Complete', 'chapter4HintLevel', 'chapter5Complete', 'chapter5HintLevel',
     'chapter6Complete', 'chapter6HintLevel', 'endingChosen',
   ],
+  6: ['shownThoughtIds'],
 };
 
-// Required fields for save version n (1 to 5).
+// Required fields for save version n (1 to 6).
 function requiredFor(n) {
   const out = [];
   for (let v = 1; v <= n; v += 1) out.push(...ADDED[v]);
@@ -64,50 +66,92 @@ function kindOk(kind, v) {
   return true;
 }
 
-// True when `v` is a valid version 1 to 5 save. Any throw means "not valid".
+// True when `v` is a valid version 1 to 6 save. Any throw means "not valid".
 function isValidSave(v) {
   try {
     if (typeof v !== 'object' || v === null || Array.isArray(v)) return false;
     const ver = v.version;
-    if (ver !== 1 && ver !== 2 && ver !== 3 && ver !== 4 && ver !== 5) return false;
+    if (ver !== 1 && ver !== 2 && ver !== 3 && ver !== 4 && ver !== 5 && ver !== 6) return false;
     return requiredFor(ver).every((k) => kindOk(KIND[k], v[k]));
   } catch {
     return false;
   }
 }
 
-// Asserts `p` is valid version 5 Progress with keys exactly PROGRESS_KEYS, in order.
-function assertValidV5(p) {
-  assert.deepEqual([...PROGRESS_KEYS], V5_ORDER);
-  assert.deepEqual(Object.keys(p), V5_ORDER);
-  assert.equal(p.version, 5);
-  for (const key of V5_ORDER.slice(1)) {
-    if (key === 'shownQuestIds') continue;
+// Independent copy of the R8.1 catch-up table (not catchUpIds), in catalog
+// order: each Thought with the lowest Chapter_Level that catches it up.
+// `t-desktop` also holds when tutorialComplete is exactly true.
+const CATCH_UP_TABLE = [
+  ['t-desktop', 1],
+  ['t-diary', 1],
+  ['t-teamlink', 1],
+  ['t-messages', 2],
+  ['t-underneath', 2],
+  ['t-contacts', 3],
+  ['t-checkaddress', 3],
+  ['t-private', 4],
+  ['t-lookdeeper', 4],
+  ['t-doorlog', 5],
+  ['t-trace', 6],
+  ['t-choice', 6],
+];
+
+// Expected Catch_Up_Ids of a valid version 1 to 5 save. Only the fields of
+// the save's own version count; missing chapter flags read as not true.
+function expectedCatchUp(save) {
+  const own = new Set(requiredFor(save.version));
+  const flag = (k) => own.has(k) && save[k] === true;
+  let level = 0;
+  while (level < 6 && flag(`chapter${level + 1}Complete`)) level += 1;
+  return CATCH_UP_TABLE.filter(
+    ([id, min]) => level >= min || (id === 't-desktop' && flag('tutorialComplete')),
+  ).map(([id]) => id);
+}
+
+// A migrated valid version 1 to 5 save gets exactly its Catch_Up_Ids.
+function checkCatchUp(input, out) {
+  if (isValidSave(input) && input.version <= 5) {
+    assert.deepStrictEqual(out.shownThoughtIds, expectedCatchUp(input));
+  }
+}
+
+// Asserts `p` is valid version 6 Progress with keys exactly PROGRESS_KEYS, in order.
+function assertValidV6(p) {
+  assert.deepEqual([...PROGRESS_KEYS], V6_ORDER);
+  assert.deepEqual(Object.keys(p), V6_ORDER);
+  assert.equal(p.version, 6);
+  for (const key of V6_ORDER.slice(1)) {
+    if (key === 'shownQuestIds' || key === 'shownThoughtIds') continue;
     assert.ok(kindOk(KIND[key], p[key]), `bad ${key}: ${String(p[key])}`);
   }
   const ids = p.shownQuestIds;
   assert.ok(Array.isArray(ids));
   assert.ok(ids.every((id) => QUEST_IDS.includes(id)), 'unknown quest id kept');
   assert.equal(new Set(ids).size, ids.length, 'duplicate quest id kept');
+  const thoughtIds = p.shownThoughtIds;
+  assert.ok(Array.isArray(thoughtIds));
+  assert.ok(thoughtIds.every((id) => THOUGHT_IDS.includes(id)), 'unknown thought id kept');
+  assert.equal(new Set(thoughtIds).size, thoughtIds.length, 'duplicate thought id kept');
 }
 
-// migrateProgress never throws, gives valid v5, and gives defaults for non-saves.
+// migrateProgress never throws, gives valid v6, and gives defaults for non-saves.
 function checkMigrate(input) {
   let out;
   assert.doesNotThrow(() => {
     out = migrateProgress(input);
   });
-  assertValidV5(out);
+  assertValidV6(out);
   if (!isValidSave(input)) assert.deepStrictEqual(out, defaultProgress());
+  checkCatchUp(input, out);
 }
 
-// deserializeProgress never throws, gives valid v5, and gives defaults for non-saves.
+// deserializeProgress never throws, gives valid v6, and gives defaults for non-saves.
 function checkDeserialize(str) {
   let out;
   assert.doesNotThrow(() => {
     out = deserializeProgress(str);
   });
-  assertValidV5(out);
+  assertValidV6(out);
   let parsed;
   let ok = true;
   try {
@@ -116,6 +160,7 @@ function checkDeserialize(str) {
     ok = false;
   }
   if (!ok || !isValidSave(parsed)) assert.deepStrictEqual(out, defaultProgress());
+  if (ok) checkCatchUp(parsed, out);
 }
 
 // Checks a value directly and, when it stringifies, as a JSON string.
@@ -136,19 +181,21 @@ const hint = fc.constantFrom(0, 1, 2, 3);
 const ending = fc.constantFrom('A', 'B', null);
 const ids = fc.array(fc.oneof(fc.constantFrom(...QUEST_IDS), fc.string()), { maxLength: 8 });
 const VALUE_GEN = { bool: fc.boolean(), hint, ending, ids };
+// Per-key generators that differ from the kind default.
+const KEY_GEN = { shownThoughtIds: fc.shuffledSubarray([...THOUGHT_IDS]) };
 
 // A valid save of version n: every required field holds a valid value.
 function saveOf(n) {
   const fields = {};
-  for (const k of requiredFor(n)) fields[k] = VALUE_GEN[KIND[k]];
+  for (const k of requiredFor(n)) fields[k] = KEY_GEN[k] ?? VALUE_GEN[KIND[k]];
   return fc.record(fields).map((f) => ({ version: n, ...f }));
 }
-const v5 = saveOf(5);
-const anyVersionSave = fc.oneof(saveOf(1), saveOf(2), saveOf(3), saveOf(4), v5);
+const v6 = saveOf(6);
+const anyVersionSave = fc.oneof(saveOf(1), saveOf(2), saveOf(3), saveOf(4), saveOf(5), v6);
 
 // Unknown extra keys (they must be dropped).
 const extras = fc.dictionary(
-  fc.string().filter((k) => !V5_ORDER.includes(k) && k !== '__proto__'),
+  fc.string().filter((k) => !V6_ORDER.includes(k) && k !== '__proto__'),
   fc.jsonValue(),
   { maxKeys: 3 },
 );
@@ -184,13 +231,13 @@ const WRONG = {
   },
   version: {
     retype: fc.oneof(fc.constantFrom('5', '4', null, true), fc.constant([5])),
-    range: fc.oneof(fc.integer({ max: 0 }), fc.constantFrom(1.5, 4.5, 5.0001, NaN, Infinity)),
+    range: fc.oneof(fc.integer({ max: 0 }), fc.constantFrom(1.5, 4.5, 6.0001, NaN, Infinity)),
   },
 };
 
-// A valid v5 save with exactly one field removed, retyped, or out of range.
-const brokenV5 = fc
-  .tuple(v5, fc.constantFrom(...V5_ORDER), fc.constantFrom('remove', 'retype', 'range'))
+// A valid v6 save with exactly one field removed, retyped, or out of range.
+const brokenV6 = fc
+  .tuple(v6, fc.constantFrom(...V6_ORDER), fc.constantFrom('remove', 'retype', 'range'))
   .chain(([save, key, how]) => {
     if (how === 'remove') return fc.constant({ save, key, remove: true });
     const kind = key === 'version' ? 'version' : KIND[key];
@@ -203,14 +250,14 @@ const brokenV5 = fc
     return copy;
   });
 
-// The ending values called out in the task, each placed in an otherwise valid v5 save.
+// The ending values called out in the task, each placed in an otherwise valid v6 save.
 const namedBadEnding = fc
-  .tuple(v5, fc.constantFrom('a', 'C', '', 0, false))
+  .tuple(v6, fc.constantFrom('a', 'C', '', 0, false))
   .map(([save, value]) => ({ ...save, endingChosen: value }));
 
-// Valid v5 fields with version 6 or higher.
+// Valid v6 fields with version 7 or higher.
 const futureSave = fc
-  .tuple(v5, fc.oneof(fc.integer({ min: 6 }), fc.constantFrom(6, 7, 100, Number.MAX_SAFE_INTEGER)))
+  .tuple(v6, fc.oneof(fc.integer({ min: 7 }), fc.constantFrom(7, 8, 100, Number.MAX_SAFE_INTEGER)))
   .map(([save, version]) => ({ ...save, version }));
 
 // Descriptor for a valid save where reading one required key (or anything, via Proxy) throws.
@@ -242,21 +289,21 @@ function buildThrowing({ save, key, proxy }) {
 
 // --- Properties ---------------------------------------------------------
 
-test('Property 2: fc.anything() migrates to valid v5, defaults when not a valid save', () => {
+test('Property 2: fc.anything() migrates to valid v6, defaults when not a valid save', () => {
   fc.assert(fc.property(fc.anything(), checkBoth), RUNS);
 });
 
-test('Property 2: arbitrary JSON and non-JSON strings deserialize to valid v5', () => {
+test('Property 2: arbitrary JSON and non-JSON strings deserialize to valid v6', () => {
   const str = fc.oneof(
     fc.json(),
     fc.string(),
     validSave.map((s) => JSON.stringify(s)),
-    brokenV5.map((s) => JSON.stringify(s) ?? ''),
+    brokenV6.map((s) => JSON.stringify(s) ?? ''),
   );
   fc.assert(fc.property(str, checkDeserialize), RUNS);
 });
 
-test('Property 2: valid v1 to v5 saves migrate to valid v5 with only known keys', () => {
+test('Property 2: valid v1 to v6 saves migrate to valid v6 with only known keys', () => {
   fc.assert(
     fc.property(validSave, (save) => {
       assert.ok(isValidSave(save));
@@ -266,9 +313,9 @@ test('Property 2: valid v1 to v5 saves migrate to valid v5 with only known keys'
   );
 });
 
-test('Property 2: v5 with one field removed, retyped, or out of range gives defaults', () => {
+test('Property 2: v6 with one field removed, retyped, or out of range gives defaults', () => {
   fc.assert(
-    fc.property(brokenV5, (save) => {
+    fc.property(brokenV6, (save) => {
       assert.ok(!isValidSave(save));
       checkBoth(save);
       assert.deepStrictEqual(migrateProgress(save), defaultProgress());
@@ -289,7 +336,7 @@ test('Property 2: endingChosen "a", "C", "", 0, false gives defaults', () => {
   );
 });
 
-test('Property 2: version 6 or higher gives defaults', () => {
+test('Property 2: version 7 or higher gives defaults', () => {
   fc.assert(
     fc.property(futureSave, (save) => {
       assert.ok(!isValidSave(save));
@@ -309,7 +356,7 @@ test('Property 2: objects with throwing getters give defaults without throwing',
       assert.doesNotThrow(() => {
         out = migrateProgress(obj);
       });
-      assertValidV5(out);
+      assertValidV6(out);
       assert.deepStrictEqual(out, defaultProgress());
     }),
     RUNS,

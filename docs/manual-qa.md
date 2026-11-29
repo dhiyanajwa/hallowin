@@ -4,8 +4,8 @@ This checklist covers what the automated tests cannot: real pointer input,
 focus order, animation, sound, Pyodide output, and screen size. Phase 1,
 Phase 2, Phase 3 (Quest Notifications, section 19), the Full Screen
 button (section 20), the ARG layer (section 21), Chapters 2 and 3
-(section 22), and Chapters 4 to 6 and the endings (section 23) are
-covered.
+(section 22), Chapters 4 to 6 and the endings (section 23), and the
+inner thoughts (section 24) are covered.
 
 ## How to run
 
@@ -66,8 +66,10 @@ Start each part from a clean save unless the item says otherwise.
 
 - [ ] The lock screen shows a clock, Mira's avatar, the name "Mira Hale", and
   an empty password box with a blinking cursor.
-- [ ] The sticky note window titled "note.txt" appears with Mira's 8 lines,
-  ending with "- Mira", and an "OK, I'll help" button that has focus.
+- [ ] The sticky note window titled "note.txt" appears with Mira's nine
+  lines: eight lines up to "- Mira", then the last line "P.S. Not
+  everything I left is on the screen.". It has an "OK, I'll help" button
+  that has focus.
 - [ ] Activating "OK, I'll help" closes the note and shows the tutorial in
   place of the password box.
 - [ ] Reload. Boot is skipped and the note does not show again (the tutorial
@@ -200,16 +202,19 @@ Open File Explorer and Notes for these checks.
 
 ## 8. File Explorer and file states
 
-- [ ] File Explorer lists `mira_diary.txt`, `messages.db`, `contacts.zip`,
-  `note.txt`, `Private/`, `door_log.csv`, `trace.exe`, and
-  `send_evidence.exe`, in that order. Each shows a padlock or a file icon,
-  the name, and a status ("locked", "not available yet", or "unlocked").
-  The four new files are covered in section 23.
+- [ ] File Explorer lists nine files: `mira_diary.txt`, `messages.db`,
+  `contacts.zip`, `note.txt`, `thoughts.txt`, `Private/`, `door_log.csv`,
+  `trace.exe`, and `send_evidence.exe`, in that order (`thoughts.txt`
+  directly after `note.txt`). Each shows a padlock or a file icon, the
+  name, and a status ("locked", "not available yet", or "unlocked").
+  `Private/` to `send_evidence.exe` are covered in section 23 and
+  `thoughts.txt` in section 24.
 - [ ] A screen reader reads each row as "<name>, <status>".
 - [ ] The list is one Tab stop. Arrow keys and single click select. Double
   click or Enter opens.
-- [ ] Open `note.txt`. A "note.txt" window shows Mira's 8 lines in the
-  handwriting font, with no "OK, I'll help" button.
+- [ ] Open `note.txt`. A "note.txt" window shows Mira's nine lines in the
+  handwriting font, ending with "- Mira" and then "P.S. Not everything I
+  left is on the screen.", with no "OK, I'll help" button.
 - [ ] Before Chapter 1, open `messages.db`. A dialog titled "Not available
   yet" says "messages.db is not available yet." and, on its own line below
   it, "Solve mira_diary.txt first.". It has one "Close" button that has
@@ -299,8 +304,9 @@ Open `mira_diary.txt` from File Explorer.
   open.". The tutorial text "Password accepted. Welcome back, Mira." does not
   appear anywhere (feedback line or screen reader).
 - [ ] Within 1.5 seconds the dialog closes and a "mira_diary.txt" window opens
-  with 7 lines, starting "October 30. I keep telling myself I'm being silly."
-  and ending with the line about `messages.db`.
+  with 8 lines, starting "October 30. I keep telling myself I'm being silly."
+  The seventh line is the one about `messages.db`, and the last line is the
+  team page line (section 21).
 - [ ] File Explorer and the Start_Menu now show `mira_diary.txt` with a file
   icon and "unlocked".
 - [ ] Close the diary and open `mira_diary.txt` again. It opens straight in a
@@ -315,14 +321,14 @@ Open `mira_diary.txt` from File Explorer.
 
 - [ ] After Chapter 1, reload. The Desktop shows and `mira_diary.txt` is
   still unlocked. No windows are reopened (open windows are not saved).
-- [ ] `localStorage.getItem('hallowin.progress')` shows `"version":5` and
+- [ ] `localStorage.getItem('hallowin.progress')` shows `"version":6` and
   `"chapter1Complete":true`, with keys in this order: `version`, `bootSeen`,
   `stickyDismissed`, `hintLevel`, `tutorialComplete`, `chapter1Complete`,
   `chapter1HintLevel`, `chapter2Complete`, `chapter2HintLevel`,
   `chapter3Complete`, `chapter3HintLevel`, `chapter4Complete`,
   `chapter4HintLevel`, `chapter5Complete`, `chapter5HintLevel`,
   `chapter6Complete`, `chapter6HintLevel`, `endingChosen`, `shownQuestIds`,
-  `calmMode`.
+  `shownThoughtIds`, `calmMode`.
 
 ### Phase 1 save migration
 
@@ -336,18 +342,20 @@ Open `mira_diary.txt` from File Explorer.
   ```
   The Desktop shows directly. Calm Mode is off. `mira_diary.txt` is locked.
 - [ ] Open `mira_diary.txt` and click Hint once. The save now has
-  `"version":5`, `"hintLevel":2`, `"chapter1Complete":false`,
+  `"version":6`, `"hintLevel":2`, `"chapter1Complete":false`,
   `"chapter1HintLevel":1`, the four Chapter 2 and 3 fields at their
   defaults (`false`, `0`, `false`, `0`), the six Chapter 4 to 6 fields at
   their defaults (`false`, `0`, `false`, `0`, `false`, `0`),
-  `"endingChosen":null`, and
+  `"endingChosen":null`,
   `"shownQuestIds":["find-diary"]` (plus
-  `"learn-print"` if that quest notification was shown). (The migration
+  `"learn-print"` if that quest notification was shown), and
+  `"shownThoughtIds":["t-desktop"]` (the catch-up for a finished
+  tutorial; no thought bubble shows for it). (The migration
   happens in memory; the stored value changes on the next save, which is
   the first quest notification shown after the reload.)
 - [ ] Corrupt save: `localStorage.setItem('hallowin.progress', '{oops');
   location.reload();`. The game starts at the boot screen with no error.
-- [ ] Newer version: set `{"version":6}` the same way and reload. The game
+- [ ] Newer version: set `{"version":7}` the same way and reload. The game
   starts at the boot screen with no error.
 
 ### Storage blocked (optional)
@@ -365,7 +373,8 @@ Open `mira_diary.txt` from File Explorer.
 - [ ] "Yes, reset" restarts at the boot screen. All windows, the toast, and
   the dimming are gone. Calm Mode is still on.
 - [ ] The save has `chapter1Complete: false`, `chapter1HintLevel: 0`,
-  `tutorialComplete: false`, `shownQuestIds: []`, and the same `calmMode`.
+  `tutorialComplete: false`, `shownQuestIds: []`, `shownThoughtIds: []`,
+  and the same `calmMode`.
 - [ ] Repeat with Calm Mode off. It stays off after reset.
 
 ## 13. Calm Mode
@@ -375,6 +384,8 @@ Turn Calm Mode on in the Start_Menu.
 - [ ] Solve Chapter 1. The padlock shows a static "unlocked" state with no
   motion or flicker, and the diary opens within 1 second.
 - [ ] No darkening and no toast appear, even after waiting 10 seconds.
+  Thought bubbles at the bottom center still appear: they are story, not
+  scares (section 24).
 - [ ] Window open, minimize, maximize, and Start_Menu changes are instant.
 - [ ] Boot shows no flicker (Reset and watch the boot screen).
 - [ ] Calm Mode survives a reload.
@@ -531,7 +542,9 @@ item says otherwise.
   The Desktop shows "New Quest: messages.db" and "Read the signature
   backwards.". "New
   Quest: Find Mira's diary" and "Quest complete: Mira's diary unlocked" do
-  not appear. `mira_diary.txt` is unlocked. Reload again: nothing shows.
+  not appear. `mira_diary.txt` is unlocked. No thought bubble shows (the
+  Chapter 1 thoughts are caught up into `thoughts.txt`, section 24).
+  Reload again: nothing shows.
 - [ ] `find-diary-reminder`: see "Idle reminder" below.
 - [ ] No notification text mentions violence or gore, and none contains a
   link, image, or icon.
@@ -665,21 +678,23 @@ or queued, and the tab is visible.
     calmMode: false };
   import('./src/game/progress.js').then((m) => console.log(m.migrateProgress(v2)));
   ```
-  The result has `version: 5`, every value from `v2`, `shownQuestIds: []`,
-  the four Chapter 2 and 3 fields at their defaults, and the six Chapter 4
-  to 6 fields and `endingChosen: null` at their defaults, in the key order
-  of section 11.
+  The result has `version: 6`, every value from `v2`, `shownQuestIds: []`,
+  the four Chapter 2 and 3 fields at their defaults, the six Chapter 4
+  to 6 fields and `endingChosen: null` at their defaults, and
+  `shownThoughtIds: ['t-desktop']`, in the key order of section 11.
 - [ ] Store the same save and reload:
   ```js
   localStorage.setItem('hallowin.progress', JSON.stringify(v2));
   location.reload();
   ```
   The Desktop shows directly, Calm Mode is off, and `mira_diary.txt` is
-  locked. "New Quest: Find Mira's diary" shows. The save now has
-  `"version":5`, the same values as `v2`, the four Chapter 2 and 3 fields
-  and the seven Chapter 4 to 6 and ending fields at their defaults, and
+  locked. "New Quest: Find Mira's diary" shows, and no thought bubble
+  shows. The save now has
+  `"version":6`, the same values as `v2`, the four Chapter 2 and 3 fields
+  and the seven Chapter 4 to 6 and ending fields at their defaults,
   `"shownQuestIds":["find-diary"]`
-  (the id of the notification that just showed).
+  (the id of the notification that just showed), and
+  `"shownThoughtIds":["t-desktop"]`.
 
 ### Reset
 
@@ -816,7 +831,7 @@ agree.
   does not try to enter full screen by itself (no console error, no browser
   prompt).
 - [ ] `localStorage.getItem('hallowin.progress')` has no new key for full
-  screen, before and after using the button (still `"version":5`).
+  screen, before and after using the button (still `"version":6`).
 
 ### Not supported or blocked
 
@@ -963,12 +978,12 @@ message, the last diary line, and the Vellum Labs team page at
   game's save, and localStorage is shared only on the same origin.
 - A plain local server needs the `.html` suffix. On GitHub Pages and
   Netlify, `vellum-labs/team` (no suffix) also works. Check both on the
-  live site.
+  live site ("Deploy" below and section 24).
 - Save with Chapter 1 complete (paste in the console on the game or team
   page, then reload):
-  `localStorage.setItem('hallowin.progress', '{"version":5,"bootSeen":true,"stickyDismissed":true,"hintLevel":0,"tutorialComplete":true,"chapter1Complete":true,"chapter1HintLevel":0,"chapter2Complete":false,"chapter2HintLevel":0,"chapter3Complete":false,"chapter3HintLevel":0,"chapter4Complete":false,"chapter4HintLevel":0,"chapter5Complete":false,"chapter5HintLevel":0,"chapter6Complete":false,"chapter6HintLevel":0,"endingChosen":null,"shownQuestIds":[],"calmMode":false}')`
+  `localStorage.setItem('hallowin.progress', '{"version":6,"bootSeen":true,"stickyDismissed":true,"hintLevel":0,"tutorialComplete":true,"chapter1Complete":true,"chapter1HintLevel":0,"chapter2Complete":false,"chapter2HintLevel":0,"chapter3Complete":false,"chapter3HintLevel":0,"chapter4Complete":false,"chapter4HintLevel":0,"chapter5Complete":false,"chapter5HintLevel":0,"chapter6Complete":false,"chapter6HintLevel":0,"endingChosen":null,"shownQuestIds":[],"shownThoughtIds":["t-desktop","t-diary","t-teamlink"],"calmMode":false}')`
 - Save after Ending_A ("Send the evidence"), all six chapters done:
-  `localStorage.setItem('hallowin.progress', '{"version":5,"bootSeen":true,"stickyDismissed":true,"hintLevel":0,"tutorialComplete":true,"chapter1Complete":true,"chapter1HintLevel":0,"chapter2Complete":true,"chapter2HintLevel":0,"chapter3Complete":true,"chapter3HintLevel":0,"chapter4Complete":true,"chapter4HintLevel":0,"chapter5Complete":true,"chapter5HintLevel":0,"chapter6Complete":true,"chapter6HintLevel":0,"endingChosen":"A","shownQuestIds":[],"calmMode":false}')`
+  `localStorage.setItem('hallowin.progress', '{"version":6,"bootSeen":true,"stickyDismissed":true,"hintLevel":0,"tutorialComplete":true,"chapter1Complete":true,"chapter1HintLevel":0,"chapter2Complete":true,"chapter2HintLevel":0,"chapter3Complete":true,"chapter3HintLevel":0,"chapter4Complete":true,"chapter4HintLevel":0,"chapter5Complete":true,"chapter5HintLevel":0,"chapter6Complete":true,"chapter6HintLevel":0,"endingChosen":"A","shownQuestIds":[],"shownThoughtIds":["t-desktop","t-diary","t-teamlink","t-messages","t-underneath","t-contacts","t-checkaddress","t-private","t-lookdeeper","t-doorlog","t-trace","t-choice"],"calmMode":false}')`
 - Corrupt save: `localStorage.setItem('hallowin.progress', '{oops')`
 
 ### Title
@@ -983,20 +998,27 @@ message, the last diary line, and the Vellum Labs team page at
 
 ### Console message
 
-- [ ] Open DevTools > Console, then reload the game. Exactly three lines
+- [ ] Open DevTools > Console, then reload the game. Exactly four lines
   appear, in this order, each as its own entry:
   "If you can read this, you're already learning.",
   "They erased me from the team page. Look at what's left.",
+  "I'm not where they think I am.",
   "— M".
-- [ ] Click "Reset game" and confirm. The three lines do not appear again.
+- [ ] Each entry is plain text: nothing to expand, and no object or
+  getter in it.
+- [ ] Click "Reset game" and confirm. The four lines do not appear again.
 - [ ] The lines appear on every screen the game starts on (boot screen with
   no save, lock screen, Desktop).
 
 ### Diary clue
 
 - [ ] Solve Chapter 1 and open `mira_diary.txt`. The last line reads "They
-  took my name off the team page. vellum-labs/team", after the line about
-  `messages.db`.
+  took my name off our team page. If you need proof I existed, it's still
+  there: /vellum-labs/team", after the line about `messages.db`. The diary
+  has 8 lines.
+- [ ] The address `/vellum-labs/team` is plain text: it is not underlined,
+  the pointer does not change over it, and clicking it does nothing. In
+  DevTools, the diary window contains no `a` element.
 - [ ] The whole diary is readable without cutting off the last line at
   1280x720.
 
@@ -1064,8 +1086,10 @@ message, the last diary line, and the Vellum Labs team page at
 ### Deploy
 
 - [ ] After a push to `main`, the Pages site serves
-  `/vellum-labs/team.html` and `/vellum-labs/team`, with styles and
-  avatars.
+  `<Site_Base>vellum-labs/team.html` and `<Site_Base>vellum-labs/team`,
+  with styles and avatars. `<Site_Base>` is the game's own address,
+  `https://<owner>.github.io/<repo>/`. The full check is in section 24
+  ("Team page on the live site").
 
 ---
 
@@ -1080,13 +1104,16 @@ Chapter 2 unlocks `messages.db` (string slicing). Chapter 3 unlocks
 - Use the toast log snippet from section 19 ("Before you start"). It lists
   the n_corvin message toast as `wallpaper toast`, because it has no quest
   id.
-- Paste-in saves (version 5, keys in the order of section 11). The object
+- Paste-in saves (version 6, keys in the order of section 11). The object
   inside `JSON.stringify` is valid JSON. Paste one in the console, then the
-  page reloads.
+  page reloads. `shownThoughtIds` lists the thoughts of the chapters already
+  done, so no thought bubble shows on load. A thought bubble does show at
+  the bottom center after each solve in this section (section 24); it does
+  not change these checks.
 - Save C1, Chapter 1 done, no quest notification pending:
   ```js
   localStorage.setItem('hallowin.progress', JSON.stringify({
-    "version": 5, "bootSeen": true, "stickyDismissed": true, "hintLevel": 0,
+    "version": 6, "bootSeen": true, "stickyDismissed": true, "hintLevel": 0,
     "tutorialComplete": true, "chapter1Complete": true, "chapter1HintLevel": 0,
     "chapter2Complete": false, "chapter2HintLevel": 0,
     "chapter3Complete": false, "chapter3HintLevel": 0,
@@ -1095,6 +1122,7 @@ Chapter 2 unlocks `messages.db` (string slicing). Chapter 3 unlocks
     "chapter6Complete": false, "chapter6HintLevel": 0,
     "endingChosen": null,
     "shownQuestIds": ["find-diary", "learn-print", "diary-unlocked", "messages-db"],
+    "shownThoughtIds": ["t-desktop", "t-diary", "t-teamlink"],
     "calmMode": false
   }));
   location.reload();
@@ -1102,7 +1130,7 @@ Chapter 2 unlocks `messages.db` (string slicing). Chapter 3 unlocks
 - Save C2, Chapter 2 done, `contacts-zip` not shown yet:
   ```js
   localStorage.setItem('hallowin.progress', JSON.stringify({
-    "version": 5, "bootSeen": true, "stickyDismissed": true, "hintLevel": 0,
+    "version": 6, "bootSeen": true, "stickyDismissed": true, "hintLevel": 0,
     "tutorialComplete": true, "chapter1Complete": true, "chapter1HintLevel": 0,
     "chapter2Complete": true, "chapter2HintLevel": 0,
     "chapter3Complete": false, "chapter3HintLevel": 0,
@@ -1112,6 +1140,8 @@ Chapter 2 unlocks `messages.db` (string slicing). Chapter 3 unlocks
     "endingChosen": null,
     "shownQuestIds": ["find-diary", "learn-print", "diary-unlocked", "messages-db",
       "messages-unlocked"],
+    "shownThoughtIds": ["t-desktop", "t-diary", "t-teamlink", "t-messages",
+      "t-underneath"],
     "calmMode": false
   }));
   location.reload();
@@ -1119,7 +1149,7 @@ Chapter 2 unlocks `messages.db` (string slicing). Chapter 3 unlocks
 - Save C3, Chapter 3 done, `private-folder` not shown yet:
   ```js
   localStorage.setItem('hallowin.progress', JSON.stringify({
-    "version": 5, "bootSeen": true, "stickyDismissed": true, "hintLevel": 0,
+    "version": 6, "bootSeen": true, "stickyDismissed": true, "hintLevel": 0,
     "tutorialComplete": true, "chapter1Complete": true, "chapter1HintLevel": 0,
     "chapter2Complete": true, "chapter2HintLevel": 0,
     "chapter3Complete": true, "chapter3HintLevel": 0,
@@ -1129,6 +1159,8 @@ Chapter 2 unlocks `messages.db` (string slicing). Chapter 3 unlocks
     "endingChosen": null,
     "shownQuestIds": ["find-diary", "learn-print", "diary-unlocked", "messages-db",
       "messages-unlocked", "contacts-zip", "contacts-unlocked"],
+    "shownThoughtIds": ["t-desktop", "t-diary", "t-teamlink", "t-messages",
+      "t-underneath", "t-contacts", "t-checkaddress"],
     "calmMode": false
   }));
   location.reload();
@@ -1378,11 +1410,12 @@ replace any notification. Use the mouse.
     calmMode: false };
   import('./src/game/progress.js').then((m) => console.log(m.migrateProgress(v3)));
   ```
-  The result has `version: 5`, every value from `v3`,
+  The result has `version: 6`, every value from `v3`,
   `chapter2Complete: false`, `chapter2HintLevel: 0`,
   `chapter3Complete: false`, `chapter3HintLevel: 0`, the six Chapter 4 to
-  6 fields at `false` and `0`, and `endingChosen: null`, in the key order
-  of section 11.
+  6 fields at `false` and `0`, `endingChosen: null`, and
+  `shownThoughtIds: ['t-desktop', 't-diary', 't-teamlink']` (the
+  catch-up for Chapter 1), in the key order of section 11.
 - [ ] Store the same save and reload:
   ```js
   localStorage.setItem('hallowin.progress', JSON.stringify(v3));
@@ -1390,16 +1423,18 @@ replace any notification. Use the mouse.
   ```
   The Desktop shows directly. `mira_diary.txt` is unlocked, `messages.db`
   is locked, and `contacts.zip` is not available yet. No quest notification
-  shows.
+  and no thought bubble shows.
 - [ ] Open `messages.db` and click Hint once. The save now has
-  `"version":5`, `"hintLevel":3`, `"chapter1Complete":true`,
+  `"version":6`, `"hintLevel":3`, `"chapter1Complete":true`,
   `"chapter1HintLevel":2`, `"chapter2Complete":false`,
   `"chapter2HintLevel":1`, `"chapter3Complete":false`,
   `"chapter3HintLevel":0`, `"chapter4Complete":false`,
   `"chapter4HintLevel":0`, `"chapter5Complete":false`,
   `"chapter5HintLevel":0`, `"chapter6Complete":false`,
   `"chapter6HintLevel":0`, `"endingChosen":null`, the same
-  `shownQuestIds`, and `"calmMode":false`, in that key order.
+  `shownQuestIds`,
+  `"shownThoughtIds":["t-desktop","t-diary","t-teamlink"]`, and
+  `"calmMode":false`, in that key order.
 - [ ] Repeat with `shownQuestIds: ['find-diary', 'learn-print',
   'diary-unlocked']`. After the reload, "New Quest: messages.db" and "Read
   the signature backwards." show.
@@ -1411,7 +1446,8 @@ replace any notification. Use the mouse.
   boot screen and all windows are gone.
 - [ ] The save has `chapter2Complete: false`, `chapter2HintLevel: 0`,
   `chapter3Complete: false`, `chapter3HintLevel: 0`, `chapter1Complete:
-  false`, `shownQuestIds: []`, and the same `calmMode`.
+  false`, `shownQuestIds: []`, `shownThoughtIds: []`, and the same
+  `calmMode`.
 - [ ] With Calm Mode off, solve Chapter 2 from Save C1 and use Reset while
   the n_corvin toast is visible. The toast is gone and does not come back.
 - [ ] Play through the tutorial and Chapter 1 again. `messages.db` is
@@ -1512,14 +1548,16 @@ only. The Start_Menu Recommended list does not change.
   `[...document.querySelector('.taskbar__tray').children].map((el) => el.className)`
 - The Countdown runs for 10 minutes. The checks that wait for "00:00" take
   that long, with no dialog open, the tab visible, and Calm Mode off.
-- Paste-in saves (version 5, keys in the order of section 11). The object
+- Paste-in saves (version 6, keys in the order of section 11). The object
   inside `JSON.stringify` is valid JSON. Paste one in the console, then the
   page reloads. Save C3 (Chapter 3 done, `private-folder` not shown yet) is
-  in section 22.
+  in section 22. As there, `shownThoughtIds` lists the thoughts of the
+  chapters already done, so no thought bubble shows on load. The thought
+  bubbles after each solve are checked in section 24.
 - Save C4, Chapter 4 done, `door-log` not shown yet:
   ```js
   localStorage.setItem('hallowin.progress', JSON.stringify({
-    "version": 5, "bootSeen": true, "stickyDismissed": true, "hintLevel": 0,
+    "version": 6, "bootSeen": true, "stickyDismissed": true, "hintLevel": 0,
     "tutorialComplete": true, "chapter1Complete": true, "chapter1HintLevel": 0,
     "chapter2Complete": true, "chapter2HintLevel": 0,
     "chapter3Complete": true, "chapter3HintLevel": 0,
@@ -1530,6 +1568,8 @@ only. The Start_Menu Recommended list does not change.
     "shownQuestIds": ["find-diary", "learn-print", "diary-unlocked", "messages-db",
       "messages-unlocked", "contacts-zip", "contacts-unlocked", "private-folder",
       "private-unlocked"],
+    "shownThoughtIds": ["t-desktop", "t-diary", "t-teamlink", "t-messages",
+      "t-underneath", "t-contacts", "t-checkaddress", "t-private", "t-lookdeeper"],
     "calmMode": false
   }));
   location.reload();
@@ -1537,7 +1577,7 @@ only. The Start_Menu Recommended list does not change.
 - Save C5, Chapter 5 done, `trace-exe` not shown yet:
   ```js
   localStorage.setItem('hallowin.progress', JSON.stringify({
-    "version": 5, "bootSeen": true, "stickyDismissed": true, "hintLevel": 0,
+    "version": 6, "bootSeen": true, "stickyDismissed": true, "hintLevel": 0,
     "tutorialComplete": true, "chapter1Complete": true, "chapter1HintLevel": 0,
     "chapter2Complete": true, "chapter2HintLevel": 0,
     "chapter3Complete": true, "chapter3HintLevel": 0,
@@ -1548,6 +1588,9 @@ only. The Start_Menu Recommended list does not change.
     "shownQuestIds": ["find-diary", "learn-print", "diary-unlocked", "messages-db",
       "messages-unlocked", "contacts-zip", "contacts-unlocked", "private-folder",
       "private-unlocked", "door-log", "door-log-unlocked"],
+    "shownThoughtIds": ["t-desktop", "t-diary", "t-teamlink", "t-messages",
+      "t-underneath", "t-contacts", "t-checkaddress", "t-private", "t-lookdeeper",
+      "t-doorlog"],
     "calmMode": false
   }));
   location.reload();
@@ -1555,7 +1598,7 @@ only. The Start_Menu Recommended list does not change.
 - Save C6, Chapter 6 done, no ending yet, `send-evidence` not shown yet:
   ```js
   localStorage.setItem('hallowin.progress', JSON.stringify({
-    "version": 5, "bootSeen": true, "stickyDismissed": true, "hintLevel": 0,
+    "version": 6, "bootSeen": true, "stickyDismissed": true, "hintLevel": 0,
     "tutorialComplete": true, "chapter1Complete": true, "chapter1HintLevel": 0,
     "chapter2Complete": true, "chapter2HintLevel": 0,
     "chapter3Complete": true, "chapter3HintLevel": 0,
@@ -1567,6 +1610,9 @@ only. The Start_Menu Recommended list does not change.
       "messages-unlocked", "contacts-zip", "contacts-unlocked", "private-folder",
       "private-unlocked", "door-log", "door-log-unlocked", "trace-exe",
       "trace-unlocked"],
+    "shownThoughtIds": ["t-desktop", "t-diary", "t-teamlink", "t-messages",
+      "t-underneath", "t-contacts", "t-checkaddress", "t-private", "t-lookdeeper",
+      "t-doorlog", "t-trace", "t-choice"],
     "calmMode": false
   }));
   location.reload();
@@ -1575,7 +1621,7 @@ only. The Start_Menu Recommended list does not change.
   `shownQuestIds`, so `send-evidence` is not in it):
   ```js
   localStorage.setItem('hallowin.progress', JSON.stringify({
-    "version": 5, "bootSeen": true, "stickyDismissed": true, "hintLevel": 0,
+    "version": 6, "bootSeen": true, "stickyDismissed": true, "hintLevel": 0,
     "tutorialComplete": true, "chapter1Complete": true, "chapter1HintLevel": 0,
     "chapter2Complete": true, "chapter2HintLevel": 0,
     "chapter3Complete": true, "chapter3HintLevel": 0,
@@ -1587,6 +1633,9 @@ only. The Start_Menu Recommended list does not change.
       "messages-unlocked", "contacts-zip", "contacts-unlocked", "private-folder",
       "private-unlocked", "door-log", "door-log-unlocked", "trace-exe",
       "trace-unlocked"],
+    "shownThoughtIds": ["t-desktop", "t-diary", "t-teamlink", "t-messages",
+      "t-underneath", "t-contacts", "t-checkaddress", "t-private", "t-lookdeeper",
+      "t-doorlog", "t-trace", "t-choice"],
     "calmMode": false
   }));
   location.reload();
@@ -1594,7 +1643,7 @@ only. The Start_Menu Recommended list does not change.
 - Save EB, after Ending_B: the same as Save EA with `"endingChosen": "B"`:
   ```js
   localStorage.setItem('hallowin.progress', JSON.stringify({
-    "version": 5, "bootSeen": true, "stickyDismissed": true, "hintLevel": 0,
+    "version": 6, "bootSeen": true, "stickyDismissed": true, "hintLevel": 0,
     "tutorialComplete": true, "chapter1Complete": true, "chapter1HintLevel": 0,
     "chapter2Complete": true, "chapter2HintLevel": 0,
     "chapter3Complete": true, "chapter3HintLevel": 0,
@@ -1606,6 +1655,9 @@ only. The Start_Menu Recommended list does not change.
       "messages-unlocked", "contacts-zip", "contacts-unlocked", "private-folder",
       "private-unlocked", "door-log", "door-log-unlocked", "trace-exe",
       "trace-unlocked"],
+    "shownThoughtIds": ["t-desktop", "t-diary", "t-teamlink", "t-messages",
+      "t-underneath", "t-contacts", "t-checkaddress", "t-private", "t-lookdeeper",
+      "t-doorlog", "t-trace", "t-choice"],
     "calmMode": false
   }));
   location.reload();
@@ -2127,11 +2179,14 @@ replace any notification. Use the mouse.
     "calmMode": false };
   import('./src/game/progress.js').then((m) => console.log(m.migrateProgress(v4)));
   ```
-  The result has `version: 5`, every other value from `v4`, and
+  The result has `version: 6`, every other value from `v4`,
   `chapter4Complete: false`, `chapter4HintLevel: 0`,
   `chapter5Complete: false`, `chapter5HintLevel: 0`,
-  `chapter6Complete: false`, `chapter6HintLevel: 0`, and
-  `endingChosen: null`, in the key order of section 11.
+  `chapter6Complete: false`, `chapter6HintLevel: 0`,
+  `endingChosen: null`, and the Chapter 3 catch-up
+  `shownThoughtIds: ['t-desktop', 't-diary', 't-teamlink', 't-messages',
+  't-underneath', 't-contacts', 't-checkaddress']`, in the key order of
+  section 11.
 - [ ] Store the same save and reload:
   ```js
   localStorage.setItem('hallowin.progress', JSON.stringify(v4));
@@ -2140,9 +2195,11 @@ replace any notification. Use the mouse.
   The Desktop shows directly. The four earlier files are unlocked,
   `Private/` is locked, and the other new files are not available yet.
   "New Quest: Private/" and "Join the path pieces with a for loop." show.
-- [ ] The save now has `"version":5`, the same values as `v4`, the seven
-  new fields at their defaults, and `shownQuestIds` ending with
-  `"private-folder"`, in the key order of section 11.
+  No thought bubble shows.
+- [ ] The save now has `"version":6`, the same values as `v4`, the seven
+  new fields at their defaults, `shownQuestIds` ending with
+  `"private-folder"`, and the seven `shownThoughtIds` above, in the key
+  order of section 11.
 - [ ] Open `Private/` and click Hint once. The save has
   `"chapter4HintLevel":1`.
 
@@ -2154,7 +2211,8 @@ replace any notification. Use the mouse.
 - [ ] The save has every chapter flag `false` (`chapter1Complete` to
   `chapter6Complete`), every hint level `0` (including
   `chapter4HintLevel`, `chapter5HintLevel`, and `chapter6HintLevel`),
-  `endingChosen: null`, `shownQuestIds: []`, and the same `calmMode`.
+  `endingChosen: null`, `shownQuestIds: []`, `shownThoughtIds: []`, and
+  the same `calmMode`.
 - [ ] Reset during Ending_A: load Save C6, choose "Send the evidence", and
   while "mira.txt" is still typing, use "Reset game" > "Yes, reset". No
   "Credits" window appears later.
@@ -2247,3 +2305,415 @@ Check at 1280x720 and at 1920x1080.
   windows are the game's own Notes windows.
 - [ ] DevTools > Network shows no new image, sound, or font file during
   Chapters 4 to 6 and both endings.
+
+---
+
+## 24. Inner thoughts
+
+After the player finds a clue, a short italic line in the player
+character's voice shows in a thought bubble at the bottom center of the
+Desktop, above the taskbar and left of the toast area. Each thought shows
+once per save and is collected in `thoughts.txt`, a Notes window listed in
+File Explorer directly after `note.txt`. Thoughts are story, not scares:
+Calm Mode does not hide them. They wait while a dialog is open, while the
+player is typing, and while the tab is hidden.
+
+### Before you start
+
+- The twelve thoughts, in catalog order. A follow-up shows 1 second after
+  the bubble of the thought it follows closes.
+
+  | Id | Shows after | Text |
+  |---|---|---|
+  | `t-desktop` | the Desktop appears | Someone's laptop, still logged in. Nobody's touched it in a year... except someone has. |
+  | `t-diary` | the diary window opens after Chapter 1 | She knew someone was watching her. And she hid something "inside the computer." For whoever found it. For me? |
+  | `t-teamlink` | `t-diary` closes | /vellum-labs/team... that's part of a web address. The page might be on this same site. |
+  | `t-messages` | the "messages.db" window opens after Chapter 2 | nivroc_n backwards is n_corvin. The same name that just messaged me. That's not a coincidence. |
+  | `t-underneath` | `t-messages` closes | Developers never trust what's on the screen. They look underneath. |
+  | `t-contacts` | the "contacts.zip" window opens after Chapter 3 | Daniel Corvin never replied. And her own card is blank, like someone erased her. |
+  | `t-checkaddress` | `t-contacts` closes | A blank card, just like she said about the team page. I should check that address from her diary. |
+  | `t-private` | the "Private/" window opens after Chapter 4 | She made this in June. The pitch was in September. It was hers first. He took it. |
+  | `t-lookdeeper` | `t-private` closes | Where would a developer hide something? Not in a file... in the page itself. |
+  | `t-doorlog` | the "door_log.csv" window opens after Chapter 5 | Someone came in at 11:47. Her window opened at 11:49. She didn't wait for them. She got out. |
+  | `t-trace` | the "trace.exe" window opens after Chapter 6 | Every login comes from her laptop. The last one is today. She's still out there. |
+  | `t-choice` | `t-trace` closes | I could send all of this. Or close the laptop and pretend I never saw any of it. |
+
+- Thought log. It prints a line with the time in milliseconds each time a
+  bubble starts or closes (`[]` means no bubble), with the bubble's
+  position, and a line for each key press and tab change. A reload clears
+  it, so paste it again after each reload. A bubble that starts in the
+  first second after a reload is usually not logged; with Save T1, paste
+  the log while `t-diary` shows, and it records the `t-diary` close and
+  every later bubble:
+  ```js
+  let lastThought = null;
+  const logThought = () => {
+    const b = document.querySelector('.thought-bubble:not(.is-leaving)');
+    const id = b ? b.dataset.thoughtId : null;
+    if (id === lastThought) return;
+    lastThought = id;
+    const t = Math.round(performance.now());
+    if (!b) return console.log(t, '[]');
+    const r = b.getBoundingClientRect();
+    const bar = document.querySelector('.taskbar').getBoundingClientRect();
+    console.log(t, id, {
+      center: Math.round((r.left + r.right) / 2 - innerWidth / 2),
+      aboveTaskbar: Math.round(bar.top - r.bottom),
+      clearOfToasts: Math.round(innerWidth - 12 - 440 - r.right),
+      width: Math.round(r.width),
+      fade: b.classList.contains('thought-bubble--fade'),
+    });
+  };
+  new MutationObserver(logThought).observe(document.body,
+    { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('keydown', () => console.log(Math.round(performance.now()), 'key'));
+  document.addEventListener('visibilitychange', () =>
+    console.log(Math.round(performance.now()), document.visibilityState));
+  ```
+- Read the stored thought ids (works on the game page and on the team
+  page, which share the save):
+  `JSON.parse(localStorage.getItem('hallowin.progress')).shownThoughtIds`
+- Every key press counts as typing for 3 seconds, including arrow keys,
+  Tab, and Shift. Use the mouse for the checks that need "no typing".
+- The version 6 saves of sections 22 and 23 (C1 to C6, EA, EB) list the
+  thoughts of the chapters already done. Two more version 6 saves replay
+  thoughts without solving a puzzle (paste, then the page reloads):
+- Save T0, tutorial done, no thought shown yet (`t-desktop` shows after
+  each load until it has shown once):
+  ```js
+  localStorage.setItem('hallowin.progress', '{"version":6,"bootSeen":true,"stickyDismissed":true,"hintLevel":0,"tutorialComplete":true,"chapter1Complete":false,"chapter1HintLevel":0,"chapter2Complete":false,"chapter2HintLevel":0,"chapter3Complete":false,"chapter3HintLevel":0,"chapter4Complete":false,"chapter4HintLevel":0,"chapter5Complete":false,"chapter5HintLevel":0,"chapter6Complete":false,"chapter6HintLevel":0,"endingChosen":null,"shownQuestIds":["find-diary","learn-print"],"shownThoughtIds":[],"calmMode":false}');
+  location.reload();
+  ```
+- Save T1, Chapter 1 done, only `t-desktop` shown (as if the page was
+  reloaded before `t-diary` could show):
+  ```js
+  localStorage.setItem('hallowin.progress', '{"version":6,"bootSeen":true,"stickyDismissed":true,"hintLevel":0,"tutorialComplete":true,"chapter1Complete":true,"chapter1HintLevel":0,"chapter2Complete":false,"chapter2HintLevel":0,"chapter3Complete":false,"chapter3HintLevel":0,"chapter4Complete":false,"chapter4HintLevel":0,"chapter5Complete":false,"chapter5HintLevel":0,"chapter6Complete":false,"chapter6HintLevel":0,"endingChosen":null,"shownQuestIds":["find-diary","learn-print","diary-unlocked","messages-db"],"shownThoughtIds":["t-desktop"],"calmMode":false}');
+  location.reload();
+  ```
+- For the hidden-tab checks, open a second tab on the team page of the
+  same address (for example http://localhost:8000/vellum-labs/team.html).
+  Switch tabs by clicking them with the mouse.
+
+### Each thought after its trigger
+
+Calm Mode on, so the n_corvin toasts do not distract. Use the thought log.
+After typing an answer, wait 4 seconds without pressing a key, then click
+Run Code with the mouse.
+
+- [ ] `t-desktop`: from a clean save, finish the tutorial. About 1 second
+  after the Desktop appears, the bubble shows the `t-desktop` text.
+- [ ] `t-diary` and `t-teamlink`: solve Chapter 1. About 1 second after the
+  "mira_diary.txt" window opens, `t-diary` shows. After it closes,
+  `t-teamlink` shows.
+- [ ] `t-messages` and `t-underneath`: load Save C1 and solve Chapter 2.
+- [ ] `t-contacts` and `t-checkaddress`: load Save C2 and solve Chapter 3.
+- [ ] `t-private` and `t-lookdeeper`: load Save C3 and solve Chapter 4.
+- [ ] `t-doorlog`: load Save C4 and solve Chapter 5. No follow-up shows.
+- [ ] `t-trace` and `t-choice`: load Save C5 and solve Chapter 6.
+- [ ] In each case the bubble text matches the table exactly, including
+  the ASCII double quotes around `inside the computer.` in `t-diary`.
+- [ ] Reopening an unlocked file (for example `messages.db` again) shows no
+  thought. Failed runs, hints, Cancel, and opening `note.txt` show none.
+- [ ] With Calm Mode off, a thought bubble and an n_corvin toast can be
+  visible at the same time. Neither waits for the other, and the bubble
+  does not cover the toast.
+
+### Delay, visible time, and follow-ups
+
+Load Save T1 with Calm Mode off, paste the thought log while `t-diary`
+shows, and then do not touch the mouse or keyboard.
+
+- [ ] `t-diary` starts about 1 second after the Desktop appears (by eye,
+  or with a stopwatch).
+- [ ] `t-diary` stays about 7 seconds.
+- [ ] `t-teamlink` starts 1000 ms after the `[]` line of `t-diary` (within
+  100 ms in the log), then closes 7000 ms after it started (within 100
+  ms). No other bubble follows.
+- [ ] Only one bubble is visible at any time.
+
+### Dialog hold and forced close
+
+- [ ] Load Save T1. When `t-diary` shows, open `messages.db` from File
+  Explorer with a double click. The Chapter 2 dialog opens and the bubble
+  disappears at once, with no fade.
+- [ ] Wait 10 seconds with the dialog open. No bubble shows.
+- [ ] Click Cancel with the mouse. `t-teamlink` shows within 1 second.
+- [ ] `t-diary` never shows again: not after the dialog closes, not after
+  opening and closing another dialog, and not after a reload.
+- [ ] Open `thoughts.txt`. It lists `t-desktop`, `t-diary`, and
+  `t-teamlink`, in that order.
+- [ ] The "Not available yet" dialog holds thoughts the same way: load
+  Save T1. While `t-diary` shows, open `contacts.zip` from File Explorer
+  with a double click. The bubble disappears at once. No bubble shows
+  while the dialog is open. Click Close with the mouse. `t-teamlink` shows
+  within 1 second.
+
+### Typing hold
+
+- [ ] Load Save T1. While `t-diary` shows, paste the thought log, click the
+  wallpaper, then press Shift about once a second. The bubble stays (typing never closes it) and
+  closes on its normal time.
+- [ ] Keep pressing Shift for 10 more seconds. `t-teamlink` does not show
+  while you press. Stop. `t-teamlink` shows 3000 to 3300 ms after the last
+  `key` line.
+- [ ] Typing hold and the `thoughts.txt` empty state: from a clean save,
+  finish the tutorial with Ctrl+Enter and keep pressing a key at most 2
+  seconds apart from then on: Shift while the Desktop appears, then Tab to
+  the File Explorer icon, Enter, arrow keys to `thoughts.txt`, and Enter.
+  The "thoughts.txt" window shows the single line "Nothing yet.". (If
+  `t-desktop` showed first, use "Reset game" and try again.)
+- [ ] Stop pressing keys. About 3 seconds later `t-desktop` shows, and in
+  the open window the `t-desktop` line replaces "Nothing yet.". Focus
+  stays where it was (check `document.activeElement`).
+
+### Hidden tab
+
+- [ ] Thought waits while hidden: in the game console, paste the
+  `localStorage.setItem(...)` line of Save T0 without its
+  `location.reload();` line. Then run
+  `setTimeout(() => location.reload(), 3000)` and click the team page tab
+  before 3 seconds pass, so the game reloads while its tab is hidden. Wait
+  30 seconds there. In the team page console, the stored thought ids are
+  still `[]`.
+- [ ] Click the game tab. `t-desktop` shows right after you come back
+  (within about 1 second), not before. The stored ids are now
+  `["t-desktop"]`.
+- [ ] Bubble visible while hidden: load Save T0. When `t-desktop` shows,
+  paste the thought log and click the team page tab at once. Wait 20
+  seconds. Click the game tab. The bubble is still there.
+- [ ] Keep the pointer away from it. It closes 7000 ms after the `visible`
+  line (within 100 ms), a full 7 seconds, not the time that was left.
+
+### Hover and focus pause
+
+- [ ] Load Save T0. When `t-desktop` shows, move the pointer over it (the
+  pointer is a hand) and keep it there for 15 seconds. The bubble stays.
+  Move the pointer away. It closes about 7 seconds later, not sooner.
+- [ ] Load Save T0. When `t-desktop` shows, press Tab until the bubble has
+  focus (it shows a focus ring). Wait 15 seconds. The bubble stays. Press
+  Tab to move focus away. It closes about 7 seconds later.
+
+### Closing by click, Enter, and Escape
+
+- [ ] Load Save T0. Click the bubble. It closes (with a 300 ms fade outside
+  Calm Mode) and nothing else happens. Focus does not move.
+- [ ] Load Save T0. When `t-desktop` shows, press Tab until the bubble has
+  focus and press Enter. It closes, and focus goes back to the element
+  that had focus just before the bubble (`document.activeElement` is not
+  `body`). Enter does not activate anything else.
+- [ ] Repeat with Escape. Same result.
+- [ ] Clicking the bubble never opens anything, and it has no close
+  button.
+
+### Calm Mode and reduced motion
+
+Paste the thought log while `t-diary` shows, and read `fade` on the
+`t-teamlink` line.
+
+- [ ] Calm Mode off, reduced motion off: load Save T1. The log shows
+  `fade: true`. The bubble fades in and out over about 300 ms.
+- [ ] Calm Mode on: paste Save T1 with `"calmMode":false` changed to
+  `"calmMode":true`. The thoughts still show, with the same timing as in
+  "Delay, visible time, and follow-ups" (1000 ms to the follow-up, 7000
+  ms visible). The log shows `fade: false`. The bubble appears and
+  disappears at once.
+- [ ] Reduced motion: set `prefers-reduced-motion: reduce`, Calm Mode off,
+  load Save T1. Same as Calm Mode: `fade: false`, no fade.
+- [ ] Calm Mode stops no thought: load Save T1. While `t-diary` shows,
+  turn Calm Mode on and off in the Start_Menu with the mouse.
+  `t-teamlink` still shows after `t-diary` closes.
+
+### Screen reader
+
+Use NVDA, VoiceOver, or another screen reader.
+
+- [ ] Load Save T1. The screen reader reads `t-diary` once when it appears
+  and `t-teamlink` once when it appears. Nothing is read twice, and nothing
+  is read when a bubble closes.
+- [ ] Tab to a bubble. It is read as "Thought: " followed by the text.
+- [ ] In DevTools, the bubble has `role="note"` and no `aria-live` or
+  `role="status"`. It is not inside `.desktop__toasts` and has no `toast`
+  class.
+- [ ] The "thoughts.txt" text area is read as "thoughts.txt" when it gets
+  focus, and each line is readable.
+
+### Position and screen sizes
+
+Load Save T1 at each size, paste the thought log while `t-diary` shows,
+and read the fields on the `t-teamlink` line. `t-diary`, the longest text,
+is checked by eye. Both texts are wider than the bubble's maximum width at
+these sizes, so they wrap.
+
+| Check | 1280x720 | 1920x1080 |
+|---|---|---|
+| `center` is -1, 0, or 1 | [ ] | [ ] |
+| `aboveTaskbar` is at least 12 (16 expected) | [ ] | [ ] |
+| `clearOfToasts` is at least 16 | [ ] | [ ] |
+| `width` is at most 336 (1280) or 576 (1920) | [ ] | [ ] |
+| The whole `t-diary` and `t-teamlink` text is visible and wraps inside the bubble | [ ] | [ ] |
+| The bubble does not cover the taskbar or a toast at the bottom right | [ ] | [ ] |
+
+- [ ] Narrower window: set 1024x768 and load Save T1. While `t-diary`
+  shows,
+  `getComputedStyle(document.querySelector('.thought-bubble')).maxWidth`
+  is `288px` (the minimum, not smaller) and the text wraps. With the log
+  pasted, `t-teamlink` has `width` 288. (At this size the bubble may touch
+  the toast area. That is expected.)
+- [ ] Load Save T1. While `t-diary` shows, open File Explorer with a double
+  click and click Maximize. The bubble stays on top of the maximized
+  window, and `t-teamlink` also shows on top of it.
+- [ ] Text is italic, at least 16px, and light on dark (`#e6e9f2` on
+  `#0f1424`, about 15:1).
+- [ ] The bubble has text only: no image, icon, link, title line, or close
+  button. No sound plays.
+
+### thoughts.txt
+
+- [ ] File Explorer lists `thoughts.txt` fifth, directly after `note.txt`,
+  with a file icon and "unlocked", on a clean save after the tutorial and
+  with Saves C3 and C6. The screen reader reads "thoughts.txt, unlocked".
+- [ ] The Start_Menu Recommended list still shows exactly `note.txt`,
+  `mira_diary.txt`, `messages.db`, and `contacts.zip`. No new Desktop icon
+  or Taskbar app appears.
+- [ ] Open `thoughts.txt` with a double click and with Enter. A Notes
+  window titled "thoughts.txt" opens, with no dialog, no puzzle, and no
+  quest notification. No bubble shows because of it.
+- [ ] Open it again while it is open (or minimized). The same window is
+  restored and focused. No second window opens.
+- [ ] The text is italic, in the normal font (not the handwriting font),
+  at least 16px, with a contrast of at least 4.5:1.
+- [ ] Order: load Save C6. The window lists the twelve texts of the table,
+  one per line, in table order.
+- [ ] Live update: load Save T1. While `t-diary` shows, open
+  `thoughts.txt` with a double click. It lists the `t-desktop` and
+  `t-diary` lines. Click inside the window's text and leave it open. When
+  `t-teamlink` starts, its line is added at the end, and focus does not
+  move.
+- [ ] Scrolling: with Save C6, make the window small (about 320 by 200).
+  The text scrolls with the mouse wheel. Tab to the text area (it shows a
+  focus ring) and use the arrow keys. It scrolls with the keyboard too.
+- [ ] The window moves, resizes, minimizes, maximizes, and closes as in
+  sections 6 and 7, and fits above the taskbar at 1280x720 and 1920x1080.
+
+### No repeat after reload
+
+- [ ] Load Save T0 and let `t-desktop` show and close. Reload. No bubble
+  shows. `thoughts.txt` still lists `t-desktop`.
+- [ ] After playing Chapter 1 (both diary thoughts shown), reload and
+  reopen `mira_diary.txt`. No bubble shows.
+- [ ] Reload during the delay: load Save T0, let `t-desktop` close, and
+  solve Chapter 1. Reload (F5) within 1 second of the diary window
+  opening, before `t-diary` shows. After the reload, `t-diary` shows about
+  1 second after the Desktop appears, then `t-teamlink`. Each shows only
+  once. (Save T1 sets up the same state.)
+- [ ] A missing follow-up: load Save T1, let `t-diary` show, and reload
+  before `t-teamlink` shows. After the reload, `t-teamlink` shows about 1
+  second after the Desktop appears. `t-diary` does not show again.
+
+### Catch-up for version 5 saves
+
+Paste each save, wait 10 seconds, then open `thoughts.txt`. Check the
+migrated list with
+`import('./src/game/progress.js').then((m) => console.log(m.loadProgress().shownThoughtIds))`.
+
+- Save V5-T, tutorial done, no chapter:
+  ```js
+  localStorage.setItem('hallowin.progress', '{"version":5,"bootSeen":true,"stickyDismissed":true,"hintLevel":0,"tutorialComplete":true,"chapter1Complete":false,"chapter1HintLevel":0,"chapter2Complete":false,"chapter2HintLevel":0,"chapter3Complete":false,"chapter3HintLevel":0,"chapter4Complete":false,"chapter4HintLevel":0,"chapter5Complete":false,"chapter5HintLevel":0,"chapter6Complete":false,"chapter6HintLevel":0,"endingChosen":null,"shownQuestIds":["find-diary","learn-print"],"calmMode":false}');
+  location.reload();
+  ```
+- Save V5-1, Chapter 1 done:
+  ```js
+  localStorage.setItem('hallowin.progress', '{"version":5,"bootSeen":true,"stickyDismissed":true,"hintLevel":0,"tutorialComplete":true,"chapter1Complete":true,"chapter1HintLevel":0,"chapter2Complete":false,"chapter2HintLevel":0,"chapter3Complete":false,"chapter3HintLevel":0,"chapter4Complete":false,"chapter4HintLevel":0,"chapter5Complete":false,"chapter5HintLevel":0,"chapter6Complete":false,"chapter6HintLevel":0,"endingChosen":null,"shownQuestIds":["find-diary","learn-print","diary-unlocked","messages-db"],"calmMode":false}');
+  location.reload();
+  ```
+- Save V5-3, Chapters 1 to 3 done:
+  ```js
+  localStorage.setItem('hallowin.progress', '{"version":5,"bootSeen":true,"stickyDismissed":true,"hintLevel":0,"tutorialComplete":true,"chapter1Complete":true,"chapter1HintLevel":0,"chapter2Complete":true,"chapter2HintLevel":0,"chapter3Complete":true,"chapter3HintLevel":0,"chapter4Complete":false,"chapter4HintLevel":0,"chapter5Complete":false,"chapter5HintLevel":0,"chapter6Complete":false,"chapter6HintLevel":0,"endingChosen":null,"shownQuestIds":["find-diary","learn-print","diary-unlocked","messages-db","messages-unlocked","contacts-zip","contacts-unlocked"],"calmMode":false}');
+  location.reload();
+  ```
+- Save V5-6, all six chapters done, Ending_A chosen:
+  ```js
+  localStorage.setItem('hallowin.progress', '{"version":5,"bootSeen":true,"stickyDismissed":true,"hintLevel":0,"tutorialComplete":true,"chapter1Complete":true,"chapter1HintLevel":0,"chapter2Complete":true,"chapter2HintLevel":0,"chapter3Complete":true,"chapter3HintLevel":0,"chapter4Complete":true,"chapter4HintLevel":0,"chapter5Complete":true,"chapter5HintLevel":0,"chapter6Complete":true,"chapter6HintLevel":0,"endingChosen":"A","shownQuestIds":["find-diary","learn-print","diary-unlocked","messages-db","messages-unlocked","contacts-zip","contacts-unlocked","private-folder","private-unlocked","door-log","door-log-unlocked","trace-exe","trace-unlocked"],"calmMode":false}');
+  location.reload();
+  ```
+- Save V5-gap, Chapter 2 flag set without Chapter 1:
+  ```js
+  localStorage.setItem('hallowin.progress', '{"version":5,"bootSeen":true,"stickyDismissed":true,"hintLevel":0,"tutorialComplete":true,"chapter1Complete":false,"chapter1HintLevel":0,"chapter2Complete":true,"chapter2HintLevel":0,"chapter3Complete":false,"chapter3HintLevel":0,"chapter4Complete":false,"chapter4HintLevel":0,"chapter5Complete":false,"chapter5HintLevel":0,"chapter6Complete":false,"chapter6HintLevel":0,"endingChosen":null,"shownQuestIds":["find-diary","learn-print"],"calmMode":false}');
+  location.reload();
+  ```
+
+| Save | Migrated `shownThoughtIds` and `thoughts.txt` lines | Result |
+|---|---|---|
+| V5-T | `t-desktop` | [ ] |
+| V5-1 | `t-desktop`, `t-diary`, `t-teamlink` | [ ] |
+| V5-3 | the V5-1 ids, then `t-messages`, `t-underneath`, `t-contacts`, `t-checkaddress` | [ ] |
+| V5-6 | all twelve, in table order | [ ] |
+| V5-gap | `t-desktop` only (no Chapter 2 thoughts) | [ ] |
+
+- [ ] With every save above, no thought bubble shows, even after 10
+  seconds.
+- [ ] With Save V5-1, solve Chapter 2. `t-messages` and `t-underneath`
+  show as bubbles, and `thoughts.txt` lists them after the three
+  caught-up lines.
+
+### Reset
+
+- [ ] Load Save T1. While `t-diary` shows, open `thoughts.txt`, then use
+  "Reset game" > "Yes, reset". The bubble and the window are gone, and
+  `t-teamlink` does not appear later.
+- [ ] The save has `shownThoughtIds: []` and keeps only `calmMode`.
+- [ ] Play the tutorial again. `t-desktop` shows again, and `thoughts.txt`
+  lists only it.
+
+### The last thought and the ending choice
+
+- [ ] Load Save C5 with Calm Mode on and solve Chapter 6 with the mouse.
+  When `t-trace` shows, double click `send_evidence.exe` in File Explorer
+  at once. The bubble disappears with no fade and the choice dialog opens.
+- [ ] Click "Send the evidence". Ending_A plays as in section 23.
+  `t-choice` never shows as a bubble, even 20 seconds after the "Credits"
+  window opens.
+- [ ] `thoughts.txt` lists `t-choice` last, and the stored ids end with
+  `"t-choice"`.
+
+### Story changes
+
+- [ ] Sticky note: Mira's nine lines, ending "- Mira" and then "P.S. Not
+  everything I left is on the screen.", are all readable with the "OK,
+  I'll help" button visible at 1280x720 and 1920x1080 (sections 1 and 8).
+- [ ] Diary: the last line is "They took my name off our team page. If
+  you need proof I existed, it's still there: /vellum-labs/team", as plain
+  text with no link (section 21).
+- [ ] Console: four lines, with "I'm not where they think I am." directly
+  before "— M" (section 21).
+- [ ] None of the thoughts, "Nothing yet.", the diary, the note, or the
+  console lines names a key (such as F12, Enter, Escape, or Tab) or says
+  "console". Nothing in the game tells the player to open the developer
+  tools.
+
+### Team page on the live site
+
+`<Site_Base>` is the game's own address on GitHub Pages,
+`https://<owner>.github.io/<repo>/` (for the live demo,
+https://dhiyanajwa.github.io/hallowin/). Check after a push to `main` and
+a finished Pages run.
+
+- [ ] Open `<Site_Base>vellum-labs/team`. The team page shows with its
+  styles and all four avatars.
+- [ ] Open `<Site_Base>vellum-labs/team.html`. Same page, same look.
+- [ ] For both addresses, DevTools > Network shows `team.css`, `team.js`,
+  and the `team-*.svg` avatars loaded with status 200 from
+  `<Site_Base>vellum-labs/` and `<Site_Base>assets/images/`, and no
+  request to another site.
+- [ ] Both addresses read the game's save: after Ending_A in the game at
+  `<Site_Base>`, both show Mira's restored card.
+- [ ] The host root (`https://<owner>.github.io/vellum-labs/team`) is not
+  part of the game and is not checked.
+
+### Branding and assets
+
+- [ ] No Microsoft product name, logo, or branding appears in the bubble,
+  the "thoughts.txt" window, or File Explorer. The window is the game's own
+  Notes window.
+- [ ] DevTools > Network shows no new image, sound, or font file while
+  thoughts show.

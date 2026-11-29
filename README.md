@@ -160,7 +160,8 @@ Worker. There is no backend.
 - Unlock order: Chapter 4 opens `Private/`, Chapter 5 opens `door_log.csv`,
   and Chapter 6 opens `trace.exe`. After Chapter 6, `send_evidence.exe`
   opens without a puzzle. File Explorer lists all eight files with their
-  status. The Start menu Recommended list keeps its four files.
+  status (nine since [Inner thoughts](#inner-thoughts) added
+  `thoughts.txt`). The Start menu Recommended list keeps its four files.
 - Files further ahead show "Not available yet" with the file to solve first:
   "Solve contacts.zip first." for `Private/`, "Solve Private/ first." for
   `door_log.csv`, "Solve door_log.csv first." for `trace.exe`, and "Solve
@@ -245,16 +246,93 @@ Worker. There is no backend.
   or `null`). Version 1, 2, 3, and 4 saves migrate automatically. "Reset
   game" clears the new fields and keeps only Calm Mode.
 
+### Inner thoughts
+- After the player finds a clue, a short italic line in the player
+  character's voice says what the clue means, for example "Someone's laptop,
+  still logged in. Nobody's touched it in a year... except someone has."
+  when the Desktop first appears.
+- There are twelve thoughts, frozen plain data in `src/game/thoughts.js`.
+  Seven start from an event: the Desktop appearing, the diary opening after
+  Chapter 1, and each Chapter 2 to 6 reward window opening after its solve.
+  The other five follow one of those thoughts (for example, the team page
+  address thought follows the diary thought). No thought contains a puzzle
+  answer the player has not found yet.
+- A thought shows in a thought bubble at the bottom center of the Desktop,
+  above the taskbar and clear of the toast area at the bottom right. It is
+  text only: no title, no close button, no sound, and no `toast` class, so
+  it never shares the toast slot with notifications or scares.
+- Timing: a thought shows 1000 ms after its trigger. Thoughts show one at a
+  time, in the order they were triggered, with at least 1000 ms between the
+  end of one bubble and the start of the next. A follow-up thought goes to
+  the front of the queue and shows 1000 ms after the bubble of the thought
+  it follows closes.
+- A bubble stays for 7000 ms. The time pauses while the pointer is over the
+  bubble, while it has keyboard focus, and while the tab is hidden. When the
+  last pause ends, the bubble gets a new full 7000 ms, not the time that was
+  left.
+- Holds: no bubble starts while a dialog is open (puzzle, "Not available
+  yet", the ending choice, or the Ending B screen), while the player is
+  typing (the scare gate's `isTyping()`, read only), or while the tab is
+  hidden. A waiting thought keeps waiting with no time limit and shows once
+  every hold has ended. Typing never closes a visible bubble.
+- If a dialog opens while a bubble is visible, the bubble closes at once with
+  no fade. That thought never shows as a bubble again, but it stays in
+  `thoughts.txt`. A thought that follows it still shows after the dialog
+  closes.
+- Click the bubble, or press Enter or Escape while it has focus, to close
+  it. Tab reaches the bubble, and focus goes back to where it was when the
+  bubble closes. Each thought is announced once through the shared screen
+  reader live region.
+- Thoughts are story, not scares. In Calm Mode they still show with the same
+  timing, and they appear and disappear with no fade. With reduced motion
+  there is no fade either. Outside both, the bubble fades in and out over
+  300 ms.
+- If "Send the evidence" or "Close the laptop" is chosen while the last
+  thought ("I could send all of this...") is still waiting, it is recorded
+  in `thoughts.txt` and never shows as a bubble.
+- `thoughts.txt` is a new file in File Explorer, directly after `note.txt`,
+  so File Explorer lists nine files. It is never locked and never opens a
+  puzzle or an "Access Denied" dialog. It opens a Notes window that lists
+  every thought shown so far, oldest first, in the same italic style, or
+  "Nothing yet." before the first one. A new thought is added at the end
+  while the window is open. The Start menu Recommended list keeps its four
+  files.
+- Each thought shows once per save, also across reloads. "Reset game" clears
+  the shown thoughts.
+- Catch-up for older saves: a version 1 to 5 save gets, in `thoughts.txt`,
+  every thought the player already earned, with no bubbles. The Desktop
+  thought counts as earned once the tutorial is solved, and the thoughts of
+  each chapter (with their follow-ups) once that chapter and every earlier
+  chapter are solved. A later chapter flag without the earlier ones catches
+  up nothing from the later chapter. The saved ending, hints, and other
+  fields do not matter.
+- If the page reloads before a thought has shown (during the 1000 ms delay
+  or a hold), the thought shows after the Desktop appears on the next load.
+- Saved progress moved to version 6 with the new field `shownThoughtIds`
+  (the thoughts already shown or recorded, oldest first), directly after
+  `shownQuestIds`. Version 1 to 5 saves migrate automatically and get the
+  catch-up above. Saves from other parts of the game never remove a shown
+  thought.
+- The game changes three story texts so the clues line up with the
+  thoughts: the last diary line, a postscript in `note.txt`, and a fourth
+  console line. See [ARG](#arg).
+
 ## ARG
 
 The game has a small alternate reality game (ARG) layer: some clues lead
 outside the fake OS. Spoilers below.
 
-- **Console message.** When the game loads, three lines from "M" appear once
-  in the browser's developer console (`src/game/devConsole.js`). "Reset
-  game" does not repeat them.
+- **Console message.** When the game loads, four lines from "M" appear once
+  in the browser's developer console (`src/game/devConsole.js`). The third
+  line, "I'm not where they think I am.", comes just before the signature
+  "— M". "Reset game" does not repeat them. The game never tells the player
+  to open the developer tools and never checks whether they are open.
 - **Diary clue.** The last line of `mira_diary.txt`, after Chapter 1, says
-  "They took my name off the team page. vellum-labs/team".
+  "They took my name off our team page. If you need proof I existed, it's
+  still there: /vellum-labs/team". The address is plain text, not a link.
+- **Note postscript.** Mira's note (the sticky note on the lock screen and
+  the `note.txt` window) now ends with a ninth line after "- Mira": "P.S.
+  Not everything I left is on the screen."
 - **Team page.** `vellum-labs/team.html` is the website of the fictional
   studio Vellum Labs. It shows Daniel Corvin as "Senior Developer, creator
   of HalloWin", two other staff, and a blank card that says only
@@ -271,9 +349,21 @@ outside the fake OS. Spoilers below.
   blank. The page never writes to the save, and `team.html` itself is
   unchanged.
 - The team page is a plain static page with relative paths only, no
-  external links, and no social accounts. On GitHub Pages and Netlify,
-  `vellum-labs/team` opens `team.html`. A plain local server may need the
-  full name `vellum-labs/team.html`.
+  external links, and no social accounts.
+- **Finding the team page.** `/vellum-labs/team` in the diary is a path to
+  add to the game's own address, `<Site_Base>vellum-labs/team`. On GitHub
+  Pages the Site_Base is `https://<owner>.github.io/<repo>/`, so for the
+  live demo the page is
+  https://dhiyanajwa.github.io/hallowin/vellum-labs/team. Both
+  `<Site_Base>vellum-labs/team` and `<Site_Base>vellum-labs/team.html` work
+  on GitHub Pages: the Pages workflow (`.github/workflows/pages.yml`)
+  publishes the `vellum-labs/` folder, GitHub Pages serves `team.html` for
+  the path without `.html`, and `team.html` loads its styles, script, and
+  avatars by relative paths, so both addresses load the same files. The
+  host root (`https://<owner>.github.io/vellum-labs/team`) is outside the
+  repository site and is not covered. Netlify also serves `team.html` for
+  `vellum-labs/team`. A plain local server may need the full name
+  `vellum-labs/team.html`.
 - The team page has no scares and no animation, so Calm Mode has nothing to
   turn off there.
 
@@ -290,7 +380,8 @@ src/
     fullscreen.js         Full screen support check, requests, and button sync
     successTransition.js  Tutorial success: save, fade, mount the desktop
     desktop.js            Desktop shell: wallpaper, icons, file opening,
-                          Countdown owner, and the ending flows
+                          Countdown owner, the ending flows, and the
+                          thoughts.txt window
     taskbar.js            Taskbar, task buttons, Full screen button, clock,
                           Calm Mode indicator, Countdown slot
     startMenu.js          Start menu
@@ -301,10 +392,13 @@ src/
     atmosphere.js         Wallpaper scare, both n_corvin message toasts, the
                           Ending B sign-in toast, and toasts
     questNotifier.js      Quest notification toasts (rendering, actions, focus)
+    thoughtBubble.js      Thought bubble DOM shell: timers, holds, pauses,
+                          focus, announcements, and saving shown thoughts
     countdownClock.js     Countdown timer and its taskbar display
   apps/
     explorer.js           File Explorer and Recycle Bin view
-    notes.js              Sticky note, Notes window, and messages.db window
+    notes.js              Sticky note, Notes window (with the italic thought
+                          style for thoughts.txt), and messages.db window
     contacts.js           contacts.zip window (contact cards)
   game/
     devConsole.js         ARG console message (logged once)
@@ -314,13 +408,16 @@ src/
     puzzle.js             Pure output checker and puzzle validation
     answerChecker.js      Tutorial checker (uses puzzle.js)
     files.js              Pure file catalog, chapter chain, status, open routing,
-                          and "Solve ... first." lines
-    progress.js           Saved progress (version 5), migration of versions 1
-                          to 4, and merged saves
+                          "Solve ... first." lines, and the File Explorer list
+                          with thoughts.txt
+    progress.js           Saved progress (version 6), migration of versions 1
+                          to 5 with thought catch-up, and merged saves
     countdown.js          Pure Countdown model: remaining time, pauses, MM:SS
     ending.js             Pure ending state machine and ending texts
     quests.js             Pure quest catalog and quest validation
     questEngine.js        Pure quest queue, relevance, holds, and idle reminder
+    thoughts.js           Pure thought catalog, validation, and catch-up ids
+    thoughtEngine.js      Pure thought queue, holds, timing, and pauses
     scares.js             Scare gate (Calm Mode and typing)
     chime.js              Synthesized success chime
     notifySound.js        Synthesized message sound
@@ -342,7 +439,8 @@ styles/
   main.css                Imports every partial below
   a11y.css, boot.css, lockscreen.css, controls.css, notes.css,
   unlockDialog.css, desktop.css, taskbar.css, startMenu.css,
-  windows.css, explorer.css, contacts.css, puzzle.css, endings.css
+  windows.css, explorer.css, contacts.css, puzzle.css, endings.css,
+  thoughts.css
 assets/images/
   hallowin-logo.svg, mira-avatar.svg, wallpaper.svg,
   team-daniel.svg, team-iris.svg, team-tomas.svg, team-blank.svg
@@ -360,7 +458,9 @@ tests/                    Unit and property tests (node --test, fast-check)
   progress.merge.property.test.js     Merged saves never revert other fields
   progress.v4.test.js                 Version 4 defaults, key order, migration, Reset
   progress.v5.test.js                 Version 5 defaults, key order, migration, merge, Reset
+  progress.v6.test.js                 Version 6 defaults, key order, shown thoughts, Reset
   questSim.js             Quest engine test harness (not a test file)
+  thoughtSim.js           Thought engine and bubble test harness (not a test file)
 docs/manual-qa.md         Manual QA checklist
 ```
 
@@ -553,6 +653,66 @@ team page rule: `progress.migrate.test.js`, `progress.v1.property.test.js`,
 `desktop.chapters.test.js` only the `puzzleFor("chapter4")` check became
 `puzzleFor("chapter7")`. No other existing test file changed.
 
+New for the inner thoughts: `src/game/thoughts.js` (imports nothing),
+`src/game/thoughtEngine.js` (imports only `thoughts.js`),
+`src/os/thoughtBubble.js` (imported only by `main.js`, never imports
+`scares.js`), and `styles/thoughts.css` (imported from `styles/main.css`).
+`files.js` got the `thoughts.txt` entry and the File Explorer list,
+`progress.js` version 6, `shownThoughtIds`, and the catch-up (it now also
+imports `thoughts.js`), `desktop.js` the `thoughts.txt` window, `notes.js`
+the italic thought style option and the `note.txt` postscript, `chapter1.js`
+the new last diary line, `devConsole.js` the fourth console line, and
+`main.js` the thought bubble with the page visibility source and the six
+forwarded Desktop callbacks. New tests:
+
+```
+tests/
+  thoughts.catalog.test.js                  Exact catalog, order, triggers, freezing, validation examples
+  thoughts.validate.property.test.js        Thought validation never throws, flags broken thoughts
+  thoughts.content.test.js                  No puzzle answers, brand, dark, or threat words, key names, "F12", or "console"
+  thoughts.order.property.test.js           Thoughts start in queue order and never early
+  thoughts.once.property.test.js            A thought is never shown twice, across reloads
+  thoughts.holds.property.test.js           Dialog, typing, and hidden-tab holds; visible time pauses
+  thoughts.explorerFiles.property.test.js   File Explorer list is the eight files plus an unlocked thoughts.txt
+  thoughts.catchUp.property.test.js         Catch-up ids follow the chapter table; id cleaning never throws
+  thoughts.catchUp.test.js                  Catch-up of version 1 to 5 saves and the Desktop catch-up
+  thoughts.file.test.js                     thoughts.txt in File Explorer and its Notes window
+  thoughts.styles.test.js                   Italic text, sizes, position, width, and stacking order
+  thoughts.wiring.test.js                   main.js wiring, visibility source, import rules, no new assets
+  thoughtBubble.test.js                     Bubble timing, holds, pauses, close, focus, motion, destroy
+  progress.v6.test.js                       Version 6 defaults, key order, shown thoughts, Reset, save patch
+  progress.v6.migrate.property.test.js      Migration never throws and keeps every field
+  progress.v6.merge.property.test.js        Saves never remove a shown thought id
+  progress.v6.roundtrip.property.test.js    Version 6 progress round-trips
+  story.changes.test.js                     Diary line, note postscript, console lines, team page paths
+  thoughtSim.js                             Engine and bubble harness with a fake clock (not a test file)
+```
+
+These existing tests were edited, each only for its reason:
+
+- Version 6 (version number, `shownThoughtIds` in defaults, fixtures, and key
+  order, catch-up ids in migration results, newer-version example `7`, and a
+  thought writer in the merge model): `progress.merge.property.test.js`,
+  `progress.migrate.property.test.js`, `progress.migrate.test.js`,
+  `progress.reset.property.test.js`, `progress.roundtrip.property.test.js`,
+  `progress.shownIds.property.test.js`, `progress.v1.property.test.js`,
+  `progress.v2tov3.property.test.js`, `progress.v3.test.js`,
+  `progress.v4.legacy.property.test.js`, `progress.v4.merge.property.test.js`,
+  `progress.v4.migrate.property.test.js`, `progress.v4.reset.property.test.js`,
+  `progress.v4.roundtrip.property.test.js`, `progress.v4.test.js`,
+  `progress.v5.legacy.property.test.js`, `progress.v5.merge.property.test.js`,
+  `progress.v5.migrate.property.test.js`, `progress.v5.reset.property.test.js`,
+  `progress.v5.roundtrip.property.test.js`, and `progress.v5.test.js`.
+- The new last diary line: `chapter1.test.js`.
+- The `note.txt` postscript as the last sticky note line: `screens.test.js`.
+- The fourth console line (and a call count of `CONSOLE_LINES.length`):
+  `devConsole.test.js`.
+- The nine-file File Explorer with `thoughts.txt` after `note.txt`:
+  `lateChapters.flow.test.js`.
+- The `progress.js` import of `thoughts.js`: `imports.test.js`.
+
+No other existing test file changed.
+
 ## How to run
 
 Serve the repository root with any local static server, then open the printed
@@ -618,6 +778,10 @@ windows, and the Ending B screen are text only. The second n_corvin toast and
 the sign-in toast reuse the synthesized message notification sound (the
 sign-in toast is silent in Calm Mode and with reduced motion), and the solves
 reuse the success chime. The team page reuses Mira's existing avatar.
+
+The inner thoughts add no sound, image, or font files. The thought bubble
+and the `thoughts.txt` Notes window are text only, use the system font
+stack, and play no sound.
 
 ### Sounds
 - Success chime: synthesized in code with the Web Audio API

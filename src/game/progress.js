@@ -1,11 +1,12 @@
 // Progress_Store: saves and loads game progress in localStorage.
 // Pure helpers have no browser references so they import under Node.
-// Only import: the quest id list from the pure leaf module quests.js.
-// Quest queue, timers and visible toast state are never saved here.
+// Imports only the pure leaf modules quests.js and thoughts.js.
+// Quest and thought queues, timers and visible toast or bubble state are never saved here.
 
 import { QUEST_IDS } from './quests.js';
+import { THOUGHT_IDS, catchUpIds } from './thoughts.js';
 
-export const PROGRESS_VERSION = 5;
+export const PROGRESS_VERSION = 6;
 export const STORAGE_KEY = 'hallowin.progress';
 
 // Known fields in serialized order.
@@ -29,6 +30,7 @@ export const PROGRESS_KEYS = Object.freeze([
   'chapter6HintLevel',
   'endingChosen',
   'shownQuestIds',
+  'shownThoughtIds',
   'calmMode',
 ]);
 
@@ -54,18 +56,19 @@ export function defaultProgress(calmMode = false) {
     chapter6HintLevel: 0,
     endingChosen: null,
     shownQuestIds: [],
+    shownThoughtIds: [],
     calmMode: calmMode === true,
   };
 }
 
-// Any value -> catalog ids only, first occurrence kept, order kept. Never throws.
-export function normalizeShownIds(list) {
+// Any value -> ids from `catalog` only, first occurrence kept, order kept. Never throws.
+function normalizeIds(list, catalog) {
   try {
     if (!Array.isArray(list)) return [];
     const result = [];
     for (let i = 0; i < list.length; i += 1) {
       const id = list[i];
-      if (typeof id === 'string' && QUEST_IDS.includes(id) && !result.includes(id)) {
+      if (typeof id === 'string' && catalog.includes(id) && !result.includes(id)) {
         result.push(id);
       }
     }
@@ -73,6 +76,16 @@ export function normalizeShownIds(list) {
   } catch {
     return [];
   }
+}
+
+// Any value -> quest catalog ids only, first occurrence kept, order kept. Never throws.
+export function normalizeShownIds(list) {
+  return normalizeIds(list, QUEST_IDS);
+}
+
+// Any value -> thought catalog ids only, first occurrence kept, order kept. Never throws (R7.3).
+export function normalizeShownThoughtIds(list) {
+  return normalizeIds(list, THOUGHT_IDS);
 }
 
 // True for an array whose every slot (holes included) holds a string.
@@ -145,6 +158,11 @@ function hasValidV5Fields(p) {
   );
 }
 
+// Valid v6 fields (shown thought ids added).
+function hasValidV6Fields(p) {
+  return hasValidV5Fields(p) && isStringArray(p.shownThoughtIds);
+}
+
 // Defaults used when an older save lacks these fields.
 const CHAPTER1_DEFAULTS = Object.freeze({ chapter1Complete: false, chapter1HintLevel: 0 });
 const CHAPTER2_3_DEFAULTS = Object.freeze({
@@ -163,10 +181,10 @@ const LATE_DEFAULTS = Object.freeze({
   endingChosen: null,
 });
 
-// Builds a v5 object with only known fields, in key order.
+// Builds a v6 object with only known fields, in key order.
 // `ch1` supplies the Chapter 1 fields, `ch23` the Chapter 2/3 fields,
 // `ch456` the Chapter 4/5/6 fields and endingChosen.
-function buildV5(p, ch1, ch23, ch456, shownQuestIds) {
+function buildV6(p, ch1, ch23, ch456, shownQuestIds, shownThoughtIds) {
   return {
     version: PROGRESS_VERSION,
     bootSeen: p.bootSeen,
@@ -187,36 +205,59 @@ function buildV5(p, ch1, ch23, ch456, shownQuestIds) {
     chapter6HintLevel: ch456.chapter6HintLevel,
     endingChosen: ch456.endingChosen,
     shownQuestIds,
+    shownThoughtIds,
     calmMode: p.calmMode,
   };
 }
 
-// Migrate to v5. Returns null when the data is not a valid v1 to v5 save.
-function tryMigrate(data) {
-  if (!isPlainObject(data)) return null;
+// Valid v1 to v5 save -> v6 with no thought ids yet. Anything else -> null.
+function migrateLegacy(data) {
   if (data.version === 1 && hasValidV1Fields(data)) {
-    return buildV5(data, CHAPTER1_DEFAULTS, CHAPTER2_3_DEFAULTS, LATE_DEFAULTS, []);
+    return buildV6(data, CHAPTER1_DEFAULTS, CHAPTER2_3_DEFAULTS, LATE_DEFAULTS, [], []);
   }
   if (data.version === 2 && hasValidV2Fields(data)) {
-    return buildV5(data, data, CHAPTER2_3_DEFAULTS, LATE_DEFAULTS, []);
+    return buildV6(data, data, CHAPTER2_3_DEFAULTS, LATE_DEFAULTS, [], []);
   }
   if (data.version === 3 && hasValidV3Fields(data)) {
     const ids = normalizeShownIds(data.shownQuestIds);
-    return buildV5(data, data, CHAPTER2_3_DEFAULTS, LATE_DEFAULTS, ids);
+    return buildV6(data, data, CHAPTER2_3_DEFAULTS, LATE_DEFAULTS, ids, []);
   }
   if (data.version === 4 && hasValidV4Fields(data)) {
-    return buildV5(data, data, data, LATE_DEFAULTS, normalizeShownIds(data.shownQuestIds));
+    return buildV6(data, data, data, LATE_DEFAULTS, normalizeShownIds(data.shownQuestIds), []);
   }
-  if (data.version === PROGRESS_VERSION && hasValidV5Fields(data)) {
-    return buildV5(data, data, data, data, normalizeShownIds(data.shownQuestIds));
+  if (data.version === 5 && hasValidV5Fields(data)) {
+    return buildV6(data, data, data, data, normalizeShownIds(data.shownQuestIds), []);
   }
   return null;
 }
 
-// Valid v5 progress -> a fresh copy (catalog ids only). Anything else -> defaults.
-function validV5OrDefault(stored) {
-  if (isPlainObject(stored) && stored.version === PROGRESS_VERSION && hasValidV5Fields(stored)) {
-    return buildV5(stored, stored, stored, stored, normalizeShownIds(stored.shownQuestIds));
+// Valid v6 save -> a fresh copy with both id lists cleaned, no catch-up (R7.4, R8.6).
+function copyV6(data) {
+  return buildV6(
+    data,
+    data,
+    data,
+    data,
+    normalizeShownIds(data.shownQuestIds),
+    normalizeShownThoughtIds(data.shownThoughtIds),
+  );
+}
+
+// Migrate to v6. Returns null when the data is not a valid v1 to v6 save.
+function tryMigrate(data) {
+  if (!isPlainObject(data)) return null;
+  if (data.version === PROGRESS_VERSION && hasValidV6Fields(data)) return copyV6(data);
+  const built = migrateLegacy(data);
+  if (built === null) return null;
+  // Older saves get the thoughts they already earned (R7.5, R8.5).
+  built.shownThoughtIds = catchUpIds(built);
+  return built;
+}
+
+// Valid v6 progress -> a fresh copy (catalog ids only). Anything else -> defaults.
+function validV6OrDefault(stored) {
+  if (isPlainObject(stored) && stored.version === PROGRESS_VERSION && hasValidV6Fields(stored)) {
+    return copyV6(stored);
   }
   return defaultProgress();
 }
@@ -254,7 +295,7 @@ function hasField(patch, key) {
   return Object.prototype.hasOwnProperty.call(patch, key);
 }
 
-// Applies the known, correctly typed patch fields to `base` (a fresh v5 copy).
+// Applies the known, correctly typed patch fields to `base` (a fresh v6 copy).
 function applyPatch(base, patch) {
   for (const key of FLAG_KEYS) {
     if (hasField(patch, key) && isBool(patch[key])) base[key] = base[key] || patch[key];
@@ -272,6 +313,10 @@ function applyPatch(base, patch) {
     // Ordered union: stored order first, then new ids in patch order.
     base.shownQuestIds = normalizeShownIds([...base.shownQuestIds, ...patch.shownQuestIds]);
   }
+  if (hasField(patch, 'shownThoughtIds') && isStringArray(patch.shownThoughtIds)) {
+    // Same ordered union for thought ids (R7.9).
+    base.shownThoughtIds = normalizeShownThoughtIds([...base.shownThoughtIds, ...patch.shownThoughtIds]);
+  }
   if (hasField(patch, 'calmMode') && isBool(patch.calmMode)) base.calmMode = patch.calmMode;
   return base;
 }
@@ -284,20 +329,25 @@ function applyPatch(base, patch) {
 export function mergeProgress(stored, patch) {
   let base;
   try {
-    base = validV5OrDefault(stored);
+    base = validV6OrDefault(stored);
   } catch {
     base = defaultProgress();
   }
   if (!isPlainObject(patch)) return base;
   try {
-    return applyPatch({ ...base, shownQuestIds: [...base.shownQuestIds] }, patch);
+    const copy = {
+      ...base,
+      shownQuestIds: [...base.shownQuestIds],
+      shownThoughtIds: [...base.shownThoughtIds],
+    };
+    return applyPatch(copy, patch);
   } catch {
     // A throwing getter in `patch`: keep the stored values.
     return base;
   }
 }
 
-// Pure, never throws: valid v1 to v5 -> v5, anything else -> defaults.
+// Pure, never throws: valid v1 to v6 -> v6, anything else -> defaults.
 export function migrateProgress(data) {
   try {
     return tryMigrate(data) ?? defaultProgress();
@@ -310,7 +360,9 @@ export function migrateProgress(data) {
 export function serializeProgress(progress) {
   const out = {};
   for (const key of PROGRESS_KEYS) {
-    out[key] = key === 'shownQuestIds' ? normalizeShownIds(progress.shownQuestIds) : progress[key];
+    if (key === 'shownQuestIds') out[key] = normalizeShownIds(progress.shownQuestIds);
+    else if (key === 'shownThoughtIds') out[key] = normalizeShownThoughtIds(progress.shownThoughtIds);
+    else out[key] = progress[key];
   }
   return JSON.stringify(out);
 }
@@ -323,7 +375,8 @@ export function deserializeProgress(json) {
     return defaultProgress();
   }
 }
-// Pure reset: every field back to default except calmMode.
+
+// Pure reset: every field back to default except calmMode (shownThoughtIds cleared too).
 export function resetProgressObject(progress) {
   return defaultProgress(progress && progress.calmMode === true);
 }

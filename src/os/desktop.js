@@ -28,6 +28,8 @@
 //     (defaults: controls.js onCalmModeChange, doc.visibilityState, visibilitychange)
 //   showSignInToast({ silent })  shows the Sign_In_Toast when Ending_B starts
 //   onEndingChosen(choice)       called once per choice with 'A' or 'B' (R12.8)
+//   Inner thoughts: setShownThoughtIds(ids) updates the Thoughts_Window (thoughts.txt);
+//   thoughtHost is the parent element for the Thought_Bubble.
 import { createWindowManager } from './windowManager.js';
 import { GAME_TITLE } from './boot.js';
 import { createTaskbar } from './taskbar.js';
@@ -36,8 +38,10 @@ import { moveIndex, gridRows } from './iconGrid.js';
 import { onCalmModeChange } from './controls.js';
 import { createCountdownClock } from './countdownClock.js';
 import {
-  FILES, LATE_FILES, listFiles, listStoryFiles, chapterLevel, routeOpen, prerequisiteLine,
+  FILES, LATE_FILES, listFiles, chapterLevel, routeOpen, prerequisiteLine,
+  THOUGHTS_FILE, listExplorerFiles,
 } from '../game/files.js';
+import { getThought, THOUGHT_IDS, THOUGHTS_EMPTY_TEXT } from '../game/thoughts.js';
 import { loadProgress, saveProgress, mergeProgress } from '../game/progress.js';
 import { NOTE_LINES, renderNotes } from '../apps/notes.js';
 import { renderExplorer, renderRecycleBin } from '../apps/explorer.js';
@@ -136,6 +140,25 @@ function opensFor(fileId) {
   return null;
 }
 
+// Catalog thought ids only, each once, in stored order. Never throws.
+function cleanThoughtIds(list) {
+  const out = [];
+  try {
+    if (!Array.isArray(list)) return out;
+    for (const id of list) {
+      if (typeof id === 'string' && THOUGHT_IDS.includes(id) && !out.includes(id)) out.push(id);
+    }
+  } catch {
+    // A broken list reads as what was collected so far.
+  }
+  return out;
+}
+
+// Thought texts for a list of clean ids.
+function thoughtTexts(ids) {
+  return ids.map((id) => getThought(id)).filter(Boolean).map((t) => t.text);
+}
+
 // Copies only the listed own fields of `obj` into a new object.
 function pick(obj, keys) {
   const out = {};
@@ -159,6 +182,13 @@ export function mountDesktop(root, opts = {}) {
   const renderContactsFn = renderers.contacts || renderContacts;
   const openPuzzleDialogFn = opts.openPuzzleDialog || openPuzzleDialog;
   let progress = opts.progress || loadProgressFn();
+  // Session Shown_Thought_Ids for the Thoughts_Window (R6.7). Never saved here (R7.12).
+  let thoughtIds = [];
+  try {
+    thoughtIds = cleanThoughtIds(progress && progress.shownThoughtIds);
+  } catch {
+    // A broken session object starts with no thoughts.
+  }
   let runnerInstance = opts.runner || null;
   function getRunner() {
     if (!runnerInstance) {
@@ -531,9 +561,9 @@ export function mountDesktop(root, opts = {}) {
           }
           return typeof view === 'function' ? view : undefined;
         }
-        // The File_Explorer lists all eight Story_Files (R1.13).
+        // The File_Explorer lists the nine Explorer_Files (R1.13, R6.4).
         return mountRenderer(cfg.id, renderExplorerFn, contentEl, {
-          files: listStoryFiles(progress),
+          files: listExplorerFiles(progress),
           onOpen: (file) => openFile(idOf(file)),
           announce,
           doc,
@@ -607,6 +637,92 @@ export function mountDesktop(root, opts = {}) {
         return undefined;
       },
     });
+  }
+
+  // ---- Thoughts_Window (thoughts.txt, R6) ------------------------------------
+
+  const THOUGHTS_WINDOW_ID = `file:${THOUGHTS_FILE.id}`;
+  // The open Thoughts_Window: { contentEl, article, count }. Kept outside `views`,
+  // so file-state refreshes never call update() on it.
+  let thoughtsView = null;
+
+  // One line per shown Thought, or the single empty-state line (R6.7, R6.8).
+  function thoughtLines(ids) {
+    const texts = thoughtTexts(ids);
+    return texts.length > 0 ? texts : [THOUGHTS_EMPTY_TEXT];
+  }
+
+  // Renders the Thoughts_Window content in the Thought_Voice and keeps the article.
+  function renderThoughts(contentEl) {
+    const article = renderNotesFn(contentEl, {
+      lines: thoughtLines(thoughtIds),
+      handwriting: false,
+      focusable: true,
+      label: THOUGHTS_FILE.id,
+      thought: true,
+      doc,
+    });
+    const usable = !!(article && typeof article === 'object' && typeof article.append === 'function');
+    thoughtsView = { contentEl, article: usable ? article : null, count: thoughtIds.length };
+  }
+
+  // Opens the Thoughts_Window, or focuses it when already open (R6.6).
+  function openThoughtsWindow() {
+    wm.open({
+      id: THOUGHTS_WINDOW_ID,
+      title: THOUGHTS_FILE.id,
+      render: (contentEl) => {
+        renderThoughts(contentEl);
+        return () => {
+          if (thoughtsView && thoughtsView.contentEl === contentEl) thoughtsView = null;
+        };
+      },
+    });
+  }
+
+  // A plain line paragraph, like the Notes_Renderer makes.
+  function thoughtLineEl(text) {
+    const p = doc.createElement('p');
+    p.className = 'notes-article__line';
+    p.textContent = text;
+    return p;
+  }
+
+  // Appends the lines after the first `from` ids; removes "Nothing yet." first (R6.9).
+  function appendThoughtLines(article, from) {
+    if (thoughtIds.length <= from) return; // nothing new
+    if (from === 0) {
+      for (const p of Array.from(article.querySelectorAll('p'))) p.remove();
+    }
+    for (const text of thoughtTexts(thoughtIds.slice(from))) article.append(thoughtLineEl(text));
+  }
+
+  // Replaces every line of the open article in place, so focus stays where it is.
+  function rerenderThoughtLines(article) {
+    for (const p of Array.from(article.querySelectorAll('p'))) p.remove();
+    for (const text of thoughtLines(thoughtIds)) article.append(thoughtLineEl(text));
+  }
+
+  // New session Shown_Thought_Ids from the Thought_Bubble. Never saves (R7.12)
+  // and never moves focus (R6.9).
+  function setShownThoughtIds(ids) {
+    if (destroyed || !Array.isArray(ids)) return;
+    const previous = thoughtIds;
+    const next = cleanThoughtIds(ids);
+    thoughtIds = next;
+    // Plain copy, so an unusual session object is never replaced with defaults.
+    progress = { ...progress, shownThoughtIds: [...next] };
+    const current = thoughtsView;
+    if (!current) return;
+    const isPrefix = previous.length <= next.length && previous.every((id, i) => next[i] === id);
+    try {
+      if (!current.article) renderThoughts(current.contentEl);
+      else if (isPrefix) appendThoughtLines(current.article, current.count);
+      else rerenderThoughtLines(current.article);
+      if (thoughtsView) thoughtsView.count = next.length;
+    } catch {
+      // Display only; the session list is already updated.
+    }
   }
 
   // Opens (or focuses) an unlocked file's window by its catalog `opens` value.
@@ -1069,6 +1185,11 @@ export function mountDesktop(root, opts = {}) {
   function openFile(fileId) {
     if (destroyed) return null;
     startMenu.close({ restoreFocus: false });
+    // thoughts.txt is never locked and never goes through routeOpen (R6.6, R6.10).
+    if (fileId === THOUGHTS_FILE.id) {
+      if (!activeDialog) openThoughtsWindow();
+      return { kind: 'thoughts', fileId: THOUGHTS_FILE.id };
+    }
     const route = routeOpen(fileId, progress);
     if (activeDialog) return route;
     if (route.kind === 'notes' || route.kind === 'contacts') openRewardWindow(route.fileId);
@@ -1081,11 +1202,11 @@ export function mountDesktop(root, opts = {}) {
   function refreshFileStates(nextProgress) {
     if (destroyed) return;
     if (nextProgress && typeof nextProgress === 'object') progress = nextProgress;
-    // The Start_Menu keeps the four Early_Files; the File_Explorer gets all eight.
+    // The Start_Menu keeps the four Early_Files; the File_Explorer gets all nine (R6.4, R6.5).
     startMenu.update(listFiles(progress));
-    const storyFiles = listStoryFiles(progress);
+    const explorerFiles = listExplorerFiles(progress);
     for (const v of views.values()) {
-      if (v && typeof v.update === 'function') v.update(storyFiles);
+      if (v && typeof v.update === 'function') v.update(explorerFiles);
     }
   }
   function destroy() {
@@ -1103,6 +1224,7 @@ export function mountDesktop(root, opts = {}) {
     wm.destroy();
     taskbar.destroy();
     views.clear();
+    thoughtsView = null;
     element.remove();
   }
 
@@ -1115,9 +1237,11 @@ export function mountDesktop(root, opts = {}) {
     refreshFileStates,
     markShown,
     getProgress: () => progress,
+    setShownThoughtIds,
     // Hosts for later tasks (atmosphere toast, dialogs, focus).
     dimEl: dim,
     toastHost,
+    thoughtHost: desk, // parent of the Thought_Bubble (installed by main.js)
     dialogLayer,
     focusIconGrid,
   };

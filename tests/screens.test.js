@@ -126,7 +126,8 @@ test("Sticky_Note shows the exact message lines, title, and button label", () =>
     .map((e) => e.textContent);
   assert.deepEqual(lines, NOTE_LINES);
   assert.equal(lines[0], "If you're reading this, you found my laptop.");
-  assert.equal(lines[lines.length - 1], "- Mira");
+  assert.equal(lines[lines.length - 1], "P.S. Not everything I left is on the screen.");
+  assert.equal(lines[lines.length - 2], "- Mira");
   assert.equal(NOTE_TITLE, "note.txt");
   assert.equal(note.button.textContent, "OK, I'll help");
   assert.equal(NOTE_BUTTON_LABEL, "OK, I'll help");
