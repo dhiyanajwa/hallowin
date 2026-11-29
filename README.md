@@ -271,10 +271,16 @@ name, and the Pages workflow now also publishes `vellum-labs/`. New tests:
 ```
 tests/
   teamRestore.test.js                     Restore decision examples, storage reads only
-  teamRestore.property.test.js            Restored exactly after Chapter 1, corrupt data never throws
+  teamRestore.match.property.test.js      Valid save restored exactly after Chapter 1
+  teamRestore.total.property.test.js      Restore decision never throws, always a boolean
+  teamRestore.broken.property.test.js     Save with a missing or mistyped field never restored
+  teamRestore.legacy.property.test.js     Version 1 and 2 saves follow the game's migration
+  teamRestore.read.property.test.js       Save read never throws and never writes
   teamPage.test.js                        Restore effect on a fake team page
+  teamPage.restore.property.test.js       Card restored exactly when the decision says so
   teamPage.static.test.js                 Team page comments, cards, footer, no links; title; deploy
   devConsole.test.js                      Exact console lines, logged once
+  devConsole.once.property.test.js        Console message tried once per load, never throws
   boot.title.test.js                      Game title under the HalloWin name on the boot screen
 ```
 

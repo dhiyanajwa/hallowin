@@ -78,12 +78,28 @@ All additive. No export is renamed or removed.
 
 There is no About screen in the game today, so the boot subtitle is the only in-game place that shows the Game_Title.
 
+## Correctness Properties
+
+Each property is tested with fast-check in its own file under `tests/`, with `numRuns >= 100`, tagged `// Feature: hallowin-arg-layer, Property N: <text>` and `// **Validates: Requirements X.Y**`.
+
+| # | Property | File | Validates |
+|---|---|---|---|
+| 1 | For any valid v3 save, `shouldRestoreMira` returns exactly its `chapter1Complete` value. | `tests/teamRestore.match.property.test.js` | 4.1, 4.2, 6.1 |
+| 2 | The Restore_Decision is total: for any value, string, or JSON text it returns a boolean without throwing, and `false` for every non-string. | `tests/teamRestore.total.property.test.js` | 4.3, 6.1 |
+| 3 | A valid v3 save with `chapter1Complete: true` and one required field removed or retyped is never restored. | `tests/teamRestore.broken.property.test.js` | 4.3, 6.1 |
+| 4 | Older saves follow the game's migration: a valid v2 save is restored exactly when its `chapter1Complete` is true, and a valid v1 save is never restored. | `tests/teamRestore.legacy.property.test.js` | 4.1, 4.2 |
+| 5 | `readSavedProgress` is total and read-only: for any storage value (missing, wrongly typed, throwing getter, throwing or any-valued `getItem`) it never throws, returns the stored string or `null`, reads only `STORAGE_KEY`, and never calls `setItem`, `removeItem`, or `clear`. | `tests/teamRestore.read.property.test.js` | 4.5, 4.6 |
+| 6 | The Restore_Effect matches the Restore_Decision: for any saved value and storage state (readable, throwing, missing), `restoreTeamPage` never throws or writes, and the Blank_Card shows Mira exactly when storage is readable and `shouldRestoreMira(raw)` is true; otherwise every field stays blank. | `tests/teamPage.restore.property.test.js` | 4.4, 4.5, 4.6 |
+| 7 | For any sequence of `logConsoleMessage` calls with working, throwing, or missing loggers on a fresh module (one page load), no call throws, only the first call tries to log, and a working first logger gets the three lines in order with one `log` call each. | `tests/devConsole.once.property.test.js` | 1.1, 1.2, 1.3 |
+
+The Team_Page markup, the diary line, and the boot title are fixed text, so they keep example tests only.
+
 ## Testing
 
 | File | What it checks |
 |---|---|
 | `tests/teamRestore.test.js` | Examples: valid v3 save with `chapter1Complete` true or false, v1 and v2 saves, `null`, `undefined`, numbers, objects, empty string, bad JSON, JSON `null`, arrays, wrong field types. `readSavedProgress` with missing, throwing, and normal storage, and it never writes. |
-| `tests/teamRestore.property.test.js` | Property 1: for any `chapter1Complete` and other valid fields, the result equals `chapter1Complete`. Property 2: any string or any JSON value never throws and returns a boolean. `numRuns >= 100`. |
+| `tests/*.property.test.js` | Properties 1 to 7 above, one file each. |
 | `tests/devConsole.test.js` | Exact three lines in order, one `log` call each, second call logs nothing, throwing or missing logger does not throw. |
 | `tests/teamPage.static.test.js` | Reads `team.html`: both comments, footer text, four cards, the Blank_Card says only "Developer", no `<a>`, no `http`, no root-absolute `src`/`href`. `index.html` title. `pages.yml` copies `vellum-labs`. `src/game/teamRestore.js` imports only `progress.js`. |
 | `tests/teamPage.test.js` | `restoreTeamPage` on a fake DOM: fills the card after Chapter 1, stays blank before it and with missing, corrupt, or throwing storage, never writes, never throws. |
