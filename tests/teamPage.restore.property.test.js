@@ -31,21 +31,32 @@ function makePage() {
   return { page, card, avatar, name, role };
 }
 
-// Valid v3 saves (either Chapter 1 state), plus corrupt text and JSON.
-const validV3Arb = fc.record({
-  version: fc.constant(3),
+// Valid v5 saves (any Ending_Choice, Ending_A or not), plus corrupt text and JSON.
+const validV5Arb = fc.record({
+  version: fc.constant(5),
   bootSeen: fc.boolean(),
   stickyDismissed: fc.boolean(),
   hintLevel: fc.integer({ min: 0, max: 3 }),
   tutorialComplete: fc.boolean(),
   chapter1Complete: fc.boolean(),
   chapter1HintLevel: fc.integer({ min: 0, max: 3 }),
+  chapter2Complete: fc.boolean(),
+  chapter2HintLevel: fc.integer({ min: 0, max: 3 }),
+  chapter3Complete: fc.boolean(),
+  chapter3HintLevel: fc.integer({ min: 0, max: 3 }),
+  chapter4Complete: fc.boolean(),
+  chapter4HintLevel: fc.integer({ min: 0, max: 3 }),
+  chapter5Complete: fc.boolean(),
+  chapter5HintLevel: fc.integer({ min: 0, max: 3 }),
+  chapter6Complete: fc.boolean(),
+  chapter6HintLevel: fc.integer({ min: 0, max: 3 }),
+  endingChosen: fc.constantFrom("A", "B", null),
   shownQuestIds: fc.array(fc.string(), { maxLength: 5 }),
   calmMode: fc.boolean(),
 });
 // Weighted toward valid saves so the restored case runs often.
 const rawArb = fc.oneof(
-  { arbitrary: validV3Arb.map((s) => JSON.stringify(s)), weight: 3 },
+  { arbitrary: validV5Arb.map((s) => JSON.stringify(s)), weight: 3 },
   { arbitrary: fc.string(), weight: 1 },
   { arbitrary: fc.jsonValue().map((v) => JSON.stringify(v)), weight: 1 },
   { arbitrary: fc.constant(null), weight: 1 },

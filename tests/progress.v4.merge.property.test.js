@@ -13,7 +13,7 @@ import {
 } from '../src/game/progress.js';
 import { QUEST_IDS } from '../src/game/quests.js';
 
-// The six Desktop-owned fields (design.md "Field ownership", R8.8).
+// The thirteen Desktop-owned fields (design.md "Field ownership", R8.8, R16.11).
 const DESKTOP_FIELDS = Object.freeze([
   'chapter1Complete',
   'chapter1HintLevel',
@@ -21,6 +21,13 @@ const DESKTOP_FIELDS = Object.freeze([
   'chapter2HintLevel',
   'chapter3Complete',
   'chapter3HintLevel',
+  'chapter4Complete',
+  'chapter4HintLevel',
+  'chapter5Complete',
+  'chapter5HintLevel',
+  'chapter6Complete',
+  'chapter6HintLevel',
+  'endingChosen',
 ]);
 
 // The other Phase 3 writers and the fields each one owns.
@@ -37,8 +44,17 @@ const OTHER_NAMES = Object.keys(OTHER_WRITERS);
 const NEW_FLAGS = ['chapter2Complete', 'chapter3Complete'];
 const NEW_LEVELS = ['chapter2HintLevel', 'chapter3HintLevel'];
 
-const FLAG_KEYS = ['bootSeen', 'stickyDismissed', 'tutorialComplete', 'chapter1Complete', ...NEW_FLAGS];
-const LEVEL_KEYS = ['hintLevel', 'chapter1HintLevel', ...NEW_LEVELS];
+const FLAG_KEYS = [
+  'bootSeen', 'stickyDismissed', 'tutorialComplete', 'chapter1Complete', ...NEW_FLAGS,
+  'chapter4Complete', 'chapter5Complete', 'chapter6Complete',
+];
+const LEVEL_KEYS = [
+  'hintLevel', 'chapter1HintLevel', ...NEW_LEVELS,
+  'chapter4HintLevel', 'chapter5HintLevel', 'chapter6HintLevel',
+];
+
+// Ending_Rank: null < "B" < "A".
+const ENDING_RANK = { null: 0, B: 1, A: 2 };
 
 const levelArb = fc.integer({ min: 0, max: 3 });
 
@@ -54,7 +70,7 @@ const shownListArb = fc.oneof(
   }
 );
 
-// Valid v4 progress for the initial store.
+// Valid v5 progress for the initial store.
 const validProgressArb = fc.record({
   version: fc.constant(PROGRESS_VERSION),
   bootSeen: fc.boolean(),
@@ -67,6 +83,13 @@ const validProgressArb = fc.record({
   chapter2HintLevel: levelArb,
   chapter3Complete: fc.boolean(),
   chapter3HintLevel: levelArb,
+  chapter4Complete: fc.boolean(),
+  chapter4HintLevel: fc.integer({ min: 0, max: 3 }),
+  chapter5Complete: fc.boolean(),
+  chapter5HintLevel: fc.integer({ min: 0, max: 3 }),
+  chapter6Complete: fc.boolean(),
+  chapter6HintLevel: fc.integer({ min: 0, max: 3 }),
+  endingChosen: fc.constantFrom('A', 'B', null),
   shownQuestIds: fc.shuffledSubarray([...QUEST_IDS]),
   calmMode: fc.boolean(),
 });
@@ -90,6 +113,13 @@ const desktopEditsArb = fc.record(
     chapter2HintLevel: levelArb,
     chapter3Complete: fc.boolean(),
     chapter3HintLevel: levelArb,
+    chapter4Complete: fc.boolean(),
+    chapter4HintLevel: fc.integer({ min: 0, max: 3 }),
+    chapter5Complete: fc.boolean(),
+    chapter5HintLevel: fc.integer({ min: 0, max: 3 }),
+    chapter6Complete: fc.boolean(),
+    chapter6HintLevel: fc.integer({ min: 0, max: 3 }),
+    endingChosen: fc.constantFrom('A', 'B', null),
   },
   { requiredKeys: [] }
 );
@@ -153,7 +183,7 @@ function unionIds(stored, added) {
 }
 
 // Reference model: OR of valid flag writes, max of valid level writes,
-// ordered union for ids, last write for calmMode.
+// highest Ending_Rank for endingChosen, ordered union for ids, last write for calmMode.
 function modelApply(model, patch) {
   const next = { ...model, shownQuestIds: [...model.shownQuestIds] };
   for (const key of FLAG_KEYS) {
@@ -161,6 +191,9 @@ function modelApply(model, patch) {
   }
   for (const key of LEVEL_KEYS) {
     if (key in patch && isValidLevel(patch[key])) next[key] = Math.max(model[key], patch[key]);
+  }
+  if ('endingChosen' in patch && ENDING_RANK[patch.endingChosen] > ENDING_RANK[model.endingChosen]) {
+    next.endingChosen = patch.endingChosen;
   }
   if ('shownQuestIds' in patch) next.shownQuestIds = unionIds(model.shownQuestIds, patch.shownQuestIds);
   if ('calmMode' in patch) next.calmMode = patch.calmMode;

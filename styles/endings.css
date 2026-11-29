@@ -1,0 +1,111 @@
+/* Endings partial: Countdown_Display, Ending_Choice_Dialog buttons,
+   Sign_In_Toast, and the Ending_B_Screen (R8.9, R14.3 to R14.5, R18.1, R18.7).
+   No new image, sound, or font file is used. */
+
+/* Countdown_Display in the Taskbar tray.
+   #ff9e8a on the taskbar #10162a is about 9:1. The text changes instantly in
+   every mode, so this rule has no motion at all (R8.9). */
+.taskbar__countdown {
+  flex-shrink: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #ff9e8a;
+}
+
+/* Ending_Choice_Dialog buttons: the same native look as the Close button. */
+.unlock-dialog__choice {
+  font-size: 1rem;
+  margin: 4px 12px 0 0;
+}
+
+/* Sign_In_Toast: reuses the .toast look (colors, border, slot).
+   #f2f5fa on #161c30 is about 15:1; every text is 1rem (16px) or larger. */
+.toast--signin {
+  max-width: min(26rem, calc(100vw - 24px));
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.toast--signin .toast__close {
+  font-size: 1rem;
+}
+
+/* Ending_B_Screen: black full viewport above the Taskbar (z-index 9000).
+   #f2f5fa on #000 is about 18:1. */
+.ending-b {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: #000;
+  color: #f2f5fa;
+  font-size: 1rem;
+  text-align: center;
+}
+
+/* The #dialog-layer is its own stacking context (z-index 2000). If the screen
+   is mounted inside it, lift the layer above the Taskbar too. */
+#dialog-layer:has(> .ending-b) {
+  z-index: 10000;
+}
+
+.ending-b__time {
+  margin: 0;
+  font-size: 3rem;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.ending-b__date {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.ending-b__retry {
+  margin-top: 24px;
+  padding: 8px 20px;
+  font: inherit;
+  font-size: 1rem;
+  color: #f2f5fa;
+  background: #000;
+  border: 1px solid #f2f5fa;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.ending-b__retry:hover {
+  background: #1b1b1f;
+}
+
+/* Fade to black over 1.5 s, only when the Desktop adds the class (R14.3). */
+.ending-b--fade {
+  animation: ending-b-fade 1.5s ease-in both;
+}
+
+@keyframes ending-b-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Second guard: no fade under Calm Mode or reduced motion (R14.4). */
+.calm-mode .ending-b--fade {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ending-b--fade {
+    animation: none;
+  }
+}

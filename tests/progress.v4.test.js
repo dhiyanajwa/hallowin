@@ -24,6 +24,13 @@ const EXPECTED_KEYS = [
   'chapter2HintLevel',
   'chapter3Complete',
   'chapter3HintLevel',
+  'chapter4Complete',
+  'chapter4HintLevel',
+  'chapter5Complete',
+  'chapter5HintLevel',
+  'chapter6Complete',
+  'chapter6HintLevel',
+  'endingChosen',
   'shownQuestIds',
   'calmMode',
 ];
@@ -34,10 +41,10 @@ function assertExact(actual, expected) {
   assert.deepEqual(Object.keys(actual), Object.keys(expected));
 }
 
-// A full v4 object with non-default values in every field.
+// A full v5 object with non-default values in every v4 field.
 function fullV4(calmMode) {
   return {
-    version: 4,
+    version: 5,
     bootSeen: true,
     stickyDismissed: true,
     hintLevel: 3,
@@ -48,18 +55,25 @@ function fullV4(calmMode) {
     chapter2HintLevel: 1,
     chapter3Complete: true,
     chapter3HintLevel: 3,
+    chapter4Complete: false,
+    chapter4HintLevel: 0,
+    chapter5Complete: false,
+    chapter5HintLevel: 0,
+    chapter6Complete: false,
+    chapter6HintLevel: 0,
+    endingChosen: null,
     shownQuestIds: ['learn-print', 'find-diary'],
     calmMode,
   };
 }
 
-test('PROGRESS_VERSION is 4', () => {
-  assert.equal(PROGRESS_VERSION, 4);
+test('PROGRESS_VERSION is 5', () => {
+  assert.equal(PROGRESS_VERSION, 5);
 });
 
-test('defaultProgress is the exact v4 default object', () => {
+test('defaultProgress is the exact v5 default object', () => {
   assertExact(defaultProgress(), {
-    version: 4,
+    version: 5,
     bootSeen: false,
     stickyDismissed: false,
     hintLevel: 0,
@@ -70,6 +84,13 @@ test('defaultProgress is the exact v4 default object', () => {
     chapter2HintLevel: 0,
     chapter3Complete: false,
     chapter3HintLevel: 0,
+    chapter4Complete: false,
+    chapter4HintLevel: 0,
+    chapter5Complete: false,
+    chapter5HintLevel: 0,
+    chapter6Complete: false,
+    chapter6HintLevel: 0,
+    endingChosen: null,
     shownQuestIds: [],
     calmMode: false,
   });
@@ -81,10 +102,10 @@ test('PROGRESS_KEYS has the exact R10.2 order', () => {
   assert.deepEqual(Object.keys(JSON.parse(serializeProgress(defaultProgress()))), EXPECTED_KEYS);
 });
 
-test('valid v1 save migrates to an exact v4 object', () => {
+test('valid v1 save migrates to an exact v5 object', () => {
   const v1 = { version: 1, bootSeen: true, stickyDismissed: true, hintLevel: 2, tutorialComplete: true, calmMode: true };
   assertExact(migrateProgress(v1), {
-    version: 4,
+    version: 5,
     bootSeen: true,
     stickyDismissed: true,
     hintLevel: 2,
@@ -95,12 +116,19 @@ test('valid v1 save migrates to an exact v4 object', () => {
     chapter2HintLevel: 0,
     chapter3Complete: false,
     chapter3HintLevel: 0,
+    chapter4Complete: false,
+    chapter4HintLevel: 0,
+    chapter5Complete: false,
+    chapter5HintLevel: 0,
+    chapter6Complete: false,
+    chapter6HintLevel: 0,
+    endingChosen: null,
     shownQuestIds: [],
     calmMode: true,
   });
 });
 
-test('valid v2 save migrates to an exact v4 object', () => {
+test('valid v2 save migrates to an exact v5 object', () => {
   const v2 = {
     version: 2,
     bootSeen: true,
@@ -112,7 +140,7 @@ test('valid v2 save migrates to an exact v4 object', () => {
     calmMode: false,
   };
   assertExact(migrateProgress(v2), {
-    version: 4,
+    version: 5,
     bootSeen: true,
     stickyDismissed: false,
     hintLevel: 1,
@@ -123,12 +151,19 @@ test('valid v2 save migrates to an exact v4 object', () => {
     chapter2HintLevel: 0,
     chapter3Complete: false,
     chapter3HintLevel: 0,
+    chapter4Complete: false,
+    chapter4HintLevel: 0,
+    chapter5Complete: false,
+    chapter5HintLevel: 0,
+    chapter6Complete: false,
+    chapter6HintLevel: 0,
+    endingChosen: null,
     shownQuestIds: [],
     calmMode: false,
   });
 });
 
-test('valid v3 save migrates to an exact v4 object with cleaned shownQuestIds', () => {
+test('valid v3 save migrates to an exact v5 object with cleaned shownQuestIds', () => {
   const v3 = {
     version: 3,
     bootSeen: true,
@@ -142,7 +177,7 @@ test('valid v3 save migrates to an exact v4 object with cleaned shownQuestIds', 
     calmMode: true,
   };
   assertExact(migrateProgress(v3), {
-    version: 4,
+    version: 5,
     bootSeen: true,
     stickyDismissed: true,
     hintLevel: 0,
@@ -153,25 +188,34 @@ test('valid v3 save migrates to an exact v4 object with cleaned shownQuestIds', 
     chapter2HintLevel: 0,
     chapter3Complete: false,
     chapter3HintLevel: 0,
+    chapter4Complete: false,
+    chapter4HintLevel: 0,
+    chapter5Complete: false,
+    chapter5HintLevel: 0,
+    chapter6Complete: false,
+    chapter6HintLevel: 0,
+    endingChosen: null,
     shownQuestIds: ['find-diary', 'learn-print'],
     calmMode: true,
   });
 });
 
-test('version 5 gives defaults', () => {
-  assertExact(migrateProgress({ version: 5 }), defaultProgress());
-  assertExact(migrateProgress({ ...fullV4(true), version: 5 }), defaultProgress());
-  assertExact(deserializeProgress('{"version":5}'), defaultProgress());
+test('version 6 gives defaults', () => {
+  assertExact(migrateProgress({ version: 6 }), defaultProgress());
+  assertExact(migrateProgress({ ...fullV4(true), version: 6 }), defaultProgress());
+  assertExact(deserializeProgress('{"version":6}'), defaultProgress());
 });
 
-test('resetProgressObject of a full v4 object keeps only calmMode', () => {
+test('resetProgressObject of a full v5 object keeps only calmMode', () => {
   assertExact(resetProgressObject(fullV4(true)), defaultProgress(true));
   assertExact(resetProgressObject(fullV4(false)), defaultProgress(false));
 });
 
-test('shouldRestoreMira follows chapter1Complete for serialized v4 saves', () => {
-  const complete = fullV4(false);
-  assert.equal(shouldRestoreMira(serializeProgress(complete)), true);
-  const notComplete = { ...complete, chapter1Complete: false };
-  assert.equal(shouldRestoreMira(serializeProgress(notComplete)), false);
+test('shouldRestoreMira follows Ending_A for serialized v5 saves', () => {
+  const endingA = { ...fullV4(false), endingChosen: 'A' };
+  assert.equal(shouldRestoreMira(serializeProgress(endingA)), true);
+  const endingB = { ...endingA, endingChosen: 'B' };
+  assert.equal(shouldRestoreMira(serializeProgress(endingB)), false);
+  const noEnding = { ...endingA, endingChosen: null };
+  assert.equal(shouldRestoreMira(serializeProgress(noEnding)), false);
 });

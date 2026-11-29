@@ -37,8 +37,8 @@ const idArb = fc.oneof(
 
 const shownListArb = fc.array(idArb, { maxLength: 20 });
 
-// Valid v4 save whose shownQuestIds is any array of strings.
-const v4SaveArb = fc.record({
+// Valid v5 save whose shownQuestIds is any array of strings.
+const v5SaveArb = fc.record({
   version: fc.constant(PROGRESS_VERSION),
   bootSeen: fc.boolean(),
   stickyDismissed: fc.boolean(),
@@ -50,6 +50,13 @@ const v4SaveArb = fc.record({
   chapter2HintLevel: fc.integer({ min: 0, max: 3 }),
   chapter3Complete: fc.boolean(),
   chapter3HintLevel: fc.integer({ min: 0, max: 3 }),
+  chapter4Complete: fc.boolean(),
+  chapter4HintLevel: fc.integer({ min: 0, max: 3 }),
+  chapter5Complete: fc.boolean(),
+  chapter5HintLevel: fc.integer({ min: 0, max: 3 }),
+  chapter6Complete: fc.boolean(),
+  chapter6HintLevel: fc.integer({ min: 0, max: 3 }),
+  endingChosen: fc.constantFrom('A', 'B', null),
   shownQuestIds: shownListArb,
   calmMode: fc.boolean(),
 });
@@ -67,9 +74,9 @@ test('Property 16: normalizeShownIds keeps first catalog occurrences in order', 
   );
 });
 
-test('Property 16: migrating or deserializing a valid v4 save normalizes shownQuestIds', () => {
+test('Property 16: migrating or deserializing a valid v5 save normalizes shownQuestIds', () => {
   fc.assert(
-    fc.property(v4SaveArb, (save) => {
+    fc.property(v5SaveArb, (save) => {
       const want = { ...save, shownQuestIds: expectedIds(save.shownQuestIds) };
       assert.deepEqual(migrateProgress(save), want);
       assert.deepEqual(deserializeProgress(JSON.stringify(save)), want);
@@ -91,7 +98,7 @@ test('Property 16: loadProgress from storage normalizes shownQuestIds', () => {
   });
   try {
     fc.assert(
-      fc.property(v4SaveArb, (save) => {
+      fc.property(v5SaveArb, (save) => {
         store.clear();
         store.set(STORAGE_KEY, JSON.stringify(save));
         const loaded = loadProgress();

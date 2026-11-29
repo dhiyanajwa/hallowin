@@ -9,6 +9,7 @@ export const QUEST_TRIGGERS = Object.freeze([
   "afterNotification",
   "idle",
   "fileOpenedAfterSolve",
+  "countdownEnded",
 ]);
 
 // Reads chapter1Complete safely, even from odd inputs.
@@ -20,10 +21,13 @@ function chapter1Done(progress) {
   }
 }
 
-// Chapters completed in order: 0 to 3. Same rule as files.js chapterLevel (R9.18).
+// Chapters completed in order: 0 to 6. Same rule as files.js chapterLevel (R9.18).
 // A flag counts only when it is exactly true and every earlier flag counts.
 // A throwing read stops the count at the last good chapter (R9.19). Never throws.
-const CHAPTER_FLAGS = Object.freeze(["chapter1Complete", "chapter2Complete", "chapter3Complete"]);
+const CHAPTER_FLAGS = Object.freeze([
+  "chapter1Complete", "chapter2Complete", "chapter3Complete",
+  "chapter4Complete", "chapter5Complete", "chapter6Complete",
+]);
 function chapterLevel(progress) {
   if (progress === null || typeof progress !== "object") return 0;
   let level = 0;
@@ -38,13 +42,26 @@ function chapterLevel(progress) {
   return level;
 }
 
+// True only when endingChosen reads as exactly "A". Never throws (R15.7).
+function endingIsA(progress) {
+  if (progress === null || typeof progress !== "object") return false;
+  try {
+    return progress.endingChosen === "A";
+  } catch {
+    return false;
+  }
+}
+
 // Relevance_Conditions by name. Each takes progress and returns a boolean.
 export const RELEVANCE = Object.freeze({
   chapter1Incomplete: (p) => !chapter1Done(p),
   chapter1Complete: (p) => chapter1Done(p),
   chapter2Pending: (p) => chapterLevel(p) === 1, // Chapter 1 done, Chapter 2 not
   chapter3Pending: (p) => chapterLevel(p) === 2, // Chapter 2 done, Chapter 3 not
-  chapter4Pending: (p) => chapterLevel(p) >= 3, // Chapter 3 done; no Chapter 4 flag yet
+  chapter4Pending: (p) => chapterLevel(p) === 3, // Chapter 3 done, Chapter 4 not
+  chapter5Pending: (p) => chapterLevel(p) === 4, // Chapter 4 done, Chapter 5 not
+  chapter6Pending: (p) => chapterLevel(p) === 5, // Chapter 5 done, Chapter 6 not
+  evidencePending: (p) => chapterLevel(p) === 6 && !endingIsA(p), // all done, no Ending_A yet
 });
 
 // Freezes an object and every nested object.
@@ -132,9 +149,70 @@ export const QUEST_CATALOG = deepFreeze([
     id: "private-folder",
     kind: "quest",
     title: "New Quest: Private/",
-    text: "Coming soon...",
+    text: "Join the path pieces with a for loop.",
     trigger: { type: "afterNotification", afterId: "contacts-unlocked" },
     relevance: "chapter4Pending",
+  },
+  // Chapters 4 to 6 and the ending, appended in the R15.4 order.
+  {
+    id: "private-unlocked",
+    kind: "complete",
+    title: "Quest complete: Private/",
+    text: "Look at the design file's details.",
+    trigger: { type: "fileOpenedAfterSolve", fileId: "Private/" },
+    action: { type: "openFile", fileId: "Private/" },
+  },
+  {
+    id: "door-log",
+    kind: "quest",
+    title: "New Quest: door_log.csv",
+    text: "Find the entry that needs an alert.",
+    trigger: { type: "afterNotification", afterId: "private-unlocked" },
+    action: { type: "openFile", fileId: "door_log.csv" },
+    relevance: "chapter5Pending",
+  },
+  {
+    id: "door-log-unlocked",
+    kind: "complete",
+    title: "Quest complete: door_log.csv",
+    text: "Read what happened on Halloween night.",
+    trigger: { type: "fileOpenedAfterSolve", fileId: "door_log.csv" },
+    action: { type: "openFile", fileId: "door_log.csv" },
+  },
+  {
+    id: "trace-exe",
+    kind: "quest",
+    title: "New Quest: trace.exe",
+    text: "Write a function that returns the login source.",
+    trigger: { type: "afterNotification", afterId: "door-log-unlocked" },
+    action: { type: "openFile", fileId: "trace.exe" },
+    relevance: "chapter6Pending",
+  },
+  {
+    id: "countdown-ended",
+    kind: "quest",
+    title: "Hint: trace.exe",
+    text: "The timer stopped. Open trace.exe to see who keeps logging in.",
+    trigger: { type: "countdownEnded" },
+    action: { type: "openFile", fileId: "trace.exe" },
+    relevance: "chapter6Pending",
+  },
+  {
+    id: "trace-unlocked",
+    kind: "complete",
+    title: "Quest complete: trace.exe",
+    text: "See where every login came from.",
+    trigger: { type: "fileOpenedAfterSolve", fileId: "trace.exe" },
+    action: { type: "openFile", fileId: "trace.exe" },
+  },
+  {
+    id: "send-evidence",
+    kind: "quest",
+    title: "New Quest: Send the evidence",
+    text: "Open send_evidence.exe and choose what to do.",
+    trigger: { type: "afterNotification", afterId: "trace-unlocked" },
+    action: { type: "openFile", fileId: "send_evidence.exe" },
+    relevance: "evidencePending",
   },
 ]);
 

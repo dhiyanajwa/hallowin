@@ -33,8 +33,9 @@ const storageWith = (raw, writes = []) => ({
   setItem: (...a) => writes.push(a),
   removeItem: (...a) => writes.push(a),
 });
-const save = (chapter1Complete) =>
-  serializeProgress({ ...defaultProgress(), tutorialComplete: true, chapter1Complete });
+// A valid v5 save with the given Ending_Choice.
+const save = (endingChosen) =>
+  serializeProgress({ ...defaultProgress(), tutorialComplete: true, chapter1Complete: true, endingChosen });
 
 function assertBlank(f) {
   assert.equal(f.avatar.src, "../assets/images/team-blank.svg");
@@ -45,10 +46,10 @@ function assertBlank(f) {
   assert.equal(f.card.classList.contains("team-card--restored"), false);
 }
 
-test("after Chapter 1 the blank card shows Mira", () => {
+test("after Ending_A the blank card shows Mira", () => {
   const f = makePage();
   const writes = [];
-  assert.equal(restoreTeamPage(f.page, storageWith(save(true), writes)), true);
+  assert.equal(restoreTeamPage(f.page, storageWith(save("A"), writes)), true);
   assert.equal(f.avatar.src, "../assets/images/mira-avatar.svg");
   assert.equal(f.avatar.alt, "Mira Hale");
   assert.equal(f.name.textContent, "Mira Hale");
@@ -58,10 +59,12 @@ test("after Chapter 1 the blank card shows Mira", () => {
   assert.deepEqual(writes, []);
 });
 
-test("before Chapter 1 the card stays blank", () => {
-  const f = makePage();
-  assert.equal(restoreTeamPage(f.page, storageWith(save(false))), false);
-  assertBlank(f);
+test("without Ending_A the card stays blank", () => {
+  for (const ending of ["B", null]) {
+    const f = makePage();
+    assert.equal(restoreTeamPage(f.page, storageWith(save(ending))), false);
+    assertBlank(f);
+  }
 });
 
 test("missing, corrupt or throwing storage leaves the card blank and never throws", () => {
@@ -83,7 +86,7 @@ test("missing, corrupt or throwing storage leaves the card blank and never throw
 
 test("a page without the blank card does not throw", () => {
   const empty = { querySelector: () => null };
-  assert.equal(restoreTeamPage(empty, storageWith(save(true))), false);
+  assert.equal(restoreTeamPage(empty, storageWith(save("A"))), false);
   const broken = { querySelector() { throw new Error("no DOM"); } };
-  assert.equal(restoreTeamPage(broken, storageWith(save(true))), false);
+  assert.equal(restoreTeamPage(broken, storageWith(save("A"))), false);
 });

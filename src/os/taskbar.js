@@ -9,6 +9,8 @@
 //
 // The result is shaped so it can be passed as the `taskbar` option of the
 // window manager: { addButton({id,title}), removeButton(id), update(state) }.
+// It also exposes showCountdown(text, label), setCountdown(text, label) and
+// hideCountdown() for the Countdown_Display in the System_Tray.
 import { formatClock } from './clockText.js';
 import { isCalmMode, onCalmModeChange } from './controls.js';
 import { getSharedFullscreenToggle } from './fullscreen.js';
@@ -163,6 +165,40 @@ export function createTaskbar({
     startButton.setAttribute('aria-expanded', String(!!open));
   }
 
+  // ---- Countdown_Display -------------------------------------------------
+  // Created on the first showCountdown; the tray is untouched until then.
+
+  let countdownEl = null;
+
+  function renderCountdown(text, label) {
+    countdownEl.textContent = String(text);
+    countdownEl.setAttribute('aria-label', String(label || text));
+  }
+
+  // Show the countdown directly before the clock.
+  function showCountdown(text, label) {
+    if (destroyed) return;
+    if (!countdownEl) {
+      countdownEl = d.createElement('span');
+      countdownEl.className = 'taskbar__countdown';
+      countdownEl.setAttribute('role', 'timer');
+    }
+    renderCountdown(text, label);
+    tray.replaceChildren(fsButton, calmEl, countdownEl, clockEl);
+  }
+
+  // Update the shown text and accessible name (no-op before show).
+  function setCountdown(text, label) {
+    if (destroyed || !countdownEl) return;
+    renderCountdown(text, label);
+  }
+
+  // Restore exactly the existing tray children.
+  function hideCountdown() {
+    if (destroyed || !countdownEl) return;
+    tray.replaceChildren(fsButton, calmEl, clockEl);
+  }
+
   function destroy() {
     if (destroyed) return;
     destroyed = true;
@@ -170,6 +206,7 @@ export function createTaskbar({
     unsubscribe();
     fsToggle.releaseButton(fsButton);
     buttons.clear();
+    countdownEl = null;
     if (el.parentNode) el.parentNode.removeChild(el);
   }
 
@@ -184,6 +221,9 @@ export function createTaskbar({
     update,
     setStartExpanded,
     tick,
+    showCountdown,
+    setCountdown,
+    hideCountdown,
     destroy,
   };
 }

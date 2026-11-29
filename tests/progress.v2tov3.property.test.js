@@ -9,7 +9,7 @@ import {
   migrateProgress,
 } from '../src/game/progress.js';
 
-// Feature: hallowin-phase3-quest-notifications, Property 12: v2 to v3 migration keeps every field. For any valid version 2 object, migrateProgress returns the same field values with version: 4, default Chapter 2 and 3 fields, and shownQuestIds: [].
+// Feature: hallowin-phase3-quest-notifications, Property 12: v2 to v3 migration keeps every field. For any valid version 2 object, migrateProgress returns the same field values with version: 5, default Chapter 2 to 6 fields and endingChosen, and shownQuestIds: [].
 // **Validates: Requirements 9.2, 12.2**
 
 // A valid Phase 2 save: every v2 field with a valid type and range.
@@ -24,10 +24,10 @@ const v2Arb = fc.record({
   calmMode: fc.boolean(),
 });
 
-// Expected v4 result: same values, version 4, default Chapter 2 and 3 fields,
-// empty shownQuestIds. Keys in PROGRESS_KEYS order.
-const expectedV4 = (v2) => ({
-  version: 4,
+// Expected v5 result: same values, version 5, default Chapter 2 to 6 fields
+// and endingChosen, empty shownQuestIds. Keys in PROGRESS_KEYS order.
+const expectedV5 = (v2) => ({
+  version: 5,
   bootSeen: v2.bootSeen,
   stickyDismissed: v2.stickyDismissed,
   hintLevel: v2.hintLevel,
@@ -38,6 +38,13 @@ const expectedV4 = (v2) => ({
   chapter2HintLevel: 0,
   chapter3Complete: false,
   chapter3HintLevel: 0,
+  chapter4Complete: false,
+  chapter4HintLevel: 0,
+  chapter5Complete: false,
+  chapter5HintLevel: 0,
+  chapter6Complete: false,
+  chapter6HintLevel: 0,
+  endingChosen: null,
   shownQuestIds: [],
   calmMode: v2.calmMode,
 });
@@ -62,10 +69,10 @@ const withSavedString = (raw, fn) => {
   }
 };
 
-test('Property 12: valid v2 migrates to v4 keeping every value, with shownQuestIds []', () => {
+test('Property 12: valid v2 migrates to v5 keeping every value, with shownQuestIds []', () => {
   fc.assert(
     fc.property(v2Arb, (v2) => {
-      const expected = expectedV4(v2);
+      const expected = expectedV5(v2);
       const migrated = migrateProgress(v2);
       assert.deepEqual(migrated, expected);
       assert.deepEqual(Object.keys(migrated), [...PROGRESS_KEYS]);

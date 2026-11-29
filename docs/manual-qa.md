@@ -3,8 +3,9 @@
 This checklist covers what the automated tests cannot: real pointer input,
 focus order, animation, sound, Pyodide output, and screen size. Phase 1,
 Phase 2, Phase 3 (Quest Notifications, section 19), the Full Screen
-button (section 20), the ARG layer (section 21), and Chapters 2 and 3
-(section 22) are covered.
+button (section 20), the ARG layer (section 21), Chapters 2 and 3
+(section 22), and Chapters 4 to 6 and the endings (section 23) are
+covered.
 
 ## How to run
 
@@ -200,8 +201,10 @@ Open File Explorer and Notes for these checks.
 ## 8. File Explorer and file states
 
 - [ ] File Explorer lists `mira_diary.txt`, `messages.db`, `contacts.zip`,
-  and `note.txt`. Each shows a padlock or a file icon, the name, and a status
-  ("locked", "not available yet", or "unlocked").
+  `note.txt`, `Private/`, `door_log.csv`, `trace.exe`, and
+  `send_evidence.exe`, in that order. Each shows a padlock or a file icon,
+  the name, and a status ("locked", "not available yet", or "unlocked").
+  The four new files are covered in section 23.
 - [ ] A screen reader reads each row as "<name>, <status>".
 - [ ] The list is one Tab stop. Arrow keys and single click select. Double
   click or Enter opens.
@@ -312,11 +315,14 @@ Open `mira_diary.txt` from File Explorer.
 
 - [ ] After Chapter 1, reload. The Desktop shows and `mira_diary.txt` is
   still unlocked. No windows are reopened (open windows are not saved).
-- [ ] `localStorage.getItem('hallowin.progress')` shows `"version":4` and
+- [ ] `localStorage.getItem('hallowin.progress')` shows `"version":5` and
   `"chapter1Complete":true`, with keys in this order: `version`, `bootSeen`,
   `stickyDismissed`, `hintLevel`, `tutorialComplete`, `chapter1Complete`,
   `chapter1HintLevel`, `chapter2Complete`, `chapter2HintLevel`,
-  `chapter3Complete`, `chapter3HintLevel`, `shownQuestIds`, `calmMode`.
+  `chapter3Complete`, `chapter3HintLevel`, `chapter4Complete`,
+  `chapter4HintLevel`, `chapter5Complete`, `chapter5HintLevel`,
+  `chapter6Complete`, `chapter6HintLevel`, `endingChosen`, `shownQuestIds`,
+  `calmMode`.
 
 ### Phase 1 save migration
 
@@ -330,16 +336,18 @@ Open `mira_diary.txt` from File Explorer.
   ```
   The Desktop shows directly. Calm Mode is off. `mira_diary.txt` is locked.
 - [ ] Open `mira_diary.txt` and click Hint once. The save now has
-  `"version":4`, `"hintLevel":2`, `"chapter1Complete":false`,
+  `"version":5`, `"hintLevel":2`, `"chapter1Complete":false`,
   `"chapter1HintLevel":1`, the four Chapter 2 and 3 fields at their
-  defaults (`false`, `0`, `false`, `0`), and
+  defaults (`false`, `0`, `false`, `0`), the six Chapter 4 to 6 fields at
+  their defaults (`false`, `0`, `false`, `0`, `false`, `0`),
+  `"endingChosen":null`, and
   `"shownQuestIds":["find-diary"]` (plus
   `"learn-print"` if that quest notification was shown). (The migration
   happens in memory; the stored value changes on the next save, which is
   the first quest notification shown after the reload.)
 - [ ] Corrupt save: `localStorage.setItem('hallowin.progress', '{oops');
   location.reload();`. The game starts at the boot screen with no error.
-- [ ] Newer version: set `{"version":5}` the same way and reload. The game
+- [ ] Newer version: set `{"version":6}` the same way and reload. The game
   starts at the boot screen with no error.
 
 ### Storage blocked (optional)
@@ -657,9 +665,10 @@ or queued, and the tab is visible.
     calmMode: false };
   import('./src/game/progress.js').then((m) => console.log(m.migrateProgress(v2)));
   ```
-  The result has `version: 4`, every value from `v2`, `shownQuestIds: []`,
-  and the four Chapter 2 and 3 fields at their defaults, in the key order of
-  section 11.
+  The result has `version: 5`, every value from `v2`, `shownQuestIds: []`,
+  the four Chapter 2 and 3 fields at their defaults, and the six Chapter 4
+  to 6 fields and `endingChosen: null` at their defaults, in the key order
+  of section 11.
 - [ ] Store the same save and reload:
   ```js
   localStorage.setItem('hallowin.progress', JSON.stringify(v2));
@@ -667,8 +676,9 @@ or queued, and the tab is visible.
   ```
   The Desktop shows directly, Calm Mode is off, and `mira_diary.txt` is
   locked. "New Quest: Find Mira's diary" shows. The save now has
-  `"version":4`, the same values as `v2`, the four Chapter 2 and 3 fields
-  at their defaults, and `"shownQuestIds":["find-diary"]`
+  `"version":5`, the same values as `v2`, the four Chapter 2 and 3 fields
+  and the seven Chapter 4 to 6 and ending fields at their defaults, and
+  `"shownQuestIds":["find-diary"]`
   (the id of the notification that just showed).
 
 ### Reset
@@ -806,7 +816,7 @@ agree.
   does not try to enter full screen by itself (no console error, no browser
   prompt).
 - [ ] `localStorage.getItem('hallowin.progress')` has no new key for full
-  screen, before and after using the button (still `"version":4`).
+  screen, before and after using the button (still `"version":5`).
 
 ### Not supported or blocked
 
@@ -956,7 +966,9 @@ message, the last diary line, and the Vellum Labs team page at
   live site.
 - Save with Chapter 1 complete (paste in the console on the game or team
   page, then reload):
-  `localStorage.setItem('hallowin.progress', JSON.stringify({version:4,bootSeen:true,stickyDismissed:true,hintLevel:0,tutorialComplete:true,chapter1Complete:true,chapter1HintLevel:0,chapter2Complete:false,chapter2HintLevel:0,chapter3Complete:false,chapter3HintLevel:0,shownQuestIds:[],calmMode:false}))`
+  `localStorage.setItem('hallowin.progress', '{"version":5,"bootSeen":true,"stickyDismissed":true,"hintLevel":0,"tutorialComplete":true,"chapter1Complete":true,"chapter1HintLevel":0,"chapter2Complete":false,"chapter2HintLevel":0,"chapter3Complete":false,"chapter3HintLevel":0,"chapter4Complete":false,"chapter4HintLevel":0,"chapter5Complete":false,"chapter5HintLevel":0,"chapter6Complete":false,"chapter6HintLevel":0,"endingChosen":null,"shownQuestIds":[],"calmMode":false}')`
+- Save after Ending_A ("Send the evidence"), all six chapters done:
+  `localStorage.setItem('hallowin.progress', '{"version":5,"bootSeen":true,"stickyDismissed":true,"hintLevel":0,"tutorialComplete":true,"chapter1Complete":true,"chapter1HintLevel":0,"chapter2Complete":true,"chapter2HintLevel":0,"chapter3Complete":true,"chapter3HintLevel":0,"chapter4Complete":true,"chapter4HintLevel":0,"chapter5Complete":true,"chapter5HintLevel":0,"chapter6Complete":true,"chapter6HintLevel":0,"endingChosen":"A","shownQuestIds":[],"calmMode":false}')`
 - Corrupt save: `localStorage.setItem('hallowin.progress', '{oops')`
 
 ### Title
@@ -1005,16 +1017,23 @@ message, the last diary line, and the Vellum Labs team page at
   shows no request to another site.
 - [ ] Same result with a save where the tutorial is done but Chapter 1 is
   not.
+- [ ] Same result with the Chapter 1 save above. Finishing Chapter 1 (or
+  any chapter) no longer restores the card. Only Ending_A does.
 
-### Team page after Chapter 1
+### Team page after Ending_A
 
-- [ ] Finish Chapter 1 in the game (or use the snippet above), then open or
-  reload the team page. The blank card now shows Mira's avatar (the same
-  one as on the lock screen), the name "Mira Hale", and "Lead Developer,
-  creator of HalloWin". The card looks like the other three.
+- [ ] Use the Ending_A save above (or play Ending_A, section 23), then open
+  or reload the team page. The blank card now shows Mira's avatar (the
+  same one as on the lock screen), the name "Mira Hale", and "Lead
+  Developer, creator of HalloWin". The card looks like the other three.
+- [ ] Daniel Corvin's card now reads "Senior Developer" (without ", creator
+  of HalloWin"). His name and avatar are unchanged.
 - [ ] The change is there at once on load, with no animation.
 - [ ] Back in the game, "Reset game" and then reload the team page. The
-  card is blank again.
+  card is blank again and Daniel's role reads "Senior Developer, creator
+  of HalloWin" again.
+- [ ] Ending_B and the other ending cases are in section 23 ("Team page
+  after the endings").
 
 ### Team page with bad or blocked storage
 
@@ -1038,8 +1057,9 @@ message, the last diary line, and the Vellum Labs team page at
   `#f0ece2` is about 4.9:1.
 - [ ] A screen reader reads each card as a list item: the name as a
   heading, then the role. The blank card reads only "Developer" (its
-  placeholder image has empty alt text). After the restore it reads "Mira
-  Hale", then the role.
+  placeholder image has empty alt text). After the restore (Ending_A) it
+  reads "Mira Hale", then the role, and Daniel's card reads "Daniel
+  Corvin", then "Senior Developer".
 
 ### Deploy
 
@@ -1060,48 +1080,61 @@ Chapter 2 unlocks `messages.db` (string slicing). Chapter 3 unlocks
 - Use the toast log snippet from section 19 ("Before you start"). It lists
   the n_corvin message toast as `wallpaper toast`, because it has no quest
   id.
-- Paste-in saves (version 4, keys in the order of section 11). Paste one in
-  the console, then the page reloads.
+- Paste-in saves (version 5, keys in the order of section 11). The object
+  inside `JSON.stringify` is valid JSON. Paste one in the console, then the
+  page reloads.
 - Save C1, Chapter 1 done, no quest notification pending:
   ```js
   localStorage.setItem('hallowin.progress', JSON.stringify({
-    version: 4, bootSeen: true, stickyDismissed: true, hintLevel: 0,
-    tutorialComplete: true, chapter1Complete: true, chapter1HintLevel: 0,
-    chapter2Complete: false, chapter2HintLevel: 0,
-    chapter3Complete: false, chapter3HintLevel: 0,
-    shownQuestIds: ['find-diary', 'learn-print', 'diary-unlocked', 'messages-db'],
-    calmMode: false,
+    "version": 5, "bootSeen": true, "stickyDismissed": true, "hintLevel": 0,
+    "tutorialComplete": true, "chapter1Complete": true, "chapter1HintLevel": 0,
+    "chapter2Complete": false, "chapter2HintLevel": 0,
+    "chapter3Complete": false, "chapter3HintLevel": 0,
+    "chapter4Complete": false, "chapter4HintLevel": 0,
+    "chapter5Complete": false, "chapter5HintLevel": 0,
+    "chapter6Complete": false, "chapter6HintLevel": 0,
+    "endingChosen": null,
+    "shownQuestIds": ["find-diary", "learn-print", "diary-unlocked", "messages-db"],
+    "calmMode": false
   }));
   location.reload();
   ```
 - Save C2, Chapter 2 done, `contacts-zip` not shown yet:
   ```js
   localStorage.setItem('hallowin.progress', JSON.stringify({
-    version: 4, bootSeen: true, stickyDismissed: true, hintLevel: 0,
-    tutorialComplete: true, chapter1Complete: true, chapter1HintLevel: 0,
-    chapter2Complete: true, chapter2HintLevel: 0,
-    chapter3Complete: false, chapter3HintLevel: 0,
-    shownQuestIds: ['find-diary', 'learn-print', 'diary-unlocked', 'messages-db',
-      'messages-unlocked'],
-    calmMode: false,
+    "version": 5, "bootSeen": true, "stickyDismissed": true, "hintLevel": 0,
+    "tutorialComplete": true, "chapter1Complete": true, "chapter1HintLevel": 0,
+    "chapter2Complete": true, "chapter2HintLevel": 0,
+    "chapter3Complete": false, "chapter3HintLevel": 0,
+    "chapter4Complete": false, "chapter4HintLevel": 0,
+    "chapter5Complete": false, "chapter5HintLevel": 0,
+    "chapter6Complete": false, "chapter6HintLevel": 0,
+    "endingChosen": null,
+    "shownQuestIds": ["find-diary", "learn-print", "diary-unlocked", "messages-db",
+      "messages-unlocked"],
+    "calmMode": false
   }));
   location.reload();
   ```
 - Save C3, Chapter 3 done, `private-folder` not shown yet:
   ```js
   localStorage.setItem('hallowin.progress', JSON.stringify({
-    version: 4, bootSeen: true, stickyDismissed: true, hintLevel: 0,
-    tutorialComplete: true, chapter1Complete: true, chapter1HintLevel: 0,
-    chapter2Complete: true, chapter2HintLevel: 0,
-    chapter3Complete: true, chapter3HintLevel: 0,
-    shownQuestIds: ['find-diary', 'learn-print', 'diary-unlocked', 'messages-db',
-      'messages-unlocked', 'contacts-zip', 'contacts-unlocked'],
-    calmMode: false,
+    "version": 5, "bootSeen": true, "stickyDismissed": true, "hintLevel": 0,
+    "tutorialComplete": true, "chapter1Complete": true, "chapter1HintLevel": 0,
+    "chapter2Complete": true, "chapter2HintLevel": 0,
+    "chapter3Complete": true, "chapter3HintLevel": 0,
+    "chapter4Complete": false, "chapter4HintLevel": 0,
+    "chapter5Complete": false, "chapter5HintLevel": 0,
+    "chapter6Complete": false, "chapter6HintLevel": 0,
+    "endingChosen": null,
+    "shownQuestIds": ["find-diary", "learn-print", "diary-unlocked", "messages-db",
+      "messages-unlocked", "contacts-zip", "contacts-unlocked"],
+    "calmMode": false
   }));
   location.reload();
   ```
 - For Calm Mode checks, turn Calm Mode on in the Start_Menu after the
-  reload (or paste the save with `calmMode: true`).
+  reload (or paste the save with `"calmMode": true`).
 
 ### Not available yet and the Prerequisite_Line
 
@@ -1290,8 +1323,8 @@ replace any notification. Use the mouse.
   never replied." show within half a second.
 - [ ] Solve Chapter 3. Right after the "contacts.zip" window opens, "Quest
   complete: contacts.zip" and "See who is on Mira's list." show. After it
-  closes, "New Quest: Private/" and "Coming soon..." show within half a
-  second.
+  closes, "New Quest: Private/" and "Join the path pieces with a for
+  loop." show within half a second.
 - [ ] Only one quest notification is visible at any time, and each one
   shows only once (reopening `messages.db` or `contacts.zip` shows nothing).
 - [ ] Actions, by clicking the body (repeat each with Tab to the body and
@@ -1322,8 +1355,8 @@ replace any notification. Use the mouse.
   contacts.zip" and "Find the contact who never replied." show, and no
   other quest notification. Reload again: nothing shows.
 - [ ] Load Save C3. Right after the Desktop appears, "New Quest: Private/"
-  and "Coming soon..." show, and no other quest notification. Reload again:
-  nothing shows.
+  and "Join the path pieces with a for loop." show, and no other quest
+  notification. Reload again: nothing shows.
 - [ ] Load Save C1. No quest notification shows (`messages-db` is already
   in `shownQuestIds`).
 
@@ -1345,9 +1378,10 @@ replace any notification. Use the mouse.
     calmMode: false };
   import('./src/game/progress.js').then((m) => console.log(m.migrateProgress(v3)));
   ```
-  The result has `version: 4`, every value from `v3`,
+  The result has `version: 5`, every value from `v3`,
   `chapter2Complete: false`, `chapter2HintLevel: 0`,
-  `chapter3Complete: false`, and `chapter3HintLevel: 0`, in the key order
+  `chapter3Complete: false`, `chapter3HintLevel: 0`, the six Chapter 4 to
+  6 fields at `false` and `0`, and `endingChosen: null`, in the key order
   of section 11.
 - [ ] Store the same save and reload:
   ```js
@@ -1358,11 +1392,14 @@ replace any notification. Use the mouse.
   is locked, and `contacts.zip` is not available yet. No quest notification
   shows.
 - [ ] Open `messages.db` and click Hint once. The save now has
-  `"version":4`, `"hintLevel":3`, `"chapter1Complete":true`,
+  `"version":5`, `"hintLevel":3`, `"chapter1Complete":true`,
   `"chapter1HintLevel":2`, `"chapter2Complete":false`,
   `"chapter2HintLevel":1`, `"chapter3Complete":false`,
-  `"chapter3HintLevel":0`, the same `shownQuestIds`, and
-  `"calmMode":false`, in that key order.
+  `"chapter3HintLevel":0`, `"chapter4Complete":false`,
+  `"chapter4HintLevel":0`, `"chapter5Complete":false`,
+  `"chapter5HintLevel":0`, `"chapter6Complete":false`,
+  `"chapter6HintLevel":0`, `"endingChosen":null`, the same
+  `shownQuestIds`, and `"calmMode":false`, in that key order.
 - [ ] Repeat with `shownQuestIds: ['find-diary', 'learn-print',
   'diary-unlocked']`. After the reload, "New Quest: messages.db" and "Read
   the signature backwards." show.
@@ -1446,3 +1483,767 @@ Check at 1280x720 and at 1920x1080.
 - [ ] No Microsoft product name, logo, or branding appears in the new
   dialogs, windows, toasts, or notifications. DevTools > Network shows no
   new image, sound, or font file.
+
+---
+
+## 23. Chapters 4 to 6 and the endings
+
+Chapter 4 unlocks `Private/` (`for` loops). Chapter 5 unlocks
+`door_log.csv` (`if`/`else`). After the Chapter 5 reward, a second n_corvin
+message toast and a cosmetic Countdown in the System_Tray follow. Chapter 6
+unlocks `trace.exe` (functions and `return`) and stops the Countdown.
+`send_evidence.exe` then opens with no puzzle and offers Ending_A ("Send
+the evidence") and Ending_B ("Close the laptop"). The files open in story
+order: `contacts.zip`, then `Private/`, then `door_log.csv`, then
+`trace.exe`, then `send_evidence.exe`. The new files are in File Explorer
+only. The Start_Menu Recommended list does not change.
+
+### Before you start
+
+- Use the toast log snippet from section 19 ("Before you start"). It lists
+  the second n_corvin toast and the sign-in toast as `wallpaper toast`,
+  because they have no quest id.
+- Read the Countdown (`null` means no Countdown is shown):
+  ```js
+  const cd = document.querySelector('.taskbar__countdown');
+  cd && [cd.textContent, cd.getAttribute('role'), cd.getAttribute('aria-label')];
+  ```
+- Read the System_Tray order:
+  `[...document.querySelector('.taskbar__tray').children].map((el) => el.className)`
+- The Countdown runs for 10 minutes. The checks that wait for "00:00" take
+  that long, with no dialog open, the tab visible, and Calm Mode off.
+- Paste-in saves (version 5, keys in the order of section 11). The object
+  inside `JSON.stringify` is valid JSON. Paste one in the console, then the
+  page reloads. Save C3 (Chapter 3 done, `private-folder` not shown yet) is
+  in section 22.
+- Save C4, Chapter 4 done, `door-log` not shown yet:
+  ```js
+  localStorage.setItem('hallowin.progress', JSON.stringify({
+    "version": 5, "bootSeen": true, "stickyDismissed": true, "hintLevel": 0,
+    "tutorialComplete": true, "chapter1Complete": true, "chapter1HintLevel": 0,
+    "chapter2Complete": true, "chapter2HintLevel": 0,
+    "chapter3Complete": true, "chapter3HintLevel": 0,
+    "chapter4Complete": true, "chapter4HintLevel": 0,
+    "chapter5Complete": false, "chapter5HintLevel": 0,
+    "chapter6Complete": false, "chapter6HintLevel": 0,
+    "endingChosen": null,
+    "shownQuestIds": ["find-diary", "learn-print", "diary-unlocked", "messages-db",
+      "messages-unlocked", "contacts-zip", "contacts-unlocked", "private-folder",
+      "private-unlocked"],
+    "calmMode": false
+  }));
+  location.reload();
+  ```
+- Save C5, Chapter 5 done, `trace-exe` not shown yet:
+  ```js
+  localStorage.setItem('hallowin.progress', JSON.stringify({
+    "version": 5, "bootSeen": true, "stickyDismissed": true, "hintLevel": 0,
+    "tutorialComplete": true, "chapter1Complete": true, "chapter1HintLevel": 0,
+    "chapter2Complete": true, "chapter2HintLevel": 0,
+    "chapter3Complete": true, "chapter3HintLevel": 0,
+    "chapter4Complete": true, "chapter4HintLevel": 0,
+    "chapter5Complete": true, "chapter5HintLevel": 0,
+    "chapter6Complete": false, "chapter6HintLevel": 0,
+    "endingChosen": null,
+    "shownQuestIds": ["find-diary", "learn-print", "diary-unlocked", "messages-db",
+      "messages-unlocked", "contacts-zip", "contacts-unlocked", "private-folder",
+      "private-unlocked", "door-log", "door-log-unlocked"],
+    "calmMode": false
+  }));
+  location.reload();
+  ```
+- Save C6, Chapter 6 done, no ending yet, `send-evidence` not shown yet:
+  ```js
+  localStorage.setItem('hallowin.progress', JSON.stringify({
+    "version": 5, "bootSeen": true, "stickyDismissed": true, "hintLevel": 0,
+    "tutorialComplete": true, "chapter1Complete": true, "chapter1HintLevel": 0,
+    "chapter2Complete": true, "chapter2HintLevel": 0,
+    "chapter3Complete": true, "chapter3HintLevel": 0,
+    "chapter4Complete": true, "chapter4HintLevel": 0,
+    "chapter5Complete": true, "chapter5HintLevel": 0,
+    "chapter6Complete": true, "chapter6HintLevel": 0,
+    "endingChosen": null,
+    "shownQuestIds": ["find-diary", "learn-print", "diary-unlocked", "messages-db",
+      "messages-unlocked", "contacts-zip", "contacts-unlocked", "private-folder",
+      "private-unlocked", "door-log", "door-log-unlocked", "trace-exe",
+      "trace-unlocked"],
+    "calmMode": false
+  }));
+  location.reload();
+  ```
+- Save EA, after Ending_A: Save C6 with `"endingChosen": "A"` (the same
+  `shownQuestIds`, so `send-evidence` is not in it):
+  ```js
+  localStorage.setItem('hallowin.progress', JSON.stringify({
+    "version": 5, "bootSeen": true, "stickyDismissed": true, "hintLevel": 0,
+    "tutorialComplete": true, "chapter1Complete": true, "chapter1HintLevel": 0,
+    "chapter2Complete": true, "chapter2HintLevel": 0,
+    "chapter3Complete": true, "chapter3HintLevel": 0,
+    "chapter4Complete": true, "chapter4HintLevel": 0,
+    "chapter5Complete": true, "chapter5HintLevel": 0,
+    "chapter6Complete": true, "chapter6HintLevel": 0,
+    "endingChosen": "A",
+    "shownQuestIds": ["find-diary", "learn-print", "diary-unlocked", "messages-db",
+      "messages-unlocked", "contacts-zip", "contacts-unlocked", "private-folder",
+      "private-unlocked", "door-log", "door-log-unlocked", "trace-exe",
+      "trace-unlocked"],
+    "calmMode": false
+  }));
+  location.reload();
+  ```
+- Save EB, after Ending_B: the same as Save EA with `"endingChosen": "B"`:
+  ```js
+  localStorage.setItem('hallowin.progress', JSON.stringify({
+    "version": 5, "bootSeen": true, "stickyDismissed": true, "hintLevel": 0,
+    "tutorialComplete": true, "chapter1Complete": true, "chapter1HintLevel": 0,
+    "chapter2Complete": true, "chapter2HintLevel": 0,
+    "chapter3Complete": true, "chapter3HintLevel": 0,
+    "chapter4Complete": true, "chapter4HintLevel": 0,
+    "chapter5Complete": true, "chapter5HintLevel": 0,
+    "chapter6Complete": true, "chapter6HintLevel": 0,
+    "endingChosen": "B",
+    "shownQuestIds": ["find-diary", "learn-print", "diary-unlocked", "messages-db",
+      "messages-unlocked", "contacts-zip", "contacts-unlocked", "private-folder",
+      "private-unlocked", "door-log", "door-log-unlocked", "trace-exe",
+      "trace-unlocked"],
+    "calmMode": false
+  }));
+  location.reload();
+  ```
+- For Calm Mode checks, turn Calm Mode on in the Start_Menu after the
+  reload (or paste the save with `"calmMode": true`).
+
+### Not available yet and the Prerequisite_Line
+
+- [ ] From a clean save, finish the tutorial and open each new file from
+  File Explorer. Each opens the "Not available yet" dialog with the message
+  line, then on its own line the Prerequisite_Line, then the "Close"
+  button, which has focus. No code box or Python status appears, and no
+  window opens:
+  - `Private/`: "Private/ is not available yet." and "Solve contacts.zip
+    first."
+  - `door_log.csv`: "door_log.csv is not available yet." and "Solve
+    Private/ first."
+  - `trace.exe`: "trace.exe is not available yet." and "Solve door_log.csv
+    first."
+  - `send_evidence.exe`: "send_evidence.exe is not available yet." and
+    "Solve trace.exe first."
+- [ ] One step before each file the same lines show: with Save C3,
+  `door_log.csv` shows "Solve Private/ first."; with Save C4, `trace.exe`
+  shows "Solve door_log.csv first."; with Save C5, `send_evidence.exe`
+  shows "Solve trace.exe first.".
+- [ ] Close the dialog with Close and with Escape. Focus returns to the
+  File Explorer row that opened it.
+- [ ] File Explorer shows these statuses for the new rows. The four
+  earlier files show "unlocked" with Saves C3 to C6.
+
+  | Save | `Private/` | `door_log.csv` | `trace.exe` | `send_evidence.exe` |
+  |---|---|---|---|---|
+  | Clean, after the tutorial | not available yet | not available yet | not available yet | not available yet |
+  | C3 | locked | not available yet | not available yet | not available yet |
+  | C4 | unlocked | locked | not available yet | not available yet |
+  | C5 | unlocked | unlocked | locked | not available yet |
+  | C6 | unlocked | unlocked | unlocked | unlocked |
+
+- [ ] `send_evidence.exe` never shows "locked" (it has no puzzle).
+- [ ] With every save, the Start_Menu Recommended list still shows exactly
+  `note.txt`, `mira_diary.txt`, `messages.db`, and `contacts.zip`. No new
+  Desktop icon or Taskbar app appears.
+
+### Chapter 4 puzzle (Private/)
+
+Load Save C3. Close the "New Quest: Private/" notification, then open
+`Private/` from File Explorer.
+
+- [ ] The Access Denied dialog shows "To unlock this file, solve the
+  problem below.", then the lesson line "A for loop repeats code for each
+  item in a list.", then the prompt "Mira split a file path into pieces.
+  Fill in the blank so the loop joins the pieces and prints the path.",
+  then the code box with (the fourth line starts with four spaces):
+  ```
+  fragments = ["designs/", "hallowin", "_draft", ".png"]
+  path = ""
+  for part in fragments:
+      path = ___
+  print(path)
+  ```
+- [ ] Cancel, Escape, the focus trap, and `inert` work as in section 9.
+- [ ] Hint reveals, one per click: "Each loop adds one fragment to path.",
+  "Join path and part with +.", "path = path + part". Earlier hints stay
+  visible. A fourth click adds nothing.
+- [ ] Reveal 2 hints, Cancel, and reopen. The 2 hints are still shown.
+  Reload and reopen. They are still shown, and the save has
+  `"chapter4HintLevel":2`.
+
+Failure paths (the dialog stays open after each):
+
+- [ ] Unfilled starter code: feedback starts with "The laptop is resisting
+  you. NameError: name '___' is not defined".
+- [ ] `path = part` (prints `.png`): "That is not the right path. Private/
+  stays locked."
+- [ ] `path = part + path` (prints `.png_drafthallowindesigns/`): the same
+  wrong text.
+
+Happy path:
+
+- [ ] Run with `path = path + part`. The padlock breaks apart (static under
+  Calm Mode or reduced motion), the chime plays (if audio is allowed), and
+  the screen reader hears "Access granted. Private/ is open." once.
+- [ ] Within about 1.2 seconds the dialog closes and a "Private/" window
+  opens (see "Reward windows" below).
+- [ ] File Explorer now shows `Private/` unlocked and `door_log.csv`
+  locked.
+- [ ] No toast other than quest notifications appears and no Countdown
+  shows, even after waiting 10 seconds with Calm Mode off.
+- [ ] Other programs with the same output also unlock (load Save C3 again
+  before each): `path = "".join(fragments)` in the blank,
+  `print(path, end="")` as the last line, and the whole code replaced by
+  `print("designs/hallowin_draft.png")`.
+
+### Chapter 5 puzzle (door_log.csv)
+
+Load Save C4 with Calm Mode on, so the n_corvin toast does not interfere.
+Close the "New Quest: door_log.csv" notification, then open `door_log.csv`
+from File Explorer.
+
+- [ ] The dialog shows "To unlock this file, solve the problem below.",
+  then the lesson lines "if runs code only when something is true." and
+  "== checks if two things are equal.", then the prompt "The door log marks
+  one entry as unknown. Fill in the blank so the script prints ALERT.",
+  then the code box with (the third and fifth lines start with four
+  spaces):
+  ```
+  entry = "unknown"
+  if entry == ___:
+      print("ALERT")
+  else:
+      print("ok")
+  ```
+- [ ] Hint reveals, one per click: "Compare entry with the word in the
+  log.", "Text needs quotes.", `if entry == "unknown":`. Earlier hints stay
+  visible. A fourth click adds nothing.
+- [ ] Reveal 1 hint, reload, and reopen. The hint is still shown, and the
+  save has `"chapter5HintLevel":1`.
+
+Failure paths (the dialog stays open after each):
+
+- [ ] Unfilled starter code: feedback starts with "The laptop is resisting
+  you. NameError: name '___' is not defined".
+- [ ] `if entry == "ok":` (prints `ok`): "No alert. door_log.csv stays
+  locked."
+- [ ] `if entry == unknown:` (no quotes): feedback starts with "The laptop
+  is resisting you. NameError: name 'unknown' is not defined".
+
+Happy path:
+
+- [ ] Run with `if entry == "unknown":`. The padlock shows the static
+  "unlocked" state, the chime plays (if audio is allowed), and the screen
+  reader hears "Access granted. door_log.csv is open." once.
+- [ ] Within about 1.2 seconds the dialog closes and a "door_log.csv"
+  window opens (see "Reward windows" below).
+- [ ] File Explorer now shows `door_log.csv` unlocked, `trace.exe` locked,
+  and `send_evidence.exe` not available yet.
+- [ ] Right after the window opens, the System_Tray shows the Countdown at
+  "10:00" (it does not count in Calm Mode; see "Countdown" below).
+- [ ] With Calm Mode off, the padlock breaks apart (about 1 second) before
+  the window opens.
+- [ ] Other programs with the same output also unlock (load Save C4 again
+  before each): `if entry == 'unknown':` and the whole code replaced by
+  `print("ALERT")`.
+
+### Chapter 6 puzzle (trace.exe)
+
+Load Save C5 with Calm Mode on. Close the "New Quest: trace.exe"
+notification, then open `trace.exe` from File Explorer.
+
+- [ ] The dialog shows "To unlock this file, solve the problem below.",
+  then the lesson lines "A function is a named block of code." and "return
+  sends a result back.", then the prompt "trace.exe needs a function that
+  names the login source. Fill in the blank so the script prints where the
+  login came from.", then the code box with (the second line starts with
+  four spaces):
+  ```
+  def find_source(ip):
+      return "login from " + ___
+  print(find_source("mira-laptop"))
+  ```
+- [ ] Hint reveals, one per click: "The function gets the source as ip.",
+  "Use the parameter name.", `return "login from " + ip`. Earlier hints
+  stay visible. A fourth click adds nothing.
+- [ ] Reveal 3 hints, reload, and reopen. All 3 are still shown, and the
+  save has `"chapter6HintLevel":3`.
+
+Failure paths (the dialog stays open after each):
+
+- [ ] Unfilled starter code: feedback starts with "The laptop is resisting
+  you. NameError: name '___' is not defined".
+- [ ] `"ip"` in the blank (prints `login from ip`): "That is not the login
+  source. trace.exe stays locked."
+- [ ] `"mira_laptop"` in the blank (underscore instead of a hyphen): the
+  same wrong text.
+
+Happy path:
+
+- [ ] Run with `ip` in the blank. The padlock shows the static "unlocked"
+  state, the chime plays (if audio is allowed), and the screen reader hears
+  "Access granted. trace.exe is open." once.
+- [ ] The Countdown disappears from the System_Tray right after the correct
+  run.
+- [ ] Within about 1.2 seconds the dialog closes and a "trace.exe" window
+  opens (see "Reward windows" below).
+- [ ] File Explorer now shows `trace.exe` and `send_evidence.exe`
+  unlocked.
+- [ ] With Calm Mode off, no toast other than quest notifications appears,
+  even after waiting 10 seconds.
+- [ ] Other programs with the same output also unlock (load Save C5 again
+  before each): `"mira-laptop"` in the blank and the whole code replaced by
+  `print("login from mira-laptop")`.
+
+### Reward windows
+
+- [ ] The "Private/" window shows these 5 lines, in order, in the normal
+  font (not the handwriting font), with no image:
+  "File: hallowin_draft.png"
+  "Path: Private/designs/hallowin_draft.png"
+  "Author: Mira Hale"
+  "Created: June 14, 2025"
+  "Note: On September 30, 2025, the Vellum Labs investor pitch credited
+  this design to Daniel Corvin."
+- [ ] The "door_log.csv" window shows these 8 lines, in order, in the
+  normal font, with two spaces between each time and its event:
+  "October 31, 2025"
+  "10:02 PM  front door locked"
+  "10:40 PM  living room motion"
+  "11:15 PM  living room lights off"
+  "11:47 PM  front door unknown entry"
+  "11:48 PM  hallway motion"
+  "11:49 PM  bedroom window sensor opened"
+  "11:50 PM  no more events"
+- [ ] The door log has only sensor events. No line mentions violence,
+  injury, or gore.
+- [ ] The "trace.exe" window, in the normal font, starts with "Remote login
+  history" and ends with "She is still logging in.". The line before the
+  last one is today's login: `YYYY-10-31 HH:MM  login from mira-laptop`
+  with the current local year and the local 24-hour time when the window
+  opened (for example `2025-10-31 21:07  login from mira-laptop`). The date
+  is always October 31, like the taskbar clock.
+- [ ] The three fixed logins show only when dated before October 31 of the
+  current year. In 2025 none of them shows. In 2026 or later all three
+  show, in this order, before today's line:
+  "2025-11-01 02:14  login from mira-laptop"
+  "2025-11-04 03:02  login from mira-laptop"
+  "2025-11-12 01:37  login from mira-laptop"
+- [ ] Every login line names `mira-laptop` as the source.
+- [ ] Close the "trace.exe" window, wait a minute, and open it again.
+  Today's line shows the new time.
+- [ ] With Save C6, open `Private/`, `door_log.csv`, and `trace.exe` from
+  File Explorer. Each opens straight in its window, with no dialog, no
+  toast, and no quest notification. Open each again while its window is
+  open (or minimized). The existing window is restored and focused. No
+  second window opens.
+- [ ] The windows move, resize, minimize, maximize, and close with the
+  pointer and the keyboard, as in sections 6 and 7.
+- [ ] Make each window small (about 320 by 200). The text wraps and
+  scrolls with the mouse wheel. Tab to the text area (it shows a focus
+  ring) and use the arrow keys. It scrolls with the keyboard too.
+
+### Second n_corvin toast (after Chapter 5)
+
+Calm Mode off. Load Save C4 before each item, because the toast is
+requested once per Chapter 5 solve.
+
+- [ ] Normal mode: type `"unknown"` in the blank, wait 4 seconds without
+  pressing any key, then click Run Code with the mouse. The toast does not
+  appear while the Access Denied dialog is open. Right after the
+  "door_log.csv" window opens, a toast shows the sender line "n_corvin"
+  and under it "You're looking for someone who doesn't exist. Turn it
+  off.", with a Close button.
+- [ ] The wallpaper keeps its normal brightness (no darkening). A short
+  notification sound may play.
+- [ ] The screen reader hears "n_corvin: You're looking for someone who
+  doesn't exist. Turn it off." once.
+- [ ] The toast has text only (no images or links). After 8 seconds it
+  disappears. On a second run, the Close button removes it at once.
+- [ ] The Countdown shows "10:00" right after the toast appears.
+- [ ] Calm Mode: turn Calm Mode on and solve. No toast appears, even after
+  waiting 10 seconds. The Countdown still appears (static).
+- [ ] Calm Mode mid-toast: while the toast is showing, open the Start_Menu
+  and turn Calm Mode on. The toast vanishes at once.
+- [ ] Typing, then shows once: solve with Ctrl+Enter. The toast does not
+  show at once. It shows about 4 seconds after the last key (the
+  "door_log.csv" window opens first, then the retry waits out the 3 second
+  typing window). It shows only once.
+- [ ] Typing, then dropped: solve with Ctrl+Enter, then keep pressing a key
+  (for example an arrow key) about once a second for 5 seconds. No toast
+  appears, not even later.
+- [ ] Turning Calm Mode on during the 3 second wait drops the retry.
+- [ ] Reload, or close and reopen `door_log.csv`. The toast does not appear
+  again.
+- [ ] Solving Chapter 4 or Chapter 6 shows no n_corvin toast. Solving
+  Chapter 2 still shows only its own message (section 22).
+- [ ] No announcement is made when the toast is blocked or dropped.
+- [ ] Only one toast is visible at a time: the toast log never lists two
+  `wallpaper toast` entries in one line.
+
+### Countdown
+
+The Countdown is cosmetic. It counts only while no dialog is open, the tab
+is visible, and Calm Mode is off. Use the Countdown snippet from "Before
+you start".
+
+- [ ] Start: load Save C4 with Calm Mode off and solve Chapter 5. Right
+  after the "door_log.csv" window opens, the System_Tray shows "10:00"
+  directly before the clock. The tray order is the Full Screen button, the
+  Calm indicator, the Countdown (`taskbar__countdown`), and the clock
+  (`taskbar__clock`). The screen reader hears "A countdown started:
+  10:00." once.
+- [ ] Counting: the text goes down one second at a time ("09:59",
+  "09:58", ...). Over 60 seconds by a stopwatch it drops by one minute,
+  within a second.
+- [ ] The snippet shows role `timer` and an accessible name with the
+  current time, for example "Countdown: 09:41 left".
+- [ ] On load: load Save C5. Right after the Desktop appears, the tray
+  shows "10:00" and it starts counting. The time is not saved, so every
+  reload starts at "10:00" again.
+- [ ] Not shown at other points: with a clean save and with Saves C3, C4,
+  C6, and EA, no Countdown shows. The tray holds only the Full Screen
+  button, the Calm indicator, and the clock.
+- [ ] Dialog pause: with Save C5, wait until the Countdown shows about
+  "09:40", then open `trace.exe` (the Chapter 6 dialog). Leave it open for
+  30 seconds and read the Countdown with the snippet. It shows the same
+  time as when the dialog opened. Cancel. It counts on from that time.
+- [ ] The "Not available yet" dialog pauses it the same way (open
+  `send_evidence.exe` with Save C5).
+- [ ] Hidden tab: note the time, switch to another browser tab for 1
+  minute, and come back. The Countdown shows the time it showed when you
+  left (within a second), then counts on. It does not jump.
+- [ ] Calm Mode: while it counts, turn Calm Mode on in the Start_Menu. It
+  stops and keeps showing the current time. After 30 seconds it is
+  unchanged. Turn Calm Mode off. It counts on from that time.
+- [ ] Load Save C5 with `"calmMode": true`. The Countdown shows "10:00" and
+  never changes.
+- [ ] Reduced motion: set `prefers-reduced-motion: reduce` with Calm Mode
+  off and load Save C5. The Countdown counts down at the normal rate. The
+  text changes at once, with no fade, slide, blink, or color change. In
+  the console,
+  `getComputedStyle(document.querySelector('.taskbar__countdown')).animationName`
+  is `none` and `.transitionDuration` is `0s`.
+- [ ] Stop at "00:00": load Save C5 with Calm Mode off, keep no dialog
+  open, keep the tab visible, and wait 10 minutes. The Countdown stops at
+  "00:00" and stays visible. The screen reader hears "The countdown
+  stopped at 00:00." once. A quest notification shows "Hint: trace.exe"
+  and "The timer stopped. Open trace.exe to see who keeps logging in." (it
+  may wait until 3 seconds after your last key press).
+- [ ] Cosmetic only: before the Countdown ends, open the "door_log.csv"
+  window and copy the save. At "00:00" the window is still open, every
+  file keeps its status, and the save only gained `"countdown-ended"` in
+  `shownQuestIds`.
+- [ ] Click the body of "Hint: trace.exe". The Chapter 6 dialog opens and
+  the notification closes. Repeat with Tab to the body and Enter.
+- [ ] Reload after the hint showed. The Countdown starts at "10:00" again.
+  When it reaches "00:00" again, no hint shows.
+- [ ] Removal after Chapter 6: solve Chapter 6 while the Countdown is
+  counting. It disappears from the tray right after the correct run, and
+  the tray holds only its three earlier children. Reload. No Countdown
+  shows.
+- [ ] Reset: with Save C5 and the Countdown counting, use "Reset game" >
+  "Yes, reset". The Countdown is gone with the Desktop. After the tutorial,
+  the new Desktop shows no Countdown.
+- [ ] The screen reader does not read the Countdown on each update. It
+  announces only the start and the stop.
+
+### Ending choice (send_evidence.exe)
+
+Load Save C6. Close the "New Quest: Send the evidence" notification, then
+open `send_evidence.exe` from File Explorer.
+
+- [ ] A dialog titled "send_evidence.exe" shows "Mira's evidence is ready.
+  What do you do?" and the buttons "Send the evidence" and "Close the
+  laptop", in that order. No code box, hint, or Python status appears.
+- [ ] Focus is on "Send the evidence". Tab and Shift+Tab cycle only
+  between the two buttons. Clicking a window behind the dialog does
+  nothing (the Desktop is `inert`).
+- [ ] Press Escape. The dialog closes with no ending. The save still has
+  `"endingChosen":null`, and focus returns to the File Explorer row. Open
+  the file again. The dialog opens again.
+- [ ] No quest notification appears while the dialog is open.
+
+### Ending_A (Send the evidence)
+
+Load Save C6 with Calm Mode off and reduced motion off.
+
+- [ ] Activate "Send the evidence". The dialog closes and a "mira.txt"
+  window opens in the normal font (not the handwriting font). The message
+  "You found me. Now they can't say I don't exist." types itself one
+  character at a time, in about 2 seconds.
+- [ ] The screen reader reads the full message once, never single
+  letters.
+- [ ] About 2 seconds after the typing ends, a "Credits" window opens with
+  "Searching for the Developer That Doesn't Exist" and then "All
+  characters are fictional.".
+- [ ] The save now has `"endingChosen":"A"`, and every chapter field is
+  unchanged.
+- [ ] Closing early: load Save C6 again, choose "Send the evidence", and
+  close the "mira.txt" window before the typing ends. The typing stops and
+  the "Credits" window still opens about 2 seconds later.
+- [ ] Calm Mode: turn Calm Mode on and choose "Send the evidence". The full
+  message shows at once, and the "Credits" window opens about 2 seconds
+  later.
+- [ ] Reduced motion: set `prefers-reduced-motion: reduce` with Calm Mode
+  off. Same result as with Calm Mode.
+- [ ] Both windows move, resize, minimize, maximize, and close like the
+  other windows. Made small, they scroll with the mouse wheel and with the
+  arrow keys after Tab to the text area.
+- [ ] After the "Credits" window has opened, open `send_evidence.exe`
+  again. The choice dialog opens again.
+- [ ] Reload. "New Quest: Send the evidence" does not show, and
+  `send_evidence.exe` is still unlocked.
+
+### Ending_B (Close the laptop)
+
+Load Save C6 with Calm Mode off and reduced motion off.
+
+- [ ] Activate "Close the laptop". The dialog closes and a toast shows "New
+  sign-in from an unknown device" with a Close button. A short
+  notification sound may play. The screen reader hears "New sign-in from
+  an unknown device" once.
+- [ ] About 2 seconds later the screen fades to black over about 1.5
+  seconds. The black screen covers the whole viewport, including the
+  taskbar, and shows "11:52 PM" in large text, "October 31" under it, and
+  a "Try again" button.
+- [ ] Focus is on "Try again". Tab and Shift+Tab stay on it. Clicking
+  where a window was does nothing.
+- [ ] The save now has `"endingChosen":"B"`.
+- [ ] No quest notification appears while the black screen is shown.
+- [ ] Activate "Try again". The black screen is gone, focus is on the
+  Desktop icon grid, and the Desktop works again. `send_evidence.exe` is
+  still unlocked. Open it. The choice dialog opens again.
+- [ ] Repeat and press Escape on the black screen. It works like "Try
+  again".
+- [ ] Calm Mode: turn Calm Mode on and choose "Close the laptop". The
+  sign-in toast still shows (it is part of the chosen ending, not a
+  scare), with no sound. About 2 seconds later the black screen appears at
+  once, with no fade.
+- [ ] Reduced motion: set `prefers-reduced-motion: reduce` with Calm Mode
+  off. Same result as with Calm Mode: the toast with no sound, then the
+  black screen with no fade.
+- [ ] After Ending_A: load Save EA, open `send_evidence.exe`, and choose
+  "Close the laptop". Ending_B plays in full, but the save keeps
+  `"endingChosen":"A"` (the evidence stays sent).
+
+### Team page after the endings
+
+Open the team page as in section 21 after each item.
+
+- [ ] After Ending_A (played from Save C6, or Save EA): Mira's card is
+  restored ("Mira Hale", "Lead Developer, creator of HalloWin", her
+  avatar), and Daniel Corvin's role reads "Senior Developer".
+- [ ] After Ending_B (played from Save C6, or Save EB): the card stays
+  blank with only "Developer", and Daniel's role reads "Senior Developer,
+  creator of HalloWin".
+- [ ] After Ending_A and then Ending_B (last item of "Ending_B"): the page
+  stays restored.
+- [ ] After "Reset game" in the game: the card is blank again and Daniel's
+  role reads "Senior Developer, creator of HalloWin".
+- [ ] The team page never changes the save: compare
+  `localStorage.getItem('hallowin.progress')` before and after loading it.
+
+### Quest notifications
+
+Start from Save C3 with Calm Mode on, so the n_corvin toast does not
+replace any notification. Use the mouse.
+
+- [ ] Right after the Desktop appears, "New Quest: Private/" and "Join the
+  path pieces with a for loop." show. Clicking its body only closes it.
+  Nothing opens.
+- [ ] Solve Chapter 4. Right after the "Private/" window opens, "Quest
+  complete: Private/" and "Look at the design file's details." show. After
+  it closes, "New Quest: door_log.csv" and "Find the entry that needs an
+  alert." show within half a second.
+- [ ] Solve Chapter 5. Right after the "door_log.csv" window opens, "Quest
+  complete: door_log.csv" and "Read what happened on Halloween night."
+  show. After it closes, "New Quest: trace.exe" and "Write a function that
+  returns the login source." show within half a second.
+- [ ] Solve Chapter 6. Right after the "trace.exe" window opens, "Quest
+  complete: trace.exe" and "See where every login came from." show. After
+  it closes, "New Quest: Send the evidence" and "Open send_evidence.exe and
+  choose what to do." show within half a second.
+- [ ] "Hint: trace.exe" is checked in "Countdown" above.
+- [ ] Only one quest notification is visible at any time, and each one
+  shows only once (reopening a file shows nothing).
+- [ ] Actions, by clicking the body (repeat each with Tab to the body and
+  Enter):
+  - "Quest complete: Private/" focuses the open "Private/" window. No
+    second window opens. If you closed it first, it opens again.
+  - "New Quest: door_log.csv" opens the Chapter 5 dialog while
+    `door_log.csv` is locked.
+  - "Quest complete: door_log.csv" focuses the open "door_log.csv" window.
+  - "New Quest: trace.exe" opens the Chapter 6 dialog while `trace.exe` is
+    locked.
+  - "Hint: trace.exe" opens the Chapter 6 dialog.
+  - "Quest complete: trace.exe" focuses the open "trace.exe" window.
+  - "New Quest: Send the evidence" opens the send_evidence.exe choice
+    dialog.
+  The notification closes after each action.
+- [ ] With Calm Mode off, solve Chapter 5 with the mouse after not pressing
+  a key for 4 seconds. When the n_corvin toast appears, "Quest complete:
+  door_log.csv" closes at that moment (it may not be visible at all). "New
+  Quest: trace.exe" does not appear while the toast is visible. It appears
+  about 1 second after that toast closes: in the log, the gap between the
+  line with `[]` and the line with `trace-exe` is between 900 and 1500
+  milliseconds. The log never lists a quest id and `wallpaper toast` in
+  the same line.
+- [ ] No idle reminder exists for Chapters 4 to 6: after each solve, wait 2
+  minutes idle. No "Still looking" notification appears.
+- [ ] No new notification text mentions violence, gore, or threats, and
+  none contains a link, image, icon, or Microsoft product name.
+
+### Catch-up after reload
+
+- [ ] Load Save C4. Right after the Desktop appears, "New Quest:
+  door_log.csv" and "Find the entry that needs an alert." show, and no
+  other quest notification. Reload again: nothing shows.
+- [ ] Load Save C5. "New Quest: trace.exe" and "Write a function that
+  returns the login source." show, and no other quest notification. The
+  Countdown shows "10:00". Reload again: no quest notification shows.
+- [ ] Load Save C6. "New Quest: Send the evidence" and "Open
+  send_evidence.exe and choose what to do." show, and no other quest
+  notification. Reload again: nothing shows.
+- [ ] Load Save EA. No quest notification shows: the evidence is already
+  sent, even though `send-evidence` is not in `shownQuestIds`.
+- [ ] Load Save EB. "New Quest: Send the evidence" shows, because Ending_A
+  has not been chosen yet.
+
+### Version 4 save migration
+
+- [ ] Check the migration on its own (nothing is saved):
+  ```js
+  const v4 = { "version": 4, "bootSeen": true, "stickyDismissed": true, "hintLevel": 3,
+    "tutorialComplete": true, "chapter1Complete": true, "chapter1HintLevel": 2,
+    "chapter2Complete": true, "chapter2HintLevel": 2,
+    "chapter3Complete": true, "chapter3HintLevel": 1,
+    "shownQuestIds": ["find-diary", "learn-print", "diary-unlocked", "messages-db",
+      "messages-unlocked", "contacts-zip", "contacts-unlocked"],
+    "calmMode": false };
+  import('./src/game/progress.js').then((m) => console.log(m.migrateProgress(v4)));
+  ```
+  The result has `version: 5`, every other value from `v4`, and
+  `chapter4Complete: false`, `chapter4HintLevel: 0`,
+  `chapter5Complete: false`, `chapter5HintLevel: 0`,
+  `chapter6Complete: false`, `chapter6HintLevel: 0`, and
+  `endingChosen: null`, in the key order of section 11.
+- [ ] Store the same save and reload:
+  ```js
+  localStorage.setItem('hallowin.progress', JSON.stringify(v4));
+  location.reload();
+  ```
+  The Desktop shows directly. The four earlier files are unlocked,
+  `Private/` is locked, and the other new files are not available yet.
+  "New Quest: Private/" and "Join the path pieces with a for loop." show.
+- [ ] The save now has `"version":5`, the same values as `v4`, the seven
+  new fields at their defaults, and `shownQuestIds` ending with
+  `"private-folder"`, in the key order of section 11.
+- [ ] Open `Private/` and click Hint once. The save has
+  `"chapter4HintLevel":1`.
+
+### Reset
+
+- [ ] Load Save EA with Calm Mode on, and open the "Private/",
+  "door_log.csv", and "trace.exe" windows. Use "Reset game" > "Yes,
+  reset". The game restarts at the boot screen and all windows are gone.
+- [ ] The save has every chapter flag `false` (`chapter1Complete` to
+  `chapter6Complete`), every hint level `0` (including
+  `chapter4HintLevel`, `chapter5HintLevel`, and `chapter6HintLevel`),
+  `endingChosen: null`, `shownQuestIds: []`, and the same `calmMode`.
+- [ ] Reset during Ending_A: load Save C6, choose "Send the evidence", and
+  while "mira.txt" is still typing, use "Reset game" > "Yes, reset". No
+  "Credits" window appears later.
+- [ ] Reset with the Countdown showing is checked in "Countdown" above.
+- [ ] Play through the tutorial again. All four new files are not
+  available yet.
+
+### Keyboard-only pass
+
+Unplug or ignore the mouse. Load Save C3.
+
+- [ ] Tab to the icon grid, open File Explorer with Enter, arrow to
+  `Private/`, and press Enter. The Chapter 4 dialog opens with focus in the
+  code box.
+- [ ] Replace `___` with `path + part` and press Ctrl+Enter. The
+  "Private/" window opens and gets focus. Tab to its text, scroll it with
+  the arrow keys, then close the window with Tab to Close and Enter.
+- [ ] Do the same for `door_log.csv` (replace `___` with `"unknown"`) and
+  `trace.exe` (replace `___` with `ip`).
+- [ ] Open `send_evidence.exe` with Enter. Focus is on "Send the evidence".
+  Press Escape. Focus returns to the File Explorer row.
+- [ ] Open it again, Tab to "Close the laptop", and press Enter. On the
+  black screen, focus is on "Try again". Press Enter. Focus is on the icon
+  grid.
+- [ ] Open `send_evidence.exe` again and press Enter on "Send the
+  evidence". The "mira.txt" window and then the "Credits" window open.
+  Move the "Credits" window with the keyboard (title bar, Enter, arrows,
+  Enter), then close both windows.
+- [ ] Tab to a quest notification body and press Enter. Its action runs.
+- [ ] Every focused element showed a visible focus ring along the way.
+
+### Screen reader
+
+Use NVDA, VoiceOver, or another screen reader.
+
+- [ ] The "Not available yet" dialog reads the message line and then the
+  Prerequisite_Line of each new file.
+- [ ] The Chapter 4, 5, and 6 dialogs read as dialogs. Hints and feedback
+  are announced when they appear. "Access granted. Private/ is open.",
+  "Access granted. door_log.csv is open.", and "Access granted. trace.exe
+  is open." are announced once.
+- [ ] Each reward text area is read with its file name ("Private/",
+  "door_log.csv", or "trace.exe") when it gets focus, and each line is
+  readable. The "mira.txt" and "Credits" text areas are read the same way.
+- [ ] The second n_corvin toast is read once when it appears, and nothing
+  is read when it is blocked. Its close button is read as "Close
+  notification".
+- [ ] The Countdown is read as a timer with its current time, for example
+  "Countdown: 09:41 left". Only "A countdown started: 10:00." and "The
+  countdown stopped at 00:00." are announced.
+- [ ] The choice dialog is read as a dialog named "send_evidence.exe",
+  with the message and two buttons.
+- [ ] Ending_A announces the full message "You found me. Now they can't say
+  I don't exist." once.
+- [ ] Ending_B: "New sign-in from an unknown device" is announced once. The
+  black screen is read as a dialog named "11:52 PM", with "October 31" and
+  the "Try again" button.
+- [ ] Each new quest notification is read once, with its title and text.
+
+### Screen sizes
+
+Check at 1280x720 and at 1920x1080.
+
+| Check | 1280x720 | 1920x1080 |
+|---|---|---|
+| Chapter 4, 5, and 6 dialogs: all buttons visible, body scrolls if needed | [ ] | [ ] |
+| Code box shows the starter code with its indentation, no line cut off | [ ] | [ ] |
+| "Not available yet" dialog shows the Prerequisite_Line and Close | [ ] | [ ] |
+| "Private/", "door_log.csv", and "trace.exe" windows fit above the taskbar | [ ] | [ ] |
+| Longest line ("Note: On September 30, 2025, ...") wraps and is readable | [ ] | [ ] |
+| "mira.txt" and "Credits" windows fit above the taskbar | [ ] | [ ] |
+| Choice dialog: message and both buttons visible | [ ] | [ ] |
+| Black screen covers the whole viewport; time, date, and "Try again" visible | [ ] | [ ] |
+| Taskbar fits with the Countdown: tray button, Calm indicator, Countdown, and clock fully visible | [ ] | [ ] |
+| Second n_corvin toast and sign-in toast fit, text wraps, Close visible | [ ] | [ ] |
+| New quest notifications fit and wrap as in section 19 | [ ] | [ ] |
+
+### Contrast, branding, and assets
+
+- [ ] Text in the new windows, dialogs, toasts, the Countdown, and the
+  black screen is at least 16px, with a contrast of at least 4.5:1. Check
+  with the DevTools color picker or any contrast checker:
+  - Countdown: `#ff9e8a` on the taskbar `#10162a` (about 9:1).
+  - Sign-in toast: `#f2f5fa` on `#161c30` (about 15:1).
+  - Black screen: `#f2f5fa` on `#000` (about 18:1), also for "Try again".
+  - Reward windows, "mira.txt", "Credits", the choice dialog, and the
+    second n_corvin toast: check each with the color picker.
+- [ ] No Microsoft product name, logo, or branding appears in the new
+  dialogs, windows, toasts, notifications, or the black screen. The text
+  windows are the game's own Notes windows.
+- [ ] DevTools > Network shows no new image, sound, or font file during
+  Chapters 4 to 6 and both endings.

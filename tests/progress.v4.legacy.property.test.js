@@ -14,12 +14,19 @@ import { QUEST_IDS } from '../src/game/quests.js';
 
 const RUNS = { numRuns: 200 };
 
-// New version 4 fields, always at their defaults after migrating an older save.
+// New version 4 and version 5 fields, always at their defaults after migrating an older save.
 const NEW_DEFAULTS = Object.freeze({
   chapter2Complete: false,
   chapter2HintLevel: 0,
   chapter3Complete: false,
   chapter3HintLevel: 0,
+  chapter4Complete: false,
+  chapter4HintLevel: 0,
+  chapter5Complete: false,
+  chapter5HintLevel: 0,
+  chapter6Complete: false,
+  chapter6HintLevel: 0,
+  endingChosen: null,
 });
 
 // --- Generators ---------------------------------------------------------
@@ -60,10 +67,10 @@ const withStrays = (saveArb, laterKeys) =>
 
 // --- Expected results ---------------------------------------------------
 
-// Expected v4 object, keys in PROGRESS_KEYS order.
-function expectedV4(save, chapter1, shownQuestIds) {
+// Expected v5 object, keys in PROGRESS_KEYS order.
+function expectedV5(save, chapter1, shownQuestIds) {
   return {
-    version: 4,
+    version: 5,
     bootSeen: save.bootSeen,
     stickyDismissed: save.stickyDismissed,
     hintLevel: save.hintLevel,
@@ -92,7 +99,7 @@ function checkMigration(save, expected) {
 test('Property 9: valid v3 keeps every field, cleans shownQuestIds, new fields default', () => {
   fc.assert(
     fc.property(withStrays(v3, V3_LATER), (save) => {
-      const expected = expectedV4(save, save, normalizeShownIds(save.shownQuestIds));
+      const expected = expectedV5(save, save, normalizeShownIds(save.shownQuestIds));
       checkMigration(save, expected);
     }),
     RUNS,
@@ -102,7 +109,7 @@ test('Property 9: valid v3 keeps every field, cleans shownQuestIds, new fields d
 test('Property 9: valid v2 keeps every field, shownQuestIds [], new fields default', () => {
   fc.assert(
     fc.property(withStrays(v2, V2_LATER), (save) => {
-      checkMigration(save, expectedV4(save, save, []));
+      checkMigration(save, expectedV5(save, save, []));
     }),
     RUNS,
   );
@@ -112,7 +119,7 @@ test('Property 9: valid v1 keeps every field, Chapter 1 defaults, shownQuestIds 
   fc.assert(
     fc.property(withStrays(v1, V1_LATER), (save) => {
       const chapter1 = { chapter1Complete: false, chapter1HintLevel: 0 };
-      checkMigration(save, expectedV4(save, chapter1, []));
+      checkMigration(save, expectedV5(save, chapter1, []));
     }),
     RUNS,
   );

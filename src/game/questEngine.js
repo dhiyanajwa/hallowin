@@ -241,6 +241,8 @@ function applyEvent(state, event, now, progress) {
       return offerAll(state, triggerIs("diaryOpenedAfterSolve"), progress);
     case "fileOpenedAfterSolve":
       return onFileOpenedAfterSolve(state, event, progress);
+    case "countdownEnded": // R15.8: only countdownEnded triggers
+      return offerAll(state, triggerIs("countdownEnded"), progress);
     case "dialogOpened":
       return onDialogOpened(state, now);
     case "dialogClosed":

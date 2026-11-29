@@ -1,6 +1,22 @@
 // Restore_Effect for the Vellum Labs team page. Reads the game's save
-// (never writes it) and, after Chapter 1, puts Mira back on her card.
-import { MIRA_CARD, readSavedProgress, shouldRestoreMira } from '../src/game/teamRestore.js';
+// (never writes it) and, after Ending_A, puts Mira back on her card.
+import {
+  DANIEL_RESTORED_ROLE,
+  MIRA_CARD,
+  readSavedProgress,
+  shouldRestoreMira,
+} from '../src/game/teamRestore.js';
+// Drops "creator of HalloWin" from Daniel's role. Missing elements or a throw are ignored.
+function restoreDanielRole(doc) {
+  try {
+    const daniel = doc.querySelector('[data-card="daniel"]');
+    if (!daniel) return;
+    const role = daniel.querySelector('.team-card__role');
+    if (role) role.textContent = DANIEL_RESTORED_ROLE;
+  } catch {
+    // Mira is already restored; leave Daniel's card as it is.
+  }
+}
 // Fills the blank "Developer" card with Mira. Returns true when it did. Never throws.
 export function restoreTeamPage(doc, storage) {
   try {
@@ -20,6 +36,7 @@ export function restoreTeamPage(doc, storage) {
     }
     if (role) role.textContent = MIRA_CARD.role;
     card.classList.add('team-card--restored');
+    restoreDanielRole(doc);
     return true;
   } catch {
     // Leave the blank card as it is.

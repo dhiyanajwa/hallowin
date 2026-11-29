@@ -10,9 +10,9 @@ import { QUEST_IDS } from '../src/game/quests.js';
 
 const hintArb = fc.integer({ min: 0, max: 3 });
 
-// Any valid version 4 Progress, fields in the R10.2 key order.
+// Any valid version 5 Progress, fields in the R16.2 key order.
 const v4Arb = fc.record({
-  version: fc.constant(4),
+  version: fc.constant(5),
   bootSeen: fc.boolean(),
   stickyDismissed: fc.boolean(),
   hintLevel: hintArb,
@@ -23,13 +23,20 @@ const v4Arb = fc.record({
   chapter2HintLevel: hintArb,
   chapter3Complete: fc.boolean(),
   chapter3HintLevel: hintArb,
+  chapter4Complete: fc.boolean(),
+  chapter4HintLevel: fc.integer({ min: 0, max: 3 }),
+  chapter5Complete: fc.boolean(),
+  chapter5HintLevel: fc.integer({ min: 0, max: 3 }),
+  chapter6Complete: fc.boolean(),
+  chapter6HintLevel: fc.integer({ min: 0, max: 3 }),
+  endingChosen: fc.constantFrom('A', 'B', null),
   shownQuestIds: fc.shuffledSubarray([...QUEST_IDS]),
   calmMode: fc.boolean(),
 });
 
 // Feature: hallowin-chapters-2-3, Property 10: Version 4 progress round-trips
 // **Validates: Requirements 10.2, 10.6, 10.9**
-test('Property 10: version 4 progress round-trips and re-serializes to the same string', () => {
+test('Property 10: version 5 progress round-trips and re-serializes to the same string', () => {
   fc.assert(
     fc.property(v4Arb, (p) => {
       const json = serializeProgress(p);

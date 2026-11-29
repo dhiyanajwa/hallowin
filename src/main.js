@@ -65,6 +65,12 @@ function mountDesktop(parent) {
     runner,
     requestWallpaperScare: () => atmosphere && atmosphere.requestWallpaperScare(),
     requestCorvinMessage: () => atmosphere && atmosphere.requestCorvinMessage(),
+    requestCorvinSecond: () => atmosphere && atmosphere.requestCorvinSecond(),
+    // Ending_B's Sign_In_Toast; the Desktop reports the choice (cancel below) first.
+    showSignInToast: (o) => atmosphere && atmosphere.showSignIn(o),
+    onCountdownEnded: () => notify({ type: 'countdownEnded' }),
+    // Clear any Atmosphere Toast or pending scare retry when an ending starts.
+    onEndingChosen: () => atmosphere && atmosphere.cancel(),
     onDesktopShown: () => notify({ type: 'desktopShown' }),
     onAppOpened: (appId) => notify({ type: 'appOpened', appId }),
     onDiaryOpenedAfterSolve: () => notify({ type: 'diaryOpenedAfterSolve' }),

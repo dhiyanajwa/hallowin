@@ -20,11 +20,24 @@
 //   onDiaryOpenedAfterSolve  the Chapter 1 success flow opened the diary
 //   onFileOpenedAfterSolve(fileId)  the Chapter 2 or 3 success flow opened its reward
 //   onDialogOpen / onDialogClose  an Unlock_Dialog opened / closed
+//   Chapters 4 to 6 (all optional; without them the Desktop behaves as before):
+//   now                      () => Date, clock for the Trace_Window and the Countdown
+//   requestCorvinSecond      scare request after the Chapter 5 reward
+//   onCountdownEnded         the Countdown reached 00:00 (once per Desktop)
+//   onCalmModeChange, isHidden, onVisibilityChange  Countdown subscriptions
+//     (defaults: controls.js onCalmModeChange, doc.visibilityState, visibilitychange)
+//   showSignInToast({ silent })  shows the Sign_In_Toast when Ending_B starts
+//   onEndingChosen(choice)       called once per choice with 'A' or 'B' (R12.8)
 import { createWindowManager } from './windowManager.js';
+import { GAME_TITLE } from './boot.js';
 import { createTaskbar } from './taskbar.js';
 import { createStartMenu, PINNED_APPS } from './startMenu.js';
 import { moveIndex, gridRows } from './iconGrid.js';
-import { FILES, listFiles, routeOpen, prerequisiteLine } from '../game/files.js';
+import { onCalmModeChange } from './controls.js';
+import { createCountdownClock } from './countdownClock.js';
+import {
+  FILES, LATE_FILES, listFiles, listStoryFiles, chapterLevel, routeOpen, prerequisiteLine,
+} from '../game/files.js';
 import { loadProgress, saveProgress, mergeProgress } from '../game/progress.js';
 import { NOTE_LINES, renderNotes } from '../apps/notes.js';
 import { renderExplorer, renderRecycleBin } from '../apps/explorer.js';
@@ -32,8 +45,17 @@ import { renderContacts } from '../apps/contacts.js';
 import { CHAPTER1_PUZZLE, DIARY_LINES } from '../chapters/chapter1.js';
 import { CHAPTER2_PUZZLE, MESSAGE_LINES } from '../chapters/chapter2.js';
 import { CHAPTER3_PUZZLE, CONTACT_CARDS } from '../chapters/chapter3.js';
+import { CHAPTER4_PUZZLE, DESIGN_FILE_LINES } from '../chapters/chapter4.js';
+import { CHAPTER5_PUZZLE, DOOR_LOG_LINES } from '../chapters/chapter5.js';
+import { CHAPTER6_PUZZLE, buildTraceLines } from '../chapters/chapter6.js';
 import { openPuzzleDialog } from '../game/puzzleDialog.js';
 import { openUnlockDialog } from '../game/unlockDialog.js';
+import { createFocusTrap } from '../game/focusTrap.js';
+import {
+  MIRA_MESSAGE, MIRA_TITLE, TYPE_INTERVAL_MS, CREDITS_TITLE,
+  ENDING_B_TIME, ENDING_B_DATE, CHOICE_TITLE, CHOICE_MESSAGE, CHOICE_SEND, CHOICE_CLOSE,
+  typedPrefix, creditsLines, createEndingState, reduceEnding,
+} from '../game/ending.js';
 import { playSuccessChime } from '../game/chime.js';
 import { PythonRunner } from '../game/pythonRunner.js';
 
@@ -57,27 +79,42 @@ const DESKTOP_FIELDS = Object.freeze([
   'chapter1Complete', 'chapter1HintLevel',
   'chapter2Complete', 'chapter2HintLevel',
   'chapter3Complete', 'chapter3HintLevel',
+  'chapter4Complete', 'chapter4HintLevel',
+  'chapter5Complete', 'chapter5HintLevel',
+  'chapter6Complete', 'chapter6HintLevel',
+  'endingChosen',
 ]);
 
-// Puzzle_Definition per puzzle Route (R8.1).
+// Puzzle_Definition per puzzle Route, chapter1 to chapter6 (R11.1).
 const PUZZLES = Object.freeze({
   chapter1: CHAPTER1_PUZZLE,
   chapter2: CHAPTER2_PUZZLE,
   chapter3: CHAPTER3_PUZZLE,
+  chapter4: CHAPTER4_PUZZLE,
+  chapter5: CHAPTER5_PUZZLE,
+  chapter6: CHAPTER6_PUZZLE,
 });
 
 // What each Success_Flow saves, opens, reports, and requests (R4, R7, R8).
+// onSolve runs right after the save; afterReward runs after the scare request.
 const SOLVE_FLOWS = Object.freeze({
   chapter1: Object.freeze({ completeKey: 'chapter1Complete', rewardFileId: 'mira_diary.txt', scare: 'requestWallpaperScare' }),
   chapter2: Object.freeze({ completeKey: 'chapter2Complete', rewardFileId: 'messages.db', scare: 'requestCorvinMessage' }),
   chapter3: Object.freeze({ completeKey: 'chapter3Complete', rewardFileId: 'contacts.zip', scare: null }),
+  chapter4: Object.freeze({ completeKey: 'chapter4Complete', rewardFileId: 'Private/', scare: null }),
+  chapter5: Object.freeze({ completeKey: 'chapter5Complete', rewardFileId: 'door_log.csv', scare: 'requestCorvinSecond', afterReward: 'startCountdown' }),
+  chapter6: Object.freeze({ completeKey: 'chapter6Complete', rewardFileId: 'trace.exe', scare: null, onSolve: 'stopCountdown' }),
 });
 
-// Notes content per file id. Only messages.db is focusable (R11.2, R11.3).
+// Notes content per file id. note.txt and mira_diary.txt are not focusable.
+// `build(clock)` makes the lines when the window opens (trace.exe, R10.3).
 const NOTES_CONTENT = Object.freeze({
   'note.txt': Object.freeze({ lines: NOTE_LINES, handwriting: true }),
   'mira_diary.txt': Object.freeze({ lines: DIARY_LINES, handwriting: false }),
   'messages.db': Object.freeze({ lines: MESSAGE_LINES, handwriting: false, focusable: true, label: 'messages.db' }),
+  'Private/': Object.freeze({ lines: DESIGN_FILE_LINES, handwriting: false, focusable: true, label: 'Private/' }),
+  'door_log.csv': Object.freeze({ lines: DOOR_LOG_LINES, handwriting: false, focusable: true, label: 'door_log.csv' }),
+  'trace.exe': Object.freeze({ build: buildTraceLines, handwriting: false, focusable: true, label: 'trace.exe' }),
 });
 
 // Own-property lookup, so keys such as "constructor" or "__proto__" find nothing.
@@ -91,9 +128,9 @@ export function puzzleFor(puzzleId) {
   return ownValue(PUZZLES, puzzleId);
 }
 
-// Which reward window a catalog file opens ('notes' | 'contacts'), or null.
+// What a Story_File opens ('notes' | 'contacts' | 'ending'), or null.
 function opensFor(fileId) {
-  for (const file of FILES) {
+  for (const file of [...FILES, ...LATE_FILES]) {
     if (file.id === fileId) return file.opens;
   }
   return null;
@@ -147,11 +184,100 @@ export function mountDesktop(root, opts = {}) {
 
   let shownReported = false;
 
-  // Reports the Desktop_Shown_Event once per Desktop.
+  // Reports the Desktop_Shown_Event once per Desktop, then shows the
+  // Countdown when the player is between Chapters 5 and 6 (R8.2).
   function markShown() {
     if (destroyed || shownReported) return;
     shownReported = true;
     fireHook('onDesktopShown');
+    startCountdown();
+  }
+
+  // Injected clock as a Date; a fresh Date when `now` is missing or throws.
+  function clock() {
+    try {
+      if (typeof opts.now === 'function') {
+        const value = opts.now();
+        if (value instanceof Date) return value;
+        if (typeof value === 'number' && Number.isFinite(value)) return new Date(value);
+      }
+    } catch {
+      // Fall back to the real clock.
+    }
+    return new Date();
+  }
+
+  // ---- Countdown owner (R8) -------------------------------------------------
+
+  let countdown = null; // the one Countdown controller, while shown
+  let countdownStarted = false; // at most one Countdown per Desktop (R8.10)
+
+  // Countdown subscriptions; defaults read the real page and guard a fake DOM.
+  const calmChangeSource =
+    typeof opts.onCalmModeChange === 'function' ? opts.onCalmModeChange : onCalmModeChange;
+  const hiddenSource =
+    typeof opts.isHidden === 'function' ? opts.isHidden : () => doc.visibilityState === 'hidden';
+  const visibilitySource =
+    typeof opts.onVisibilityChange === 'function' ? opts.onVisibilityChange : (fn) => {
+      if (typeof doc.addEventListener !== 'function') return () => {};
+      const handler = () => fn(doc.visibilityState === 'hidden');
+      doc.addEventListener('visibilitychange', handler);
+      return () => {
+        if (typeof doc.removeEventListener === 'function') {
+          doc.removeEventListener('visibilitychange', handler);
+        }
+      };
+    };
+
+  // Starts the Countdown at 10:00, only at Chapter_Level 5 and once per Desktop.
+  function startCountdown() {
+    if (destroyed || countdownStarted || countdown) return;
+    if (chapterLevel(progress) !== 5) return;
+    countdownStarted = true;
+    try {
+      countdown = createCountdownClock({
+        taskbar,
+        announce,
+        now: () => clock().getTime(),
+        isCalm,
+        onCalmModeChange: calmChangeSource,
+        isHidden: hiddenSource,
+        onVisibilityChange: visibilitySource,
+        dialogOpen: !!activeDialog,
+        onEnded: () => fireHook('onCountdownEnded'),
+      });
+    } catch {
+      countdown = null; // cosmetic: the Desktop works without it
+    }
+  }
+
+  // Stops the Countdown, removes its display, and drops it (R8.12).
+  // `method` is 'destroy' for Desktop teardown and "Reset game" (R8.13).
+  function stopCountdown(method = 'stop') {
+    const current = countdown;
+    countdown = null;
+    if (!current) return;
+    try {
+      current[method]();
+    } catch {
+      // Already stopped.
+    }
+  }
+
+  // Pauses or resumes the Countdown for a Desktop_Dialog (R8.6).
+  function setCountdownDialog(open) {
+    if (!countdown) return;
+    try {
+      countdown.setDialogOpen(open);
+    } catch {
+      // Cosmetic only.
+    }
+  }
+
+  // Runs a Success_Flow step by name. Only the Countdown steps exist.
+  function runFlowStep(step) {
+    if (step === 'startCountdown') startCountdown();
+    else if (step === 'stopCountdown') stopCountdown();
   }
 
   const getScreen =
@@ -329,7 +455,13 @@ export function mountDesktop(root, opts = {}) {
     files: listFiles(progress),
     onOpenApp: (id) => openApp(id),
     onOpenFile: (id) => openFile(id),
-    onReset: opts.onReset,
+    // "Reset game" removes the Countdown and ends any ending before the reset
+    // continues, so a later choice or timer does nothing (R8.13, R12.10).
+    onReset: (...args) => {
+      stopCountdown('destroy');
+      ending('destroy');
+      if (typeof opts.onReset === 'function') opts.onReset(...args);
+    },
     doc,
   });
 
@@ -399,8 +531,9 @@ export function mountDesktop(root, opts = {}) {
           }
           return typeof view === 'function' ? view : undefined;
         }
+        // The File_Explorer lists all eight Story_Files (R1.13).
         return mountRenderer(cfg.id, renderExplorerFn, contentEl, {
-          files: listFiles(progress),
+          files: listStoryFiles(progress),
           onOpen: (file) => openFile(idOf(file)),
           announce,
           doc,
@@ -419,6 +552,7 @@ export function mountDesktop(root, opts = {}) {
     activeDialog = null;
     wm.setInert(false);
     current.close();
+    setCountdownDialog(false);
     // Exactly once per dialog, and only if its open was reported.
     if (current.openReported) fireHook('onDialogClose');
     const opener = current.opener;
@@ -426,16 +560,29 @@ export function mountDesktop(root, opts = {}) {
       opener.focus();
     }
     if (!opener || doc.activeElement !== opener) focusIconGrid();
+    // The Ending_Choice_Dialog closed some other way: tell the reducer (R12.4).
+    if (current.endingChoice && endingState.phase === 'choice') ending('cancel');
+  }
+
+  // Lines for a Notes window: built from the clock at open time, or fixed.
+  function notesLines(content) {
+    if (!content) return [];
+    if (typeof content.build !== 'function') return content.lines;
+    try {
+      return content.build(clock());
+    } catch {
+      return [];
+    }
   }
 
   function openNotesWindow(route) {
     const content = ownValue(NOTES_CONTENT, route.fileId);
     const ctx = {
-      lines: content ? content.lines : [],
+      lines: notesLines(content),
       handwriting: !!(content && content.handwriting),
       doc,
     };
-    // Only messages.db passes the keyboard-scroll options (R11.2, R11.3).
+    // Only the focusable reward files pass the keyboard-scroll options.
     if (content && content.focusable) {
       ctx.focusable = true;
       ctx.label = content.label;
@@ -508,9 +655,10 @@ export function mountDesktop(root, opts = {}) {
     if (destroyed || !entry) return;
     entry.openReported = true;
     fireHook('onDialogOpen');
+    setCountdownDialog(true);
   }
 
-  // ---- Success flows (Chapters 1 to 3) -------------------------------------
+  // ---- Success flows (Chapters 1 to 6) -------------------------------------
 
   const SUCCESS_BREAK_MS = 900; // Lock_Break_Animation length
   const SUCCESS_STATIC_MS = 500; // static "unlocked" state hold
@@ -626,6 +774,8 @@ export function mountDesktop(root, opts = {}) {
     if (!flow) return;
     // 1. Session copy first, then exactly one save (R4.1, R7.1).
     persist({ [flow.completeKey]: true });
+    // Chapter 6 stops the Countdown right after the save (R8.12).
+    runFlowStep(flow.onSolve);
     // 2. Animation and chime. The Puzzle_Dialog already showed and announced
     // definition.successText (connectRunner), so it is not announced again here.
     const delay = playLockBreak(handle);
@@ -643,8 +793,10 @@ export function mountDesktop(root, opts = {}) {
       if (definition.id === 'chapter1') fireHook('onDiaryOpenedAfterSolve');
       else fireHook('onFileOpenedAfterSolve', flow.rewardFileId);
       refreshFileStates();
-      // 4. Scare only once the reward window is open; Chapter 3 has none (R5.1, R7.11).
+      // 4. Scare only once the reward window is open; Chapters 3, 4, and 6 have none.
       requestScare(flow.scare);
+      // 5. Chapter 5 starts the Countdown right after its scare request (R8.1).
+      runFlowStep(flow.afterReward);
     }, delay);
   }
 
@@ -676,6 +828,232 @@ export function mountDesktop(root, opts = {}) {
     reportDialogOpen(activeDialog);
   }
 
+  // ---- Ending (send_evidence.exe, R12 to R14) ------------------------------
+
+  const MIRA_WINDOW_ID = `file:${MIRA_TITLE}`;
+  const CREDITS_WINDOW_ID = 'ending:credits';
+  let endingState = createEndingState();
+  const endingTimers = new Set(); // typing and ending timers, cleared by cancelAll
+  let typingTimer = null;
+  let messageToken = 0; // only the newest Mira_Message_Window reports its close
+  let endingB = null; // { el, trap } while the Ending_B_Screen is shown
+
+  // Sends one event to the ending reducer and runs its effects in order.
+  // After destroy() only the 'destroy' event gets through.
+  function ending(type, payload = {}) {
+    if (destroyed && type !== 'destroy') return;
+    const result = reduceEnding(endingState, { ...payload, type });
+    endingState = result.state;
+    for (const effect of result.effects) runEndingEffect(effect);
+  }
+
+  function runEndingEffect(effect) {
+    if (destroyed && effect.type !== 'cancelAll') return;
+    switch (effect.type) {
+      case 'openChoice': openEndingChoice(); break;
+      case 'closeChoice': if (activeDialog && activeDialog.endingChoice) closeActiveDialog(); break;
+      case 'save': persist({ endingChosen: effect.choice }); break;
+      case 'reportChoice': fireHook('onEndingChosen', effect.choice); break;
+      case 'openMessage': openMiraMessage(effect.instant === true); break;
+      case 'stopTyping': stopTyping(); break;
+      case 'schedule': endingLater(() => ending('timer', { name: effect.name }), effect.ms); break;
+      case 'openCredits': openCreditsWindow(); break;
+      case 'showSignIn': showSignIn(effect.silent === true); break;
+      case 'showEndingB': showEndingB(effect.fade === true); break;
+      case 'removeEndingB': removeEndingB({ report: true }); break;
+      case 'cancelAll': cancelEnding(); break;
+      default: break;
+    }
+  }
+
+  // setTimeout tracked in endingTimers; returns the handle.
+  function endingLater(fn, ms) {
+    const t = setTimeout(() => {
+      endingTimers.delete(t);
+      fn();
+    }, ms);
+    endingTimers.add(t);
+    return t;
+  }
+
+  // The Ending_Choice_Dialog through the shared Unlock_Dialog, no puzzle (R12.1 to R12.3).
+  function openEndingChoice() {
+    const opener = doc.activeElement;
+    const content = doc.createElement('div');
+    const p = doc.createElement('p');
+    p.className = 'unlock-dialog__message';
+    p.textContent = CHOICE_MESSAGE;
+    const makeChoice = (label, choice) => {
+      const btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'unlock-dialog__choice';
+      btn.textContent = label;
+      // Calm_Mode or Reduced_Motion is read once, at choice time.
+      btn.addEventListener('click', () => {
+        ending('choose', { choice, reduced: isCalm() || prefersReducedMotion() });
+      });
+      return btn;
+    };
+    const sendBtn = makeChoice(CHOICE_SEND, 'A');
+    const closeBtn = makeChoice(CHOICE_CLOSE, 'B');
+    content.append(p, sendBtn, closeBtn);
+    const dialog = openUnlockDialog(dialogLayer, {
+      title: CHOICE_TITLE,
+      content,
+      initialFocus: sendBtn,
+      onEscape: () => ending('cancel'),
+      fallbackFocus: focusIconGrid,
+      doc,
+    });
+    activeDialog = { close: () => dialog.close(), opener, endingChoice: true };
+    wm.setInert(true);
+    reportDialogOpen(activeDialog);
+  }
+
+  // First <p> of a rendered Notes article, or null for a custom renderer.
+  function firstParagraph(article) {
+    if (!article || typeof article !== 'object') return null;
+    if (typeof article.querySelector === 'function') return article.querySelector('p');
+    return (article.children && article.children[0]) || null;
+  }
+
+  // The Mira_Message_Window (R13.1 to R13.5). Typing only sets textContent:
+  // no key events and no noteKeystroke, so it is no player keystroke (R13.5).
+  function openMiraMessage(instant) {
+    stopTyping();
+    const token = ++messageToken;
+    // A window left open from an earlier Ending_A closes first, silently.
+    if (isWindowOpen(MIRA_WINDOW_ID)) wm.close(MIRA_WINDOW_ID);
+    let paragraph = null;
+    wm.open({
+      id: MIRA_WINDOW_ID,
+      title: MIRA_TITLE,
+      render: (contentEl) => {
+        const article = renderNotesFn(contentEl, {
+          lines: [instant ? MIRA_MESSAGE : ''],
+          handwriting: false,
+          focusable: true,
+          label: MIRA_TITLE,
+          doc,
+        });
+        paragraph = firstParagraph(article);
+        // Closing the window early stops the typing; the credits still follow (R13.8).
+        return () => {
+          if (token === messageToken) ending('messageClosed');
+        };
+      },
+    });
+    // One announcement of the full message, never single characters (R13.4).
+    announce(MIRA_MESSAGE);
+    if (!instant) typeNext(paragraph, 1, token);
+  }
+
+  // Shows one more character every TYPE_INTERVAL_MS, then reports typingDone (R13.2).
+  function typeNext(paragraph, count, token) {
+    typingTimer = endingLater(() => {
+      typingTimer = null;
+      if (token !== messageToken) return;
+      if (paragraph) paragraph.textContent = typedPrefix(MIRA_MESSAGE, count);
+      if (count >= MIRA_MESSAGE.length) ending('typingDone');
+      else typeNext(paragraph, count + 1, token);
+    }, TYPE_INTERVAL_MS);
+  }
+
+  function stopTyping() {
+    if (typingTimer === null) return;
+    clearTimeout(typingTimer);
+    endingTimers.delete(typingTimer);
+    typingTimer = null;
+  }
+
+  // The Credits_Window with the game title from boot.js (R13.6, R13.7).
+  function openCreditsWindow() {
+    wm.open({
+      id: CREDITS_WINDOW_ID,
+      title: CREDITS_TITLE,
+      render: (contentEl) => {
+        renderNotesFn(contentEl, {
+          lines: creditsLines(GAME_TITLE),
+          handwriting: false,
+          focusable: true,
+          label: CREDITS_TITLE,
+          doc,
+        });
+        return undefined;
+      },
+    });
+  }
+
+  // The Sign_In_Toast is optional and must not break the ending (R14.1, R14.10).
+  function showSignIn(silent) {
+    if (typeof opts.showSignInToast !== 'function') return;
+    try {
+      opts.showSignInToast({ silent });
+    } catch {
+      // Optional atmosphere; the Ending_B_Screen still follows.
+    }
+  }
+
+  // The Ending_B_Screen (R14.3 to R14.6). It sits in the desktop root, outside
+  // the inert subtree and above the Taskbar.
+  function showEndingB(fade) {
+    if (endingB) return;
+    const el = doc.createElement('div');
+    el.className = fade ? 'ending-b ending-b--fade' : 'ending-b';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-labelledby', 'ending-b-time');
+    const time = doc.createElement('p');
+    time.id = 'ending-b-time';
+    time.className = 'ending-b__time';
+    time.textContent = ENDING_B_TIME;
+    const date = doc.createElement('p');
+    date.className = 'ending-b__date';
+    date.textContent = ENDING_B_DATE;
+    const retry = doc.createElement('button');
+    retry.type = 'button';
+    retry.className = 'ending-b__retry';
+    retry.textContent = 'Try again';
+    retry.addEventListener('click', () => ending('tryAgain'));
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') ending('tryAgain');
+    });
+    el.append(time, date, retry);
+    element.append(el);
+    endingB = { el, trap: createFocusTrap(el, { doc }) };
+    wm.setInert(true);
+    if (typeof retry.focus === 'function') retry.focus();
+    fireHook('onDialogOpen');
+    setCountdownDialog(true);
+  }
+
+  // Removes the Ending_B_Screen. With `report`, also gives the Desktop back (R14.7).
+  function removeEndingB({ report }) {
+    const current = endingB;
+    if (!current) return;
+    endingB = null;
+    try {
+      current.trap.release();
+    } catch {
+      // Already released.
+    }
+    current.el.remove();
+    wm.setInert(false);
+    if (!report) return;
+    setCountdownDialog(false);
+    fireHook('onDialogClose');
+    focusIconGrid();
+  }
+
+  // Clears every typing and ending timer and removes the screen without callbacks.
+  function cancelEnding() {
+    typingTimer = null;
+    for (const t of endingTimers) clearTimeout(t);
+    endingTimers.clear();
+    messageToken += 1; // an open message window no longer reports its close
+    removeEndingB({ report: false });
+  }
+
   function desktopApi() {
     return {
       wm,
@@ -695,6 +1073,7 @@ export function mountDesktop(root, opts = {}) {
     if (activeDialog) return route;
     if (route.kind === 'notes' || route.kind === 'contacts') openRewardWindow(route.fileId);
     else if (route.kind === 'puzzle') openPuzzle(route);
+    else if (route.kind === 'ending') ending('open'); // R1.9, R12.1
     else openUnavailableDialog(route);
     return route;
   }
@@ -702,10 +1081,11 @@ export function mountDesktop(root, opts = {}) {
   function refreshFileStates(nextProgress) {
     if (destroyed) return;
     if (nextProgress && typeof nextProgress === 'object') progress = nextProgress;
-    const files = listFiles(progress);
-    startMenu.update(files);
+    // The Start_Menu keeps the four Early_Files; the File_Explorer gets all eight.
+    startMenu.update(listFiles(progress));
+    const storyFiles = listStoryFiles(progress);
     for (const v of views.values()) {
-      if (v && typeof v.update === 'function') v.update(files);
+      if (v && typeof v.update === 'function') v.update(storyFiles);
     }
   }
   function destroy() {
@@ -713,6 +1093,9 @@ export function mountDesktop(root, opts = {}) {
     destroyed = true;
     for (const t of timers) clearTimeout(t);
     timers.clear();
+    // cancelAll before wm.destroy(), so window cleanups cause no effects (R13.9, R14.9).
+    ending('destroy');
+    stopCountdown('destroy'); // before wm.destroy() (R8.13)
     if (view && typeof view.removeEventListener === 'function') {
       view.removeEventListener('resize', onViewResize);
     }

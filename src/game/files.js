@@ -9,23 +9,43 @@ export const FILES = Object.freeze([
   Object.freeze({ id: "note.txt", name: "note.txt", kind: "text", puzzleId: null, phase: 1, chapter: null, opens: "notes" }),
 ]);
 
-const CHAPTER_FLAGS = Object.freeze(["chapter1Complete", "chapter2Complete", "chapter3Complete"]);
+// Late_Files for Chapters 4 to 6. Kept apart so FILES and listFiles stay as they are.
+// send_evidence.exe has no puzzle: it is never locked and opens the ending.
+export const LATE_FILES = Object.freeze([
+  Object.freeze({ id: "Private/", name: "Private/", kind: "folder", puzzleId: "chapter4", phase: 4, chapter: 4, opens: "notes" }),
+  Object.freeze({ id: "door_log.csv", name: "door_log.csv", kind: "csv", puzzleId: "chapter5", phase: 4, chapter: 5, opens: "notes" }),
+  Object.freeze({ id: "trace.exe", name: "trace.exe", kind: "exe", puzzleId: "chapter6", phase: 4, chapter: 6, opens: "notes" }),
+  Object.freeze({ id: "send_evidence.exe", name: "send_evidence.exe", kind: "exe", puzzleId: null, phase: 4, chapter: 6, opens: "ending" }),
+]);
+
+const CHAPTER_FLAGS = Object.freeze([
+  "chapter1Complete", "chapter2Complete", "chapter3Complete",
+  "chapter4Complete", "chapter5Complete", "chapter6Complete",
+]);
 
 // Prerequisite_Line per file (R2.1).
 const PREREQUISITE_LINES = Object.freeze({
   "messages.db": "Solve mira_diary.txt first.",
   "contacts.zip": "Solve messages.db first.",
+  "Private/": "Solve contacts.zip first.",
+  "door_log.csv": "Solve Private/ first.",
+  "trace.exe": "Solve door_log.csv first.",
+  "send_evidence.exe": "Solve trace.exe first.",
 });
 
+// Looks in FILES first, then LATE_FILES.
 function findFile(fileId) {
   if (typeof fileId !== "string") return null;
   for (const file of FILES) {
     if (file.id === fileId) return file;
   }
+  for (const file of LATE_FILES) {
+    if (file.id === fileId) return file;
+  }
   return null;
 }
 
-// Number of chapters completed in order: 0, 1, 2 or 3. Never throws.
+// Number of chapters completed in order: 0 to 6. Never throws.
 // A flag counts only when it is exactly true and every earlier flag counts (R1.8, R1.9).
 export function chapterLevel(progress) {
   if (progress === null || typeof progress !== "object") return 0;
@@ -49,7 +69,8 @@ export function getFileStatus(fileId, progress) {
   if (file.chapter === null) return "unlocked";
   const level = chapterLevel(progress);
   if (level >= file.chapter) return "unlocked";
-  if (level === file.chapter - 1) return "locked";
+  // A file without a puzzle is never locked (R1.6).
+  if (level === file.chapter - 1 && typeof file.puzzleId === "string") return "locked";
   return "unavailable";
 }
 
@@ -75,4 +96,9 @@ export function prerequisiteLine(fileId) {
 
 export function listFiles(progress) {
   return FILES.map((file) => ({ ...file, status: getFileStatus(file.id, progress) }));
+}
+
+// All eight Story_Files with their status, for the File_Explorer (R1.3).
+export function listStoryFiles(progress) {
+  return [...FILES, ...LATE_FILES].map((file) => ({ ...file, status: getFileStatus(file.id, progress) }));
 }

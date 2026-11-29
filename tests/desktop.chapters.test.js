@@ -424,7 +424,7 @@ test("puzzleFor returns the three definitions and null for anything else", () =>
   assert.equal(puzzleFor("chapter2"), CHAPTER2_PUZZLE);
   assert.equal(puzzleFor("chapter3"), CHAPTER3_PUZZLE);
   assert.equal(puzzleFor("chapter1").id, "chapter1");
-  assert.equal(puzzleFor("chapter4"), null);
+  assert.equal(puzzleFor("chapter7"), null);
   assert.equal(puzzleFor("constructor"), null);
   assert.equal(puzzleFor(undefined), null);
 });

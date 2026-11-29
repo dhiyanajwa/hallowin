@@ -8,7 +8,7 @@ import { chapterLevel } from "../src/game/files.js";
 // **Validates: Requirements 1.8, 9.2, 9.5, 9.7, 9.16, 9.17, 9.18, 9.19**
 
 const FLAGS = ["chapter1Complete", "chapter2Complete", "chapter3Complete"];
-const RELEVANCE_KEYS = ["chapter1Incomplete", "chapter1Complete", "chapter2Pending", "chapter3Pending", "chapter4Pending"];
+const RELEVANCE_KEYS = ["chapter1Incomplete", "chapter1Complete", "chapter2Pending", "chapter3Pending", "chapter4Pending", "chapter5Pending", "chapter6Pending", "evidencePending"];
 
 // Reads one flag as "exactly true"; a throwing read counts as false.
 function readTrue(progress, key) {
@@ -110,7 +110,7 @@ function callRelevance(name, progress) {
   return result;
 }
 
-test("Property 6: RELEVANCE has exactly the five keys", () => {
+test("Property 6: RELEVANCE has exactly the eight keys", () => {
   assert.deepEqual(Object.keys(RELEVANCE).sort(), [...RELEVANCE_KEYS].sort());
   for (const key of RELEVANCE_KEYS) assert.equal(typeof RELEVANCE[key], "function");
 });

@@ -22,6 +22,13 @@ const progressArb = fc.record({
   chapter2HintLevel: fc.integer({ min: 0, max: 3 }),
   chapter3Complete: fc.boolean(),
   chapter3HintLevel: fc.integer({ min: 0, max: 3 }),
+  chapter4Complete: fc.boolean(),
+  chapter4HintLevel: fc.integer({ min: 0, max: 3 }),
+  chapter5Complete: fc.boolean(),
+  chapter5HintLevel: fc.integer({ min: 0, max: 3 }),
+  chapter6Complete: fc.boolean(),
+  chapter6HintLevel: fc.integer({ min: 0, max: 3 }),
+  endingChosen: fc.constantFrom('A', 'B', null),
   shownQuestIds: fc.shuffledSubarray(QUEST_IDS),
   calmMode: fc.boolean(),
 });

@@ -5,7 +5,7 @@
 
 import { QUEST_IDS } from './quests.js';
 
-export const PROGRESS_VERSION = 4;
+export const PROGRESS_VERSION = 5;
 export const STORAGE_KEY = 'hallowin.progress';
 
 // Known fields in serialized order.
@@ -21,6 +21,13 @@ export const PROGRESS_KEYS = Object.freeze([
   'chapter2HintLevel',
   'chapter3Complete',
   'chapter3HintLevel',
+  'chapter4Complete',
+  'chapter4HintLevel',
+  'chapter5Complete',
+  'chapter5HintLevel',
+  'chapter6Complete',
+  'chapter6HintLevel',
+  'endingChosen',
   'shownQuestIds',
   'calmMode',
 ]);
@@ -39,6 +46,13 @@ export function defaultProgress(calmMode = false) {
     chapter2HintLevel: 0,
     chapter3Complete: false,
     chapter3HintLevel: 0,
+    chapter4Complete: false,
+    chapter4HintLevel: 0,
+    chapter5Complete: false,
+    chapter5HintLevel: 0,
+    chapter6Complete: false,
+    chapter6HintLevel: 0,
+    endingChosen: null,
     shownQuestIds: [],
     calmMode: calmMode === true,
   };
@@ -114,6 +128,23 @@ function hasValidV4Fields(p) {
   );
 }
 
+// Valid Ending_Choice: "A", "B", or null (no ending yet).
+const isEnding = (v) => v === 'A' || v === 'B' || v === null;
+
+// Valid v5 fields (Chapters 4 to 6 and the ending added).
+function hasValidV5Fields(p) {
+  return (
+    hasValidV4Fields(p) &&
+    isBool(p.chapter4Complete) &&
+    isHint(p.chapter4HintLevel) &&
+    isBool(p.chapter5Complete) &&
+    isHint(p.chapter5HintLevel) &&
+    isBool(p.chapter6Complete) &&
+    isHint(p.chapter6HintLevel) &&
+    isEnding(p.endingChosen)
+  );
+}
+
 // Defaults used when an older save lacks these fields.
 const CHAPTER1_DEFAULTS = Object.freeze({ chapter1Complete: false, chapter1HintLevel: 0 });
 const CHAPTER2_3_DEFAULTS = Object.freeze({
@@ -122,49 +153,70 @@ const CHAPTER2_3_DEFAULTS = Object.freeze({
   chapter3Complete: false,
   chapter3HintLevel: 0,
 });
+const LATE_DEFAULTS = Object.freeze({
+  chapter4Complete: false,
+  chapter4HintLevel: 0,
+  chapter5Complete: false,
+  chapter5HintLevel: 0,
+  chapter6Complete: false,
+  chapter6HintLevel: 0,
+  endingChosen: null,
+});
 
-// Builds a v4 object with only known fields, in key order.
-// `chapter1` supplies the Chapter 1 fields, `chapter2and3` the Chapter 2/3 fields.
-function buildV4(p, chapter1, chapter2and3, shownQuestIds) {
+// Builds a v5 object with only known fields, in key order.
+// `ch1` supplies the Chapter 1 fields, `ch23` the Chapter 2/3 fields,
+// `ch456` the Chapter 4/5/6 fields and endingChosen.
+function buildV5(p, ch1, ch23, ch456, shownQuestIds) {
   return {
     version: PROGRESS_VERSION,
     bootSeen: p.bootSeen,
     stickyDismissed: p.stickyDismissed,
     hintLevel: p.hintLevel,
     tutorialComplete: p.tutorialComplete,
-    chapter1Complete: chapter1.chapter1Complete,
-    chapter1HintLevel: chapter1.chapter1HintLevel,
-    chapter2Complete: chapter2and3.chapter2Complete,
-    chapter2HintLevel: chapter2and3.chapter2HintLevel,
-    chapter3Complete: chapter2and3.chapter3Complete,
-    chapter3HintLevel: chapter2and3.chapter3HintLevel,
+    chapter1Complete: ch1.chapter1Complete,
+    chapter1HintLevel: ch1.chapter1HintLevel,
+    chapter2Complete: ch23.chapter2Complete,
+    chapter2HintLevel: ch23.chapter2HintLevel,
+    chapter3Complete: ch23.chapter3Complete,
+    chapter3HintLevel: ch23.chapter3HintLevel,
+    chapter4Complete: ch456.chapter4Complete,
+    chapter4HintLevel: ch456.chapter4HintLevel,
+    chapter5Complete: ch456.chapter5Complete,
+    chapter5HintLevel: ch456.chapter5HintLevel,
+    chapter6Complete: ch456.chapter6Complete,
+    chapter6HintLevel: ch456.chapter6HintLevel,
+    endingChosen: ch456.endingChosen,
     shownQuestIds,
     calmMode: p.calmMode,
   };
 }
 
-// Migrate to v4. Returns null when the data is not a valid v1, v2, v3 or v4 save.
+// Migrate to v5. Returns null when the data is not a valid v1 to v5 save.
 function tryMigrate(data) {
   if (!isPlainObject(data)) return null;
   if (data.version === 1 && hasValidV1Fields(data)) {
-    return buildV4(data, CHAPTER1_DEFAULTS, CHAPTER2_3_DEFAULTS, []);
+    return buildV5(data, CHAPTER1_DEFAULTS, CHAPTER2_3_DEFAULTS, LATE_DEFAULTS, []);
   }
   if (data.version === 2 && hasValidV2Fields(data)) {
-    return buildV4(data, data, CHAPTER2_3_DEFAULTS, []);
+    return buildV5(data, data, CHAPTER2_3_DEFAULTS, LATE_DEFAULTS, []);
   }
   if (data.version === 3 && hasValidV3Fields(data)) {
-    return buildV4(data, data, CHAPTER2_3_DEFAULTS, normalizeShownIds(data.shownQuestIds));
+    const ids = normalizeShownIds(data.shownQuestIds);
+    return buildV5(data, data, CHAPTER2_3_DEFAULTS, LATE_DEFAULTS, ids);
   }
-  if (data.version === PROGRESS_VERSION && hasValidV4Fields(data)) {
-    return buildV4(data, data, data, normalizeShownIds(data.shownQuestIds));
+  if (data.version === 4 && hasValidV4Fields(data)) {
+    return buildV5(data, data, data, LATE_DEFAULTS, normalizeShownIds(data.shownQuestIds));
+  }
+  if (data.version === PROGRESS_VERSION && hasValidV5Fields(data)) {
+    return buildV5(data, data, data, data, normalizeShownIds(data.shownQuestIds));
   }
   return null;
 }
 
-// Valid v4 progress -> a fresh copy (catalog ids only). Anything else -> defaults.
-function validV4OrDefault(stored) {
-  if (isPlainObject(stored) && stored.version === PROGRESS_VERSION && hasValidV4Fields(stored)) {
-    return buildV4(stored, stored, stored, normalizeShownIds(stored.shownQuestIds));
+// Valid v5 progress -> a fresh copy (catalog ids only). Anything else -> defaults.
+function validV5OrDefault(stored) {
+  if (isPlainObject(stored) && stored.version === PROGRESS_VERSION && hasValidV5Fields(stored)) {
+    return buildV5(stored, stored, stored, stored, normalizeShownIds(stored.shownQuestIds));
   }
   return defaultProgress();
 }
@@ -177,21 +229,44 @@ const FLAG_KEYS = [
   'chapter1Complete',
   'chapter2Complete',
   'chapter3Complete',
+  'chapter4Complete',
+  'chapter5Complete',
+  'chapter6Complete',
 ];
-const LEVEL_KEYS = ['hintLevel', 'chapter1HintLevel', 'chapter2HintLevel', 'chapter3HintLevel'];
+const LEVEL_KEYS = [
+  'hintLevel',
+  'chapter1HintLevel',
+  'chapter2HintLevel',
+  'chapter3HintLevel',
+  'chapter4HintLevel',
+  'chapter5HintLevel',
+  'chapter6HintLevel',
+];
+
+// Ending_Rank: null < "B" < "A". A save never moves to a lower rank.
+const ENDING_RANK = Object.freeze({ B: 1, A: 2 });
+function endingRank(v) {
+  return v === 'A' || v === 'B' ? ENDING_RANK[v] : 0;
+}
 
 // True when `patch` has its own field `key` (prototype keys are ignored).
 function hasField(patch, key) {
   return Object.prototype.hasOwnProperty.call(patch, key);
 }
 
-// Applies the known, correctly typed patch fields to `base` (a fresh v4 copy).
+// Applies the known, correctly typed patch fields to `base` (a fresh v5 copy).
 function applyPatch(base, patch) {
   for (const key of FLAG_KEYS) {
     if (hasField(patch, key) && isBool(patch[key])) base[key] = base[key] || patch[key];
   }
   for (const key of LEVEL_KEYS) {
     if (hasField(patch, key) && isHint(patch[key])) base[key] = Math.max(base[key], patch[key]);
+  }
+  if (hasField(patch, 'endingChosen') && isEnding(patch.endingChosen)) {
+    // Highest Ending_Rank wins; values other than "A", "B", null are ignored.
+    if (endingRank(patch.endingChosen) > endingRank(base.endingChosen)) {
+      base.endingChosen = patch.endingChosen;
+    }
   }
   if (hasField(patch, 'shownQuestIds') && isStringArray(patch.shownQuestIds)) {
     // Ordered union: stored order first, then new ids in patch order.
@@ -203,12 +278,13 @@ function applyPatch(base, patch) {
 
 // Pure, never throws. Merges a save patch into stored progress without
 // reverting newer values: OR for flags, max for hint levels, union for ids,
-// replace for calmMode. Unknown keys and wrong types in `patch` are ignored.
+// highest Ending_Rank for endingChosen, replace for calmMode. Unknown keys
+// and wrong types in `patch` are ignored.
 // Hint levels must pass the same isHint check as a loaded save (integer 0..3).
 export function mergeProgress(stored, patch) {
   let base;
   try {
-    base = validV4OrDefault(stored);
+    base = validV5OrDefault(stored);
   } catch {
     base = defaultProgress();
   }
@@ -221,7 +297,7 @@ export function mergeProgress(stored, patch) {
   }
 }
 
-// Pure, never throws: valid v1/v2/v3/v4 -> v4, anything else -> defaults.
+// Pure, never throws: valid v1 to v5 -> v5, anything else -> defaults.
 export function migrateProgress(data) {
   try {
     return tryMigrate(data) ?? defaultProgress();

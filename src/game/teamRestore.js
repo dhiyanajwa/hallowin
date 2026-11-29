@@ -8,11 +8,13 @@ export const MIRA_CARD = Object.freeze({
   avatar: 'assets/images/mira-avatar.svg',
   alt: 'Mira Hale',
 });
-// Raw saved progress string -> true only when Chapter 1 is complete. Never throws.
+// Daniel's role text once Mira is restored (drops "creator of HalloWin").
+export const DANIEL_RESTORED_ROLE = 'Senior Developer';
+// Raw saved progress string -> true only after Ending_A. Never throws.
+// Saves of versions 1 to 4 migrate with endingChosen null, so they never restore.
 export function shouldRestoreMira(raw) {
   try {
-    if (typeof raw !== 'string') return false;
-    return deserializeProgress(raw).chapter1Complete === true;
+    return typeof raw === 'string' && deserializeProgress(raw).endingChosen === 'A';
   } catch {
     return false;
   }

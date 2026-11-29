@@ -2,6 +2,8 @@
 // Scare_Gate decides whether they may fire. No top-level browser references.
 // - Wallpaper_Scare: the wallpaper darkens slightly and a text-only Toast appears.
 // - Corvin_Message_Toast: a message Toast from n_corvin, without dimming.
+// - Corvin_Second_Toast: a second n_corvin message, same styling, also gated.
+// - Sign_In_Toast: shown by Ending_B through showSignIn, outside the Scare_Gate.
 // Only one Atmosphere Toast exists at a time.
 
 import { registerScare, fireScare, TYPING_WINDOW_MS } from '../game/scares.js';
@@ -18,6 +20,12 @@ export const CORVIN_SENDER = 'n_corvin';
 export const CORVIN_MESSAGE =
   "Hi! I think you have my colleague's old laptop. It has company data on it. I can collect it, no questions.";
 export const CORVIN_ANNOUNCEMENT = `${CORVIN_SENDER}: ${CORVIN_MESSAGE}`;
+
+// Corvin_Second_Toast (after Chapter 5) and Sign_In_Toast (Ending_B).
+export const CORVIN_SECOND_SCARE_NAME = 'corvinSecond';
+export const CORVIN_SECOND_MESSAGE = "You're looking for someone who doesn't exist. Turn it off.";
+export const CORVIN_SECOND_ANNOUNCEMENT = `${CORVIN_SENDER}: ${CORVIN_SECOND_MESSAGE}`;
+export const SIGN_IN_TEXT = 'New sign-in from an unknown device';
 
 // `dimEl` is the overlay over the wallpaper, `toastHost` holds the Toast.
 // Everything else is injectable so tests can use fake timers and a fake DOM.
@@ -36,7 +44,7 @@ export function installAtmosphere({
   const retryTimers = new Map(); // scare name -> pending retry timer id
   let hideTimer = null;
   let toastEl = null;
-  let toastKind = null; // 'wallpaper' | 'corvin' | null
+  let toastKind = null; // 'wallpaper' | 'corvin' | 'corvinSecond' | 'signIn' | null
 
   // Tell the listener the Toast appeared or went away; listener errors are ignored.
   function notifyToastChange(visible) {
@@ -68,7 +76,7 @@ export function installAtmosphere({
     }
   }
 
-  // Shared close button for both Toasts.
+  // Shared close button for every Toast.
   function buildCloseButton() {
     const close = doc.createElement('button');
     close.type = 'button';
@@ -93,7 +101,8 @@ export function installAtmosphere({
 
   // Corvin_Message_Toast: sender above the message. No role="status", because
   // the single announcement goes through the shared Live_Region.
-  function buildCorvinToast() {
+  // With no argument it builds the Corvin_Message_Toast DOM unchanged.
+  function buildCorvinToast(message = CORVIN_MESSAGE) {
     const toast = doc.createElement('div');
     toast.className = 'toast toast--message';
     toast.setAttribute('role', 'group');
@@ -105,37 +114,70 @@ export function installAtmosphere({
     sender.textContent = CORVIN_SENDER;
     const text = doc.createElement('span');
     text.className = 'toast__text';
-    text.textContent = CORVIN_MESSAGE;
+    text.textContent = message;
     body.append(sender, text);
     toast.append(body, buildCloseButton());
     return toast;
   }
 
-  // The scare effect. Runs only after the Scare_Gate allowed it.
-  function show(kind) {
-    if (destroyed || !toastHost) return;
-    clearEffect();
-    const isWallpaper = kind === 'wallpaper';
-    if (isWallpaper && dimEl) dimEl.classList.add('is-dimmed');
-    toastEl = isWallpaper ? buildWallpaperToast() : buildCorvinToast();
-    toastKind = isWallpaper ? 'wallpaper' : 'corvin';
-    notifyToastChange(true);
-    toastHost.append(toastEl);
-    announce(isWallpaper ? TOAST_TEXT : CORVIN_ANNOUNCEMENT);
-    // Notification sound; failures (no audio, autoplay blocked) are ignored.
+  // Sign_In_Toast: text and close button. Announced through the Live_Region.
+  function buildSignInToast() {
+    const toast = doc.createElement('div');
+    toast.className = 'toast toast--signin';
+    toast.setAttribute('role', 'group');
+    toast.setAttribute('aria-label', 'Sign-in notice');
+    const text = doc.createElement('span');
+    text.className = 'toast__text';
+    text.textContent = SIGN_IN_TEXT;
+    toast.append(text, buildCloseButton());
+    return toast;
+  }
+
+  // Notification sound; failures (no audio, autoplay blocked) are ignored.
+  function playSoundSafely() {
     try {
       Promise.resolve(playSound()).catch(() => {});
     } catch {
       // ignore
     }
+  }
+
+  // Put a built Toast into the single slot, announce it, and start the 8 second close.
+  function mountToast(el, kind, announcement, withSound) {
+    toastEl = el;
+    toastKind = kind;
+    notifyToastChange(true);
+    toastHost.append(toastEl);
+    announce(announcement);
+    if (withSound) playSoundSafely();
     hideTimer = setTimer(() => {
       hideTimer = null;
       clearEffect();
     }, TOAST_TIMEOUT_MS);
   }
 
+  // The scare effect. Runs only after the Scare_Gate allowed it.
+  function show(kind) {
+    if (destroyed || !toastHost) return;
+    clearEffect();
+    if (kind === 'wallpaper') {
+      if (dimEl) dimEl.classList.add('is-dimmed');
+      mountToast(buildWallpaperToast(), 'wallpaper', TOAST_TEXT, true);
+    } else if (kind === 'corvinSecond') {
+      mountToast(
+        buildCorvinToast(CORVIN_SECOND_MESSAGE),
+        'corvinSecond',
+        CORVIN_SECOND_ANNOUNCEMENT,
+        true,
+      );
+    } else {
+      mountToast(buildCorvinToast(), 'corvin', CORVIN_ANNOUNCEMENT, true);
+    }
+  }
+
   registerScare(SCARE_NAME, () => show('wallpaper'));
   registerScare(CORVIN_SCARE_NAME, () => show('corvin'));
+  registerScare(CORVIN_SECOND_SCARE_NAME, () => show('corvinSecond'));
 
   // Fire now. If the gate blocks it, try exactly once more after the typing window.
   function requestScare(name) {
@@ -153,6 +195,16 @@ export function installAtmosphere({
 
   const requestWallpaperScare = () => requestScare(SCARE_NAME);
   const requestCorvinMessage = () => requestScare(CORVIN_SCARE_NAME);
+  const requestCorvinSecond = () => requestScare(CORVIN_SECOND_SCARE_NAME);
+
+  // Sign_In_Toast for Ending_B. Part of the chosen ending, so it skips the
+  // Scare_Gate and Calm_Mode. The Desktop passes `silent: true` to mute it.
+  function showSignIn({ silent = false } = {}) {
+    if (destroyed || !toastHost) return false;
+    clearEffect();
+    mountToast(buildSignInToast(), 'signIn', SIGN_IN_TEXT, !silent);
+    return true;
+  }
 
   // Clear every timer, the dimming, and the Toast immediately.
   function cancel() {
@@ -172,14 +224,15 @@ export function installAtmosphere({
     // No replay after destroy.
     registerScare(SCARE_NAME, () => {});
     registerScare(CORVIN_SCARE_NAME, () => {});
+    registerScare(CORVIN_SECOND_SCARE_NAME, () => {});
   }
 
-  // True while either Atmosphere Toast exists (from onToastChange(true) until its removal).
+  // True while any Atmosphere Toast exists (from onToastChange(true) until its removal).
   function isToastVisible() {
     return toastEl !== null;
   }
 
-  // 'wallpaper', 'corvin', or null.
+  // 'wallpaper', 'corvin', 'corvinSecond', 'signIn', or null.
   function visibleToastKind() {
     return toastKind;
   }
@@ -187,6 +240,8 @@ export function installAtmosphere({
   return {
     requestWallpaperScare,
     requestCorvinMessage,
+    requestCorvinSecond,
+    showSignIn,
     cancel,
     destroy,
     isToastVisible,

@@ -47,8 +47,9 @@ Worker. There is no backend.
 - Saved progress moved to version 2. Phase 1 saves migrate automatically.
 - Files open in story order: `mira_diary.txt`, then `messages.db`, then
   `contacts.zip`. Before Chapter 1, `messages.db` and `contacts.zip` show "Not
-  available yet". See [Chapters 2 and 3](#chapters-2-and-3) for the full
-  unlock order.
+  available yet". See [Chapters 2 and 3](#chapters-2-and-3) and
+  [Chapters 4 to 6 and the endings](#chapters-4-to-6-and-the-endings) for the
+  full unlock order.
 
 ### Phase 3: Quest Notifications
 - A small text-only quest notification appears in the existing toast area at
@@ -146,13 +147,103 @@ Worker. There is no backend.
 - New quest notifications follow the chapters: "New Quest: messages.db"
   ("Read the signature backwards."), "Quest complete: messages.db", "New
   Quest: contacts.zip", "Quest complete: contacts.zip", and "New Quest:
-  Private/" (Coming soon...). If the player reloads before the next "New
+  Private/" (Coming soon...; Chapters 4 to 6 changed its text to "Join the
+  path pieces with a for loop."). If the player reloads before the next "New
   Quest" notification has shown, it shows when the Desktop opens. Each
   notification still shows once per save.
 - Saved progress moved to version 4 with the new fields `chapter2Complete`,
   `chapter2HintLevel`, `chapter3Complete`, and `chapter3HintLevel`. Version
   1, 2, and 3 saves migrate automatically. "Reset game" clears the new
   fields and keeps only Calm Mode.
+
+### Chapters 4 to 6 and the endings
+- Unlock order: Chapter 4 opens `Private/`, Chapter 5 opens `door_log.csv`,
+  and Chapter 6 opens `trace.exe`. After Chapter 6, `send_evidence.exe`
+  opens without a puzzle. File Explorer lists all eight files with their
+  status. The Start menu Recommended list keeps its four files.
+- Files further ahead show "Not available yet" with the file to solve first:
+  "Solve contacts.zip first." for `Private/`, "Solve Private/ first." for
+  `door_log.csv`, "Solve door_log.csv first." for `trace.exe`, and "Solve
+  trace.exe first." for `send_evidence.exe`.
+- Chapter 4 teaches `for` loops. The lesson says a `for` loop repeats code
+  for each item in a list. The player fills in one blank so the loop joins
+  four path pieces and prints `designs/hallowin_draft.png`.
+- The Chapter 4 reward is the `Private/` window: the details of Mira's design
+  file `hallowin_draft.png`, as text only. It names Mira Hale as the author,
+  the creation date June 14, 2025, and a note that the Vellum Labs investor
+  pitch on September 30, 2025 credited the design to Daniel Corvin.
+- Chapter 5 teaches `if`/`else`. The lesson says `if` runs code only when
+  something is true and `==` checks if two things are equal. The player fills
+  in the value to compare so the script prints `ALERT`.
+- The Chapter 5 reward is the `door_log.csv` window: the sensor log for
+  Halloween night, October 31, 2025. An unknown entry at the front door at
+  11:47 PM is followed by a bedroom window sensor at 11:49 PM, then no more
+  events. The log only implies that Mira got out. Nothing is graphic.
+- Chapter 6 teaches functions and `return`. The lesson says a function is a
+  named block of code and `return` sends a result back. The player fills in
+  the parameter name so the script prints `login from mira-laptop`.
+- The Chapter 6 reward is the `trace.exe` window: a remote login history from
+  `mira-laptop` that ends with a login dated today (October 31, at the
+  current local time), then "She is still logging in." Logins dated on or
+  after today's in-game date are left out, so the today line is always last.
+- All three chapters use the shared puzzle dialog and the "Access Denied"
+  dialog, check answers by program output only, save hints per chapter, and
+  play the padlock break animation (static in Calm Mode or with reduced
+  motion) and the success chime. The three reward windows are Notes windows
+  that move, resize, minimize, close, and scroll like the `messages.db`
+  window. Solved files reopen without a puzzle.
+- When the `door_log.csv` window opens right after Chapter 5 is solved, a
+  second message toast from `n_corvin` appears: "You're looking for someone
+  who doesn't exist. Turn it off." It is a scare and follows the same rules
+  as the first n_corvin toast:
+  - It never shows in Calm Mode, and turning Calm Mode on removes it at once.
+  - It never shows while the player is typing. A blocked toast tries once
+    more about 3 seconds later and is dropped if it is still blocked.
+  - It closes after 8 seconds or with its close button, reuses the existing
+    message sound, and does not dim the wallpaper.
+  - It never shows together with another toast from the wallpaper scare,
+    n_corvin, or the sign-in notice.
+- Right after that toast request, a countdown appears in the taskbar tray,
+  just before the clock. It starts at 10:00 and counts down to 00:00 as
+  `MM:SS`. It pauses while a dialog is open (puzzle, "Not available yet",
+  the ending choice, or the Ending B screen) and while the tab is hidden.
+  Hidden time does not count. In Calm Mode it shows its time without counting
+  down. With reduced motion it keeps counting, and its text changes with no
+  animation.
+- The countdown is cosmetic. At 00:00 it stops and stays visible, and the
+  quest "Hint: trace.exe" points to `trace.exe`. Nothing is lost: no file
+  locks, no window closes, and no progress changes. Solving Chapter 6 removes
+  it. Its time is not saved. After a reload between Chapters 5 and 6 it
+  starts again at 10:00.
+- `send_evidence.exe` opens a dialog with "Send the evidence" and "Close the
+  laptop". Escape closes it with no ending. The file can be opened again
+  after either ending.
+- Ending A ("Send the evidence"): a `mira.txt` Notes window types Mira's
+  message by itself, "You found me. Now they can't say I don't exist."
+  In Calm Mode or with reduced motion the full message shows at once. About
+  2 seconds after the message is complete (or the window is closed), a
+  Credits window shows the game title and "All characters are fictional."
+- Ending B ("Close the laptop"): the toast "New sign-in from an unknown
+  device" appears. It is part of the chosen ending, not a scare, so it also
+  shows in Calm Mode, without sound. Two seconds later the screen fades to
+  black and shows a clock, "11:52 PM" and "October 31", with a "Try again"
+  button. In Calm Mode or with reduced motion there is no fade and no sound.
+  "Try again" or Escape returns to the Desktop.
+- After Ending A, choosing "Close the laptop" still plays Ending B, but the
+  evidence stays sent. The saved ending stays `"A"`, because saves merge the
+  ending by rank (no ending, then B, then A), so the team page stays
+  restored.
+- New quest notifications follow the chapters: "Quest complete: Private/",
+  "New Quest: door_log.csv", "Quest complete: door_log.csv", "New Quest:
+  trace.exe", "Hint: trace.exe" (when the countdown ends), "Quest complete:
+  trace.exe", and "New Quest: Send the evidence". "New Quest: Private/" now
+  says "Join the path pieces with a for loop." The catch-up after a reload
+  works as in Chapters 2 and 3.
+- Saved progress moved to version 5 with the new fields `chapter4Complete`,
+  `chapter4HintLevel`, `chapter5Complete`, `chapter5HintLevel`,
+  `chapter6Complete`, `chapter6HintLevel`, and `endingChosen` (`"A"`, `"B"`,
+  or `null`). Version 1, 2, 3, and 4 saves migrate automatically. "Reset
+  game" clears the new fields and keeps only Calm Mode.
 
 ## ARG
 
@@ -170,10 +261,15 @@ outside the fake OS. Spoilers below.
   "Developer". Viewing the page source shows a comment about who was
   removed.
 - **Restore effect.** The team page reads the game's save from localStorage
-  (same key, same `deserializeProgress` logic as the game). Once Chapter 1 is
-  complete, the blank card shows Mira Hale again. The decision is a pure
-  function in `src/game/teamRestore.js`. Missing or corrupt storage leaves
-  the card blank. The page never writes to the save.
+  (same key, same `deserializeProgress` logic as the game). The blank card
+  shows Mira Hale again only after Ending A ("Send the evidence"), when the
+  saved `endingChosen` is `"A"`. Daniel Corvin's role then reads "Senior
+  Developer". Before Ending A, after Ending B only, and for every save older
+  than version 5, the card stays blank. This replaces the earlier rule that
+  restored the card after Chapter 1. The decision is a pure function in
+  `src/game/teamRestore.js`. Missing or corrupt storage leaves the card
+  blank. The page never writes to the save, and `team.html` itself is
+  unchanged.
 - The team page is a plain static page with relative paths only, no
   external links, and no social accounts. On GitHub Pages and Netlify,
   `vellum-labs/team` opens `team.html`. A plain local server may need the
@@ -193,16 +289,19 @@ src/
     controls.js           Calm Mode toggle, Full screen button, and "Reset game"
     fullscreen.js         Full screen support check, requests, and button sync
     successTransition.js  Tutorial success: save, fade, mount the desktop
-    desktop.js            Desktop shell: wallpaper, icons, file opening
+    desktop.js            Desktop shell: wallpaper, icons, file opening,
+                          Countdown owner, and the ending flows
     taskbar.js            Taskbar, task buttons, Full screen button, clock,
-                          Calm Mode indicator
+                          Calm Mode indicator, Countdown slot
     startMenu.js          Start menu
     windowManager.js      Window DOM: drag, resize, buttons, move mode
     windowModel.js        Pure window geometry, stacking, and focus
     iconGrid.js           Pure arrow-key navigation for icon grids and lists
     clockText.js          Pure clock text (date fixed to Oct 31)
-    atmosphere.js         Wallpaper scare, n_corvin message toast, and toasts
+    atmosphere.js         Wallpaper scare, both n_corvin message toasts, the
+                          Ending B sign-in toast, and toasts
     questNotifier.js      Quest notification toasts (rendering, actions, focus)
+    countdownClock.js     Countdown timer and its taskbar display
   apps/
     explorer.js           File Explorer and Recycle Bin view
     notes.js              Sticky note, Notes window, and messages.db window
@@ -216,8 +315,10 @@ src/
     answerChecker.js      Tutorial checker (uses puzzle.js)
     files.js              Pure file catalog, chapter chain, status, open routing,
                           and "Solve ... first." lines
-    progress.js           Saved progress (version 4), migration of versions 1
-                          to 3, and merged saves
+    progress.js           Saved progress (version 5), migration of versions 1
+                          to 4, and merged saves
+    countdown.js          Pure Countdown model: remaining time, pauses, MM:SS
+    ending.js             Pure ending state machine and ending texts
     quests.js             Pure quest catalog and quest validation
     questEngine.js        Pure quest queue, relevance, holds, and idle reminder
     scares.js             Scare gate (Calm Mode and typing)
@@ -232,20 +333,24 @@ src/
     chapter1.js           Chapter 1 puzzle, lesson, and diary text
     chapter2.js           Chapter 2 puzzle (string slicing) and message lines
     chapter3.js           Chapter 3 puzzle (lists and indexing) and contact cards
+    chapter4.js           Chapter 4 puzzle (for loops) and design file lines
+    chapter5.js           Chapter 5 puzzle (if/else) and door log lines
+    chapter6.js           Chapter 6 puzzle (functions and return) and trace lines
   workers/
     pythonWorker.js       Pyodide Web Worker
 styles/
   main.css                Imports every partial below
   a11y.css, boot.css, lockscreen.css, controls.css, notes.css,
   unlockDialog.css, desktop.css, taskbar.css, startMenu.css,
-  windows.css, explorer.css, contacts.css, puzzle.css
+  windows.css, explorer.css, contacts.css, puzzle.css, endings.css
 assets/images/
   hallowin-logo.svg, mira-avatar.svg, wallpaper.svg,
   team-daniel.svg, team-iris.svg, team-tomas.svg, team-blank.svg
 vellum-labs/
   team.html               Fictional studio team page (ARG)
   team.css                Team page styles
-  team.js                 Restore effect: fills the blank card after Chapter 1
+  team.js                 Restore effect: fills the blank card and changes
+                          Daniel's role after Ending A
 tests/                    Unit and property tests (node --test, fast-check)
   quests.test.js                      Quest catalog examples
   quests.validate.property.test.js    Quest validation never throws, flags bad fields
@@ -254,6 +359,7 @@ tests/                    Unit and property tests (node --test, fast-check)
   progress.shownIds.property.test.js  Shown notification ids are cleaned on load
   progress.merge.property.test.js     Merged saves never revert other fields
   progress.v4.test.js                 Version 4 defaults, key order, migration, Reset
+  progress.v5.test.js                 Version 5 defaults, key order, migration, merge, Reset
   questSim.js             Quest engine test harness (not a test file)
 docs/manual-qa.md         Manual QA checklist
 ```
@@ -388,6 +494,65 @@ These existing tests were updated for version 4 and the new unlock order:
 `files.route.property.test.js`, `questEngine.relevance.property.test.js`,
 and `questEngine.idle.property.test.js`. No other existing test file changed.
 
+New for Chapters 4 to 6 and the endings: `src/chapters/chapter4.js`,
+`src/chapters/chapter5.js`, `src/chapters/chapter6.js`,
+`src/game/countdown.js`, `src/game/ending.js`, `src/os/countdownClock.js`,
+and `styles/endings.css` (imported from `styles/main.css`). The three
+chapter files import nothing. `files.js` got the four new files, the longer
+chapter chain, and their "Solve ... first." lines, `quests.js` and
+`questEngine.js` the new quests and the `countdownEnded` trigger,
+`progress.js` version 5 and the ending merge, `atmosphere.js` the second
+n_corvin toast and the sign-in toast, `taskbar.js` the Countdown slot,
+`desktop.js` the new puzzles, rewards, Countdown, and endings,
+`teamRestore.js` and `vellum-labs/team.js` the restore after Ending A, and
+`main.js` the new callbacks. New tests:
+
+```
+tests/
+  chapter4.test.js                          Chapter 4 puzzle and design file lines
+  chapter5.test.js                          Chapter 5 puzzle and door log lines
+  chapter6.test.js                          Chapter 6 puzzle and trace lines
+  trace.lines.property.test.js              Trace lines put today last, keep only earlier logins
+  puzzle.late.property.test.js              Right output accepted from any program, near misses rejected
+  files.late.test.js                        Status, route, and "Solve ... first." line of every new file
+  late.chapterOrder.property.test.js        Chapter order is never skipped, routing never throws
+  quests.late.test.js                       New quests, relevance rules, countdownEnded, and catch-up
+  late.quests.property.test.js              New quests show once and only while relevant
+  progress.v5.test.js                       Version 5 defaults, key order, migration, merge, Reset
+  progress.v5.migrate.property.test.js      Migration never throws, always returns version 5
+  progress.v5.legacy.property.test.js       Version 1 to 4 saves migrate without losing a field
+  progress.v5.roundtrip.property.test.js    Version 5 progress round-trips
+  progress.v5.merge.property.test.js        Saves never downgrade endingChosen or revert new fields
+  progress.v5.reset.property.test.js        Reset keeps only Calm Mode
+  countdown.test.js                         Countdown model: start, MM:SS, pauses, stop at 00:00
+  countdown.pause.property.test.js          Countdown never runs while paused
+  countdownClock.test.js                    Countdown display, tray order, announcements, removal
+  secondToast.test.js                       Second n_corvin toast and sign-in toast
+  secondToast.gate.property.test.js         Second n_corvin toast obeys the scare gate
+  lateChapters.flow.test.js                 Chapter 4 to 6 solves, rewards, toast request, Countdown
+  endings.test.js                           Ending choice dialog, Ending A, Ending B, "Try again"
+  ending.reducer.property.test.js           One save per ending choice, nothing after destroy
+  restore.ending.test.js                    Team page restore after Ending A and Daniel's role
+  restore.ending.property.test.js           Restore exactly when the saved ending is "A"
+  late.static.test.js                       Imports, wiring, no new assets, no brand names
+```
+
+These existing tests were updated for version 5, the new quests, and the
+team page rule: `progress.migrate.test.js`, `progress.v1.property.test.js`,
+`progress.migrate.property.test.js`, `progress.v2tov3.property.test.js`,
+`progress.v3.test.js`, `progress.roundtrip.property.test.js`,
+`progress.merge.property.test.js`, `progress.reset.property.test.js`,
+`progress.shownIds.property.test.js`, `progress.v4.test.js`,
+`progress.v4.legacy.property.test.js`, `progress.v4.migrate.property.test.js`,
+`progress.v4.merge.property.test.js`, `progress.v4.reset.property.test.js`,
+`progress.v4.roundtrip.property.test.js`, `quests.test.js`,
+`quests.chapters.test.js`, `quests.relevanceChain.property.test.js`,
+`teamRestore.test.js`, `teamRestore.match.property.test.js`,
+`teamRestore.legacy.property.test.js`, `teamRestore.broken.property.test.js`,
+`teamPage.test.js`, and `teamPage.restore.property.test.js`. In
+`desktop.chapters.test.js` only the `puzzleFor("chapter4")` check became
+`puzzleFor("chapter7")`. No other existing test file changed.
+
 ## How to run
 
 Serve the repository root with any local static server, then open the printed
@@ -447,19 +612,27 @@ Chapters 2 and 3 add no sound or image files. The `messages.db` and
 toast reuses the synthesized message notification sound, and the solves
 reuse the success chime.
 
+Chapters 4 to 6 and the endings add no sound, image, or font files. The
+reward windows, the countdown, the ending dialog, the `mira.txt` and Credits
+windows, and the Ending B screen are text only. The second n_corvin toast and
+the sign-in toast reuse the synthesized message notification sound (the
+sign-in toast is silent in Calm Mode and with reduced motion), and the solves
+reuse the success chime. The team page reuses Mira's existing avatar.
+
 ### Sounds
 - Success chime: synthesized in code with the Web Audio API
-  (`src/game/chime.js`). Used for the tutorial and Chapter 1, 2, and 3
-  unlocks. No audio file is used.
+  (`src/game/chime.js`). Used for the tutorial and Chapter 1 to 6 unlocks.
+  No audio file is used.
 - Message notification sound: synthesized in code with the Web Audio API
-  (`src/game/notifySound.js`). Used for the wallpaper scare toast and the
-  n_corvin message toast. No audio file is used.
+  (`src/game/notifySound.js`). Used for the wallpaper scare toast, both
+  n_corvin message toasts, and the Ending B sign-in toast. No audio file is
+  used.
 
 ### Images
 - HalloWin logo: self-made SVG (`assets/images/hallowin-logo.svg`). Made in
   Phase 1 and reused in the Start menu.
 - Mira's avatar: self-made SVG. Also used on the team page when her card
-  is restored.
+  is restored after Ending A.
 - Team page avatars: self-made SVGs (`assets/images/team-daniel.svg`,
   `team-iris.svg`, `team-tomas.svg`, and the blank placeholder
   `team-blank.svg`).
