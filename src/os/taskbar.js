@@ -11,6 +11,7 @@
 // window manager: { addButton({id,title}), removeButton(id), update(state) }.
 import { formatClock } from './clockText.js';
 import { isCalmMode, onCalmModeChange } from './controls.js';
+import { getSharedFullscreenToggle } from './fullscreen.js';
 
 export const CLOCK_INTERVAL_MS = 15000;
 
@@ -71,7 +72,7 @@ export function createTaskbar({
   tasks.className = 'taskbar__tasks';
   center.appendChild(tasks);
 
-  // System tray: clock (no live region) and Calm_Indicator.
+  // System tray: Fullscreen_Button, Calm_Indicator and clock (no live region).
   const tray = d.createElement('div');
   tray.className = 'taskbar__tray';
 
@@ -87,7 +88,11 @@ export function createTaskbar({
   dateEl.className = 'taskbar__date';
   clockEl.append(timeEl, dateEl);
 
-  tray.append(calmEl, clockEl);
+  // Fullscreen_Button before the Calm_Indicator (hidden without support).
+  const fsToggle = getSharedFullscreenToggle(d);
+  const fsButton = fsToggle.createButton({ className: 'taskbar__btn taskbar__fullscreen', doc: d });
+
+  tray.append(fsButton, calmEl, clockEl);
   el.append(spacer, center, tray);
 
   function renderCalm(on) {
@@ -163,6 +168,7 @@ export function createTaskbar({
     destroyed = true;
     clearInterval(timer);
     unsubscribe();
+    fsToggle.releaseButton(fsButton);
     buttons.clear();
     if (el.parentNode) el.parentNode.removeChild(el);
   }

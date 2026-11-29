@@ -3,10 +3,13 @@
 // No top-level browser references, so the module imports under Node.
 
 import { loadProgress, saveProgress, resetProgress } from '../game/progress.js';
+import { getSharedFullscreenToggle } from './fullscreen.js';
 
 let calmMode = false;
 const calmListeners = new Set();
 const toggleButtons = new Set();
+// Fullscreen_Button -> the toggle that created it, for release on unmount.
+const fullscreenToggles = new WeakMap();
 
 // Current Calm Mode value. Pass this as `isCalmMode` to the scare gate.
 export function isCalmMode() {
@@ -119,18 +122,30 @@ export function createResetControl({ onReset } = {}) {
   return wrap;
 }
 
-// Mount both controls into `container`. Returns the controls element.
+// Mount the controls into `container`: Calm Mode, Full screen, Reset game.
+// Returns the controls element.
 export function mountControls(container, { onReset } = {}) {
   const bar = document.createElement('div');
   bar.className = 'shared-controls';
-  bar.append(createCalmToggle(), createResetControl({ onReset }));
+  const fsToggle = getSharedFullscreenToggle(document);
+  const fsButton = fsToggle.createButton({ className: 'control-button fullscreen-toggle' });
+  fullscreenToggles.set(fsButton, fsToggle);
+  bar.append(createCalmToggle(), fsButton, createResetControl({ onReset }));
   container.append(bar);
   return bar;
 }
 
-// Remove a mounted controls bar and forget its toggle button.
+// Remove a mounted controls bar and forget its toggle buttons.
 export function unmountControls(bar) {
   const toggle = bar.querySelector('.calm-toggle');
   if (toggle) toggleButtons.delete(toggle);
+  // Release through the toggle that created the button, even if the
+  // global document changed since mount.
+  const fsButton = bar.querySelector('.fullscreen-toggle');
+  if (fsButton) {
+    const fsToggle = fullscreenToggles.get(fsButton) || getSharedFullscreenToggle(document);
+    fsToggle.releaseButton(fsButton);
+    fullscreenToggles.delete(fsButton);
+  }
   bar.remove();
 }

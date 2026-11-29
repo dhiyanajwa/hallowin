@@ -38,6 +38,11 @@ test("diary has 6 to 8 lines with required mentions", () => {
   assert.match(text, /inside the computer/i);
 });
 
+test("diary ends with the team page clue after the original lines", () => {
+  assert.equal(DIARY_LINES.length, 8);
+  assert.equal(DIARY_LINES.at(-1), "They took my name off the team page. vellum-labs/team");
+  assert.match(DIARY_LINES.at(-2), /^Next, open messages\.db\./);
+});
 test("diary and chapter text contain no gore words", () => {
   const deny = /\b(blood|bloody|gore|corpse|dead body|murder|stab|mutilat\w*|dismember\w*|guts|severed)\b/i;
   const all = [...DIARY_LINES, ...CHAPTER1_PUZZLE.lesson, ...CHAPTER1_PUZZLE.hints, CHAPTER1_PUZZLE.prompt, CHAPTER1_PUZZLE.successText, CHAPTER1_PUZZLE.wrongText].join("\n");

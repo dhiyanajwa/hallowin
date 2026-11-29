@@ -13,6 +13,9 @@ import { runSuccessTransition } from './os/successTransition.js';
 import { mountDesktop as mountRealDesktop } from './os/desktop.js';
 import { installAtmosphere } from './os/atmosphere.js';
 import { installQuestNotifier } from './os/questNotifier.js';
+import { logConsoleMessage } from './game/devConsole.js';
+// ARG clue in the developer console. Top level, so "Reset game" does not repeat it.
+logConsoleMessage();
 
 const root = document.getElementById('root');
 const live = getSharedLiveRegion(document);

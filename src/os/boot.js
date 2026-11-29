@@ -4,6 +4,8 @@ import { registerScare, fireScare } from '../game/scares.js';
 export const BLACK_MS = 1000;
 export const LOGO_MS = 3000;
 export const LOGO_SRC = 'assets/images/hallowin-logo.svg';
+// The game's title. "HalloWin" stays the name of the OS.
+export const GAME_TITLE = "Searching for the Developer That Doesn't Exist";
 
 // Registers the boot flicker. fireScare gates it on Calm Mode and typing.
 function registerBootFlicker() {
@@ -29,13 +31,16 @@ function buildBootDom(doc) {
   const title = doc.createElement('p');
   title.className = 'boot-title';
   title.textContent = 'HalloWin';
+  const subtitle = doc.createElement('p');
+  subtitle.className = 'boot-subtitle';
+  subtitle.textContent = GAME_TITLE;
 
   const spinner = doc.createElement('div');
   spinner.className = 'boot-spinner';
   spinner.setAttribute('role', 'progressbar');
   spinner.setAttribute('aria-label', 'Loading');
 
-  logoArea.append(img, title, spinner);
+  logoArea.append(img, title, subtitle, spinner);
 
   // The Calm Mode toggle and Reset button mount here.
   const controls = doc.createElement('div');

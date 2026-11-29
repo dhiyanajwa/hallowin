@@ -99,3 +99,17 @@
 .taskbar__date {
   color: var(--text-muted, #c3cbdb);
 }
+
+/* Full screen toggle in the tray: reuses .taskbar__btn colors and focus ring.
+   Declared after .taskbar__btn (same specificity), so these rules win.
+   Only transition/animation are reset; outline is untouched (R5.5, R5.9). */
+.taskbar__fullscreen {
+  flex-shrink: 0; /* keep "Full screen: Off" readable instead of ellipsized (R5.8) */
+  transition: none;
+  animation: none;
+}
+
+/* Hidden when the browser has no full screen support (R4.1, R4.2) */
+.taskbar__fullscreen[hidden] {
+  display: none;
+}

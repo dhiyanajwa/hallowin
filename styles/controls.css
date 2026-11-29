@@ -52,3 +52,17 @@
 .calm-toggle[aria-pressed="true"] {
   background: #0b5d3b;
 }
+
+/* Full screen toggle: reuses .control-button colors and the a11y.css focus ring.
+   Declared after .control-button (same specificity), so these rules win.
+   Only transition/animation are reset; outline is untouched (R5.5, R5.9). */
+.fullscreen-toggle {
+  white-space: nowrap; /* the .shared-controls row wraps instead (R5.8) */
+  transition: none;
+  animation: none;
+}
+
+/* Hidden when the browser has no full screen support (R4.1, R4.2) */
+.fullscreen-toggle[hidden] {
+  display: none;
+}

@@ -2,7 +2,8 @@
 
 This checklist covers what the automated tests cannot: real pointer input,
 focus order, animation, sound, Pyodide output, and screen size. Phase 1,
-Phase 2, and Phase 3 (Quest Notifications, section 19) are covered.
+Phase 2, Phase 3 (Quest Notifications, section 19), the Full Screen
+button (section 20), and the ARG layer (section 21) are covered.
 
 ## How to run
 
@@ -721,3 +722,311 @@ Mira's diary unlocked" and "Open File Explorer, then open mira_diary.txt.").
 
 - [ ] Visible text and accessible names say "notification" or "quest" and
   contain no Microsoft product names, logos, or branding.
+
+---
+
+## 20. Full screen
+
+The Full Screen button puts the whole page in full screen, so the boot
+screen, the lock screen, and the Desktop all stay in full screen while the
+screens change. One button is in the shared controls row (between the Calm
+Mode toggle and "Reset game") on the boot screen, the lock screen, and the
+Start_Menu footer. A second one is in the System_Tray, before the Calm
+indicator. Both show "Full screen: Off" or "Full screen: On" and always
+agree.
+
+### Before you start
+
+- Use a desktop browser that supports full screen (current Chrome, Edge,
+  Firefox, or Safari on a computer).
+- Read the state in the console: `document.fullscreenElement` is `null`
+  outside full screen and `<html>` inside it.
+- Read a button's state: `[...document.querySelectorAll('.fullscreen-toggle,
+  .taskbar__fullscreen')].map((b) => [b.textContent, b.getAttribute('aria-pressed'), b.hidden])`
+- The browser's own full screen key (F11 on most computers) is out of scope.
+  It does not set `document.fullscreenElement`, so the button keeps showing
+  "Full screen: Off". That is expected, not a bug.
+
+### Entering and leaving from each screen
+
+- [ ] Boot screen: reload with no save and click "Full screen: Off" before
+  boot ends. The page goes full screen and the button shows "Full screen:
+  On". Click it again. The page leaves full screen and the button shows
+  "Full screen: Off".
+- [ ] Lock screen: same check with the button in the lock screen controls.
+- [ ] Start_Menu: on the Desktop, open the Start_Menu and use the button in
+  the footer. Same result. The menu stays open after each click.
+- [ ] System_Tray: use the button next to the Calm indicator. Same result.
+- [ ] With the Start_Menu open, enter full screen from the System_Tray. The
+  footer button also shows "Full screen: On" (the buttons stay in sync).
+- [ ] Clicking twice quickly does not leave the page in a mixed state: the
+  button text always matches `document.fullscreenElement` once the change
+  is done.
+
+### Leaving with Esc and browser controls
+
+- [ ] Enter full screen, then press Escape with nothing open. The browser
+  leaves full screen and every button shows "Full screen: Off".
+- [ ] Enter full screen, then leave with the browser's own controls (for
+  example the "Exit full screen" bar or button the browser shows at the top
+  of the screen, or the browser menu). Every button shows "Full screen: Off".
+- [ ] After leaving with Escape or browser controls, click the button once.
+  The page goes full screen again (one click, not two).
+
+### Full screen stays on across screen changes and Reset
+
+- [ ] Clear the save and reload. On the boot screen, enter full screen.
+  Let boot finish, dismiss the sticky note, and solve the tutorial with
+  `print("open")`. The page stays in full screen the whole time. The lock
+  screen button and, after the Desktop appears, the System_Tray and
+  Start_Menu buttons all show "Full screen: On".
+- [ ] In full screen on the Desktop, open the Start_Menu and activate
+  "Reset game", then "Cancel". The page stays in full screen.
+- [ ] Repeat and activate "Yes, reset". The game restarts at the boot
+  screen, still in full screen, and the boot screen button shows "Full
+  screen: On".
+- [ ] Full screen is not saved: in full screen, reload the page. The browser
+  leaves full screen, the game loads with "Full screen: Off", and the game
+  does not try to enter full screen by itself (no console error, no browser
+  prompt).
+- [ ] `localStorage.getItem('hallowin.progress')` has no new key for full
+  screen, before and after using the button (still `"version":3`).
+
+### Not supported or blocked
+
+- [ ] Unsupported browser: open the game in a browser on an iPhone. No Full
+  Screen button shows on the boot screen, the lock screen, the Start_Menu,
+  or the System_Tray. The Calm Mode toggle and "Reset game" are still there,
+  in the same order, and work.
+- [ ] Frame without permission: serve the game as usual on port 8000. In a
+  separate folder, create `frame.html` with
+  `<iframe src="http://localhost:8000/" width="1280" height="720"></iframe>`
+  (no `allow="fullscreen"`) and serve that folder on another port, for
+  example `python -m http.server 8001`. Open http://localhost:8001/frame.html.
+  Inside the frame, no Full Screen button shows and the other controls work
+  as in the check above. Do not add `frame.html` to the repository.
+- [ ] Frame with permission: change the frame to
+  `<iframe src="http://localhost:8000/" allow="fullscreen" width="1280" height="720"></iframe>`
+  and reload. The button shows and works.
+- [ ] Optional, without another device: in the console, run
+  `Object.defineProperty(document, 'fullscreenEnabled', { get: () => false });
+  Object.defineProperty(document, 'webkitFullscreenEnabled', { get: () => false });`
+  then "Reset game" > "Yes, reset". The boot screen controls show no Full
+  Screen button. Reload to undo.
+
+### Rejected request
+
+In a frame without permission the browser usually reports full screen as
+not enabled, so the button is hidden and you cannot click it. Simulate a
+rejected request instead.
+
+- [ ] Outside full screen, run in the console:
+  `document.documentElement.requestFullscreen = () => Promise.reject(new TypeError('Blocked for testing'));`
+  Then click the Full Screen button. The page stays as it is, every button
+  still shows "Full screen: Off", and the screen reader hears "Full screen
+  is not available here." once. In DevTools, the `#live-region` element
+  holds that text.
+- [ ] Click the button again. The message is announced once more (once per
+  request, never twice for one click).
+- [ ] Undo with `delete document.documentElement.requestFullscreen;`, then
+  click the button. Full screen works again and nothing is announced.
+- [ ] A browser setting that blocks full screen for the site (if your browser
+  has one) gives the same result: the button stays off, or is hidden.
+
+### Keyboard-only use
+
+- [ ] Tab through the boot screen, lock screen, and Start_Menu controls. The
+  order is the Calm Mode toggle, then the Full Screen button, then "Reset
+  game".
+- [ ] On the Desktop, Tab reaches the System_Tray Full Screen button right
+  after the Start_Button and the task buttons.
+- [ ] With the button focused, press Enter. Full screen turns on. Press
+  Space. Full screen turns off. Each key works like a click.
+- [ ] After each change, focus is still on the same button (check
+  `document.activeElement`). Leaving full screen with Escape also keeps
+  focus on the element that had it.
+
+### Screen reader
+
+Use NVDA, VoiceOver, or another screen reader.
+
+- [ ] The button is read as "Full screen" with a toggle button role and its
+  pressed state, for example "Full screen, toggle button, not pressed". The
+  name is the same in both states; only the pressed state changes.
+- [ ] After entering full screen, the button is read as pressed. After
+  leaving with Escape, it is read as not pressed.
+- [ ] Nothing is announced when full screen turns on or off normally. Only a
+  rejected request announces "Full screen is not available here.".
+
+### Escape in menus and dialogs while in full screen
+
+Most desktop browsers use the first Escape press to leave full screen and do
+not pass it to the page. Some pass it to the page as well. Both are a pass;
+write down which one your browser does.
+
+- [ ] Start_Menu: in full screen, open the Start_Menu and press Escape. Either
+  the browser leaves full screen, the buttons show "Full screen: Off", and
+  the menu stays open; or the menu closes as usual. If the menu stayed open,
+  press Escape again. It closes and focus returns to the Start_Button, as in
+  section 5.
+- [ ] Access Denied dialog: with the tutorial done and `mira_diary.txt`
+  still locked, enter full screen and open `mira_diary.txt`. Press Escape.
+  Either the browser leaves full screen and the dialog stays open with the
+  code box unchanged; or the dialog closes as in section 9. If it stayed
+  open, press Escape again. It closes and focus returns to the Explorer row.
+- [ ] Quest notification: in full screen, Tab into a visible quest
+  notification and press Escape. Either the browser leaves full screen and
+  the notification stays (until its normal timeout); or it closes as in
+  section 19. If it stayed, press Escape again. It closes.
+- [ ] The Escape that leaves full screen never closes a window, never ends
+  the Reset confirmation early, and never starts window move mode.
+
+### No effect on Calm Mode, scares, or quests
+
+- [ ] Turning full screen on and off does not change Calm Mode (the Calm
+  toggle and the Calm indicator keep their state).
+- [ ] Turning full screen on and off shows no Wallpaper_Scare toast and no
+  quest notification, and does not close or restart one that is visible.
+- [ ] Open windows keep their positions and stay inside the area above the
+  taskbar after full screen turns on or off.
+
+### Look, focus ring, contrast, and motion
+
+- [ ] The button contains text only: no icon, image, or Microsoft product
+  name or logo.
+- [ ] Focus ring: Tab to each Full Screen button. It shows the same yellow
+  focus ring (`--focus`, `#ffd24a`) as the Calm Mode toggle and the taskbar
+  buttons.
+- [ ] Contrast at least 4.5:1 in both states (the background does not change
+  between Off and On). Check with the DevTools color picker or any contrast
+  checker:
+  - Shared controls button: text `#fff` on `#1b1b1f` (about 17:1), and on
+    the hover color `#33333b` (about 12:1).
+  - System_Tray button: text `#f2f5fa` on `#1c2440` (about 14:1), and on the
+    hover color `#26305a` (about 11:1).
+- [ ] No animation: the text and pressed state change at once, with no fade,
+  slide, or color transition, with Calm Mode on and off and with
+  `prefers-reduced-motion: reduce`.
+
+### Screen sizes
+
+Outside full screen, set the size with the DevTools device toolbar. In full
+screen the page takes the size of the monitor, so use a monitor with that
+resolution (or, for 1280x720, a 1920x1080 monitor at 150% display scaling).
+Check the size in the console with `[innerWidth, innerHeight]`.
+
+| Check | 1280x720 | 1920x1080 |
+|---|---|---|
+| Boot and lock screen controls row fits, all three controls visible | [ ] | [ ] |
+| Start_Menu footer fits, all three controls visible | [ ] | [ ] |
+| Taskbar fits: tray button, Calm indicator, and clock fully visible | [ ] | [ ] |
+| "Full screen: Off" and "Full screen: On" not cut off | [ ] | [ ] |
+| Same checks in full screen | [ ] | [ ] |
+
+## 21. ARG layer
+
+The game is titled "Searching for the Developer That Doesn't Exist". The OS
+inside it is still HalloWin. Three clues lead outside the OS: a console
+message, the last diary line, and the Vellum Labs team page at
+`vellum-labs/team.html`.
+
+### Before you start
+
+- Open the team page on the same address as the game, for example
+  http://localhost:8000/vellum-labs/team.html. The team page reads the
+  game's save, and localStorage is shared only on the same origin.
+- A plain local server needs the `.html` suffix. On GitHub Pages and
+  Netlify, `vellum-labs/team` (no suffix) also works. Check both on the
+  live site.
+- Save with Chapter 1 complete (paste in the console on the game or team
+  page, then reload):
+  `localStorage.setItem('hallowin.progress', JSON.stringify({version:3,bootSeen:true,stickyDismissed:true,hintLevel:0,tutorialComplete:true,chapter1Complete:true,chapter1HintLevel:0,shownQuestIds:[],calmMode:false}))`
+- Corrupt save: `localStorage.setItem('hallowin.progress', '{oops')`
+
+### Title
+
+- [ ] The browser tab of the game shows "Searching for the Developer That
+  Doesn't Exist".
+- [ ] Boot screen: the name "HalloWin" shows under the logo, and the game
+  title shows in smaller, muted text under it. Both fit on one screen at
+  1280x720.
+- [ ] The lock screen, the Start_Menu, and the logo alt text still say
+  HalloWin.
+
+### Console message
+
+- [ ] Open DevTools > Console, then reload the game. Exactly three lines
+  appear, in this order, each as its own entry:
+  "If you can read this, you're already learning.",
+  "They erased me from the team page. Look at what's left.",
+  "— M".
+- [ ] Click "Reset game" and confirm. The three lines do not appear again.
+- [ ] The lines appear on every screen the game starts on (boot screen with
+  no save, lock screen, Desktop).
+
+### Diary clue
+
+- [ ] Solve Chapter 1 and open `mira_diary.txt`. The last line reads "They
+  took my name off the team page. vellum-labs/team", after the line about
+  `messages.db`.
+- [ ] The whole diary is readable without cutting off the last line at
+  1280x720.
+
+### Team page before Chapter 1
+
+- [ ] Start over (`localStorage.removeItem('hallowin.progress')`) and open
+  the team page. It shows "Vellum Labs", the heading "Our team", and four
+  cards: Daniel Corvin ("Senior Developer, creator of HalloWin"), Iris
+  Navarro ("QA Lead"), Tomas Reyes ("Sound Designer"), and a card with a
+  dashed placeholder avatar and only the word "Developer".
+- [ ] The footer says "Vellum Labs is part of the HalloWin story. All
+  characters are fictional."
+- [ ] View the page source. It contains
+  `<!-- removed 2025-11-01: Mira Hale, Lead Developer, creator of HalloWin -->`
+  and `<!-- she still exists. -->`, next to the blank card.
+- [ ] The page has no links. Nothing on it can be clicked.
+- [ ] All four avatars load (no broken image icons). DevTools > Network
+  shows no request to another site.
+- [ ] Same result with a save where the tutorial is done but Chapter 1 is
+  not.
+
+### Team page after Chapter 1
+
+- [ ] Finish Chapter 1 in the game (or use the snippet above), then open or
+  reload the team page. The blank card now shows Mira's avatar (the same
+  one as on the lock screen), the name "Mira Hale", and "Lead Developer,
+  creator of HalloWin". The card looks like the other three.
+- [ ] The change is there at once on load, with no animation.
+- [ ] Back in the game, "Reset game" and then reload the team page. The
+  card is blank again.
+
+### Team page with bad or blocked storage
+
+- [ ] Corrupt save (snippet above), reload the team page. The card stays
+  blank and the console shows no error.
+- [ ] Block site data (Chrome: Settings > Privacy and security > Site
+  settings > the site > Cookies and site data > Block), reload the team
+  page. The page still shows, the card stays blank, and the console shows
+  no error from `team.js`.
+- [ ] The team page never changes the save: compare
+  `localStorage.getItem('hallowin.progress')` before and after loading it.
+
+### Team page look and screen sizes
+
+| Check | 375x667 | 1280x720 | 1920x1080 |
+|---|---|---|---|
+| Cards wrap, none cut off or overlapping | [ ] | [ ] | [ ] |
+| Footer visible after scrolling, text not cut off | [ ] | [ ] | [ ] |
+
+- [ ] Text on the blank card ("Developer") is readable. `#6b6557` on
+  `#f0ece2` is about 4.9:1.
+- [ ] A screen reader reads each card as a list item: the name as a
+  heading, then the role. The blank card reads only "Developer" (its
+  placeholder image has empty alt text). After the restore it reads "Mira
+  Hale", then the role.
+
+### Deploy
+
+- [ ] After a push to `main`, the Pages site serves
+  `/vellum-labs/team.html` and `/vellum-labs/team`, with styles and
+  avatars.

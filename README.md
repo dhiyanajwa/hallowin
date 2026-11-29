@@ -1,8 +1,14 @@
-# HalloWin: Search History, The Last Login
+# Searching for the Developer That Doesn't Exist
 
 An educational horror game that teaches Python. Solve small Python
 problems to unlock a missing programmer's laptop and uncover what
-happened to her.
+happened to her. The game runs inside HalloWin, a fake desktop operating
+system in the browser.
+
+> **Fiction disclaimer:** This is a work of fiction. Mira Hale, Daniel
+> Corvin, Vellum Labs, and every other person, company, and event in the
+> game and on its team page are made up. Any resemblance to real people or
+> companies is a coincidence.
 
 Built for Kiroween 2026 (Costume Contest category) using Kiro.
 
@@ -76,6 +82,54 @@ Worker. There is no backend.
   notifications already shown). Version 1 and version 2 saves migrate
   automatically.
 
+### Full screen
+- A "Full screen: Off" button turns full screen on for the whole page. Press
+  it again ("Full screen: On") to leave full screen. The Esc key and the
+  browser's own controls also leave full screen, and the button updates.
+- The button sits next to the Calm Mode toggle and "Reset game" on the boot
+  screen, the lock screen, and in the Start menu footer. On the Desktop it is
+  also in the taskbar, next to the Calm Mode indicator.
+- Full screen stays on when the screen changes from boot to lock screen to
+  Desktop, and when the player confirms "Reset game".
+- Full screen is not saved across page loads. Browsers only allow full screen
+  after a click, so the game never turns it on by itself.
+- The button is hidden where the browser does not support full screen (for
+  example an iPhone browser, or the game embedded in a page that does not
+  allow it). If the browser refuses a request, the game announces "Full
+  screen is not available here." and the button stays off.
+- The button is a normal button: Tab reaches it, Enter and Space press it,
+  and a screen reader reads the name "Full screen" and whether it is pressed.
+  It is text only and changes with no animation.
+- Full screen does not change scares, Calm Mode, quest notifications, or
+  saved progress.
+
+## ARG
+
+The game has a small alternate reality game (ARG) layer: some clues lead
+outside the fake OS. Spoilers below.
+
+- **Console message.** When the game loads, three lines from "M" appear once
+  in the browser's developer console (`src/game/devConsole.js`). "Reset
+  game" does not repeat them.
+- **Diary clue.** The last line of `mira_diary.txt`, after Chapter 1, says
+  "They took my name off the team page. vellum-labs/team".
+- **Team page.** `vellum-labs/team.html` is the website of the fictional
+  studio Vellum Labs. It shows Daniel Corvin as "Senior Developer, creator
+  of HalloWin", two other staff, and a blank card that says only
+  "Developer". Viewing the page source shows a comment about who was
+  removed.
+- **Restore effect.** The team page reads the game's save from localStorage
+  (same key, same `deserializeProgress` logic as the game). Once Chapter 1 is
+  complete, the blank card shows Mira Hale again. The decision is a pure
+  function in `src/game/teamRestore.js`. Missing or corrupt storage leaves
+  the card blank. The page never writes to the save.
+- The team page is a plain static page with relative paths only, no
+  external links, and no social accounts. On GitHub Pages and Netlify,
+  `vellum-labs/team` opens `team.html`. A plain local server may need the
+  full name `vellum-labs/team.html`.
+- The team page has no scares and no animation, so Calm Mode has nothing to
+  turn off there.
+
 ## File map
 
 ```
@@ -85,10 +139,12 @@ src/
   os/
     boot.js               Boot screen
     lockscreen.js         Lock screen
-    controls.js           Calm Mode toggle and "Reset game"
+    controls.js           Calm Mode toggle, Full screen button, and "Reset game"
+    fullscreen.js         Full screen support check, requests, and button sync
     successTransition.js  Tutorial success: save, fade, mount the desktop
     desktop.js            Desktop shell: wallpaper, icons, file opening
-    taskbar.js            Taskbar, task buttons, clock, Calm Mode indicator
+    taskbar.js            Taskbar, task buttons, Full screen button, clock,
+                          Calm Mode indicator
     startMenu.js          Start menu
     windowManager.js      Window DOM: drag, resize, buttons, move mode
     windowModel.js        Pure window geometry, stacking, and focus
@@ -100,6 +156,8 @@ src/
     explorer.js           File Explorer and Recycle Bin view
     notes.js              Sticky note and Notes window
   game/
+    devConsole.js         ARG console message (logged once)
+    teamRestore.js        Pure team page restore decision (reads the save)
     unlockDialog.js       Shared "Access Denied" dialog shell
     puzzleDialog.js       Shared puzzle dialog
     puzzle.js             Pure output checker and puzzle validation
@@ -126,7 +184,12 @@ styles/
   unlockDialog.css, desktop.css, taskbar.css, startMenu.css,
   windows.css, explorer.css, puzzle.css
 assets/images/
-  hallowin-logo.svg, mira-avatar.svg, wallpaper.svg
+  hallowin-logo.svg, mira-avatar.svg, wallpaper.svg,
+  team-daniel.svg, team-iris.svg, team-tomas.svg, team-blank.svg
+vellum-labs/
+  team.html               Fictional studio team page (ARG)
+  team.css                Team page styles
+  team.js                 Restore effect: fills the blank card after Chapter 1
 tests/                    Unit and property tests (node --test, fast-check)
   quests.test.js                      Quest catalog examples
   quests.validate.property.test.js    Quest validation never throws, flags bad fields
@@ -177,6 +240,45 @@ tests/
 ```
 
 The five existing progress test files were updated for version 3.
+
+New for Full screen: `src/os/fullscreen.js` and the `.fullscreen-toggle` and
+`.taskbar__fullscreen` rules in `styles/controls.css` and
+`styles/taskbar.css`. `controls.js` and `taskbar.js` got small additive
+mounts. The boot screen, lock screen, and Start menu get the button through
+the shared controls, so they did not change. New tests:
+
+```
+tests/
+  fullscreen.test.js                      Button, labels, clicks, and listener release
+  fullscreen.support.property.test.js     Support check never throws, hides the button
+  fullscreen.sync.property.test.js        Every button matches the full screen state
+  fullscreen.request.property.test.js     One correct request per click, none while pending
+  fullscreen.reject.property.test.js      Failed requests end cleanly and announce once
+  fullscreen.static.test.js               No keydown, scares, progress, or localStorage
+  controls.fullscreen.test.js             Shared controls order, unmount, and Reset
+  taskbar.fullscreen.test.js              Taskbar tray order, destroy, and open Start menu
+  startMenu.fullscreen.test.js            One Full screen button in the Start menu footer
+  fakeFullscreen.js                       Fake full screen document (not a test file)
+```
+
+No existing test file changed.
+
+New for the ARG layer: `src/game/devConsole.js`, `src/game/teamRestore.js`,
+the `vellum-labs/` folder, and four team avatars. `chapter1.js` got one diary
+line, `main.js` one console call, `boot.js` the game title under the OS
+name, and the Pages workflow now also publishes `vellum-labs/`. New tests:
+
+```
+tests/
+  teamRestore.test.js                     Restore decision examples, storage reads only
+  teamRestore.property.test.js            Restored exactly after Chapter 1, corrupt data never throws
+  teamPage.test.js                        Restore effect on a fake team page
+  teamPage.static.test.js                 Team page comments, cards, footer, no links; title; deploy
+  devConsole.test.js                      Exact console lines, logged once
+  boot.title.test.js                      Game title under the HalloWin name on the boot screen
+```
+
+`tests/chapter1.test.js` got one new test for the final diary line.
 
 ## How to run
 
@@ -229,6 +331,9 @@ or branding are used anywhere in the game.
 Quest Notifications (Phase 3) add no sound or image files. They are text only
 and reuse the existing toast styling.
 
+The Full screen button adds no sound or image files. It is text only and
+reuses the existing control and taskbar button styling.
+
 ### Sounds
 - Success chime: synthesized in code with the Web Audio API
   (`src/game/chime.js`). Used for the tutorial and Chapter 1 unlocks. No
@@ -239,7 +344,11 @@ and reuse the existing toast styling.
 ### Images
 - HalloWin logo: self-made SVG (`assets/images/hallowin-logo.svg`). Made in
   Phase 1 and reused in the Start menu.
-- Mira's avatar: self-made SVG.
+- Mira's avatar: self-made SVG. Also used on the team page when her card
+  is restored.
+- Team page avatars: self-made SVGs (`assets/images/team-daniel.svg`,
+  `team-iris.svg`, `team-tomas.svg`, and the blank placeholder
+  `team-blank.svg`).
 - Desktop wallpaper: self-made original SVG artwork
   (`assets/images/wallpaper.svg`), with a CSS gradient fallback.
 

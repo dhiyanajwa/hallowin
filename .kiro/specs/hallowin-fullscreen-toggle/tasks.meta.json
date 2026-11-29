@@ -1,0 +1,400 @@
+{
+  "pbtResults": {
+    "1.4 Write property test in `tests/fullscreen.support.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1795930973459
+    },
+    "1.7 Write property test in `tests/fullscreen.sync.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1795930989422
+    },
+    "1.9 Write property test in `tests/fullscreen.reject.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1795930997264
+    },
+    "1.8 Write property test in `tests/fullscreen.request.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1795931079804
+    }
+  },
+  "executionHistory": {
+    "1.1 Create `src/os/fullscreen.js` with constants and support detection": [
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930412671
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930423549
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930581552
+      }
+    ],
+    "1.2 Create the test helper `tests/fakeFullscreen.js`": [
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930412807
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930424210
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930582070
+      }
+    ],
+    "1.3 Add `createFullscreenToggle`, buttons, rendering and listeners to `src/os/fullscreen.js`": [
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930412872
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930586841
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930716940
+      }
+    ],
+    "1.4 Write property test in `tests/fullscreen.support.property.test.js`": [
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930412937
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930870766
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931108358
+      }
+    ],
+    "1.5 Add activation, Pending_Request and error handling to `src/os/fullscreen.js`": [
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930412994
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930721761
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930864945
+      }
+    ],
+    "1.6 Write unit tests in `tests/fullscreen.test.js`": [
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930413051
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930872059
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931109366
+      }
+    ],
+    "1.7 Write property test in `tests/fullscreen.sync.property.test.js`": [
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930413104
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930873067
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931110393
+      }
+    ],
+    "1.8 Write property test in `tests/fullscreen.request.property.test.js`": [
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930413165
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930874056
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931111610
+      }
+    ],
+    "1.9 Write property test in `tests/fullscreen.reject.property.test.js`": [
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930413221
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930874468
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931112852
+      }
+    ],
+    "1.10 Write the static check in `tests/fullscreen.static.test.js`": [
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930413282
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931113566
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931207746
+      }
+    ],
+    "2. Checkpoint: Fullscreen_Toggle module": [
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930413337
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931213800
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931283415
+      }
+    ],
+    "3.1 Add the Fullscreen_Button to `src/os/controls.js`": [
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930413391
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931290534
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931393705
+      }
+    ],
+    "3.2 Add the Fullscreen_Button to the System_Tray in `src/os/taskbar.js`": [
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930413454
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931291538
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931394632
+      }
+    ],
+    "3.3 Add the styles in `styles/controls.css` and `styles/taskbar.css`": [
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930413538
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931292015
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931395474
+      }
+    ],
+    "3.4 Write tests in `tests/controls.fullscreen.test.js`": [
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930413599
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931401490
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931537152
+      }
+    ],
+    "3.5 Write tests in `tests/taskbar.fullscreen.test.js`": [
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930413661
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931402486
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931538363
+      }
+    ],
+    "3.6 Write tests in `tests/startMenu.fullscreen.test.js`": [
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930413722
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931403039
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931538938
+      }
+    ],
+    "4. Checkpoint: full suite": [
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930413783
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931544493
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931656981
+      }
+    ],
+    "5.1 Update `README.md`": [
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930413844
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931666928
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931847740
+      }
+    ],
+    "5.2 Update `docs/manual-qa.md`": [
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930413908
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931667434
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931847849
+      }
+    ],
+    "6. Final checkpoint": [
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795930413970
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931852634
+      },
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795932007094
+      }
+    ],
+    "1. Fullscreen_Toggle module": [
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931207837
+      }
+    ],
+    "3. Mount the Fullscreen_Button in the Shared_Controls and the System_Tray": [
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931539014
+      }
+    ],
+    "5. Documentation": [
+      {
+        "executionId": "d7cc75a5-4265-4780-b3e3-19a998708b84",
+        "chatSessionId": "sess_200baec6-0c88-4c3a-81b6-b90dd526bc2c",
+        "timestamp": 1795931847935
+      }
+    ]
+  }
+}

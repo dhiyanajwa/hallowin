@@ -3,8 +3,9 @@
 ## About
 - Educational horror game that teaches Python to beginners.
 - Runs in the browser as a fake Windows 11 style OS called "HalloWin".
-- Story: "Search History: The Last Login". The player opens locked files
-  by solving small Python problems.
+- Story: "Searching for the Developer That Doesn't Exist". The player opens
+  locked files by solving small Python problems. ARG clues lead to the
+  fictional Vellum Labs team page on the same site.
 
 ## Tech
 - Plain HTML, CSS, JavaScript. Pyodide runs the player's Python in the browser.

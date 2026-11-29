@@ -32,6 +32,13 @@
   font-size: 1.5rem;
   letter-spacing: 0.1em;
 }
+/* Game title under the OS name. The logo area gap is 2rem, so pull it closer. */
+.boot-subtitle {
+  margin: -1.5rem 0 0;
+  font-size: 1rem;
+  color: var(--text-muted);
+  text-align: center;
+}
 
 /* Spinner loading indicator */
 .boot-spinner {
