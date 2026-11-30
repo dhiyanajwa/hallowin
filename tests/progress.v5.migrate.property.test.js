@@ -46,9 +46,11 @@ const ADDED = {
     'chapter6Complete', 'chapter6HintLevel', 'endingChosen',
   ],
   6: ['shownThoughtIds'],
+  // v7: no new fields, the same fields as v6 (hallowin-python-notes R10.2).
+  7: [],
 };
 
-// Required fields for save version n (1 to 6).
+// Required fields for save version n (1 to 7).
 function requiredFor(n) {
   const out = [];
   for (let v = 1; v <= n; v += 1) out.push(...ADDED[v]);
@@ -66,12 +68,12 @@ function kindOk(kind, v) {
   return true;
 }
 
-// True when `v` is a valid version 1 to 6 save. Any throw means "not valid".
+// True when `v` is a valid version 1 to 7 save. Any throw means "not valid".
 function isValidSave(v) {
   try {
     if (typeof v !== 'object' || v === null || Array.isArray(v)) return false;
     const ver = v.version;
-    if (ver !== 1 && ver !== 2 && ver !== 3 && ver !== 4 && ver !== 5 && ver !== 6) return false;
+    if (ver !== 1 && ver !== 2 && ver !== 3 && ver !== 4 && ver !== 5 && ver !== 6 && ver !== 7) return false;
     return requiredFor(ver).every((k) => kindOk(KIND[k], v[k]));
   } catch {
     return false;
@@ -115,11 +117,11 @@ function checkCatchUp(input, out) {
   }
 }
 
-// Asserts `p` is valid version 6 Progress with keys exactly PROGRESS_KEYS, in order.
+// Asserts `p` is valid version 7 Progress with keys exactly PROGRESS_KEYS, in order.
 function assertValidV6(p) {
   assert.deepEqual([...PROGRESS_KEYS], V6_ORDER);
   assert.deepEqual(Object.keys(p), V6_ORDER);
-  assert.equal(p.version, 6);
+  assert.equal(p.version, 7);
   for (const key of V6_ORDER.slice(1)) {
     if (key === 'shownQuestIds' || key === 'shownThoughtIds') continue;
     assert.ok(kindOk(KIND[key], p[key]), `bad ${key}: ${String(p[key])}`);
@@ -134,7 +136,7 @@ function assertValidV6(p) {
   assert.equal(new Set(thoughtIds).size, thoughtIds.length, 'duplicate thought id kept');
 }
 
-// migrateProgress never throws, gives valid v6, and gives defaults for non-saves.
+// migrateProgress never throws, gives valid v7, and gives defaults for non-saves.
 function checkMigrate(input) {
   let out;
   assert.doesNotThrow(() => {
@@ -145,7 +147,7 @@ function checkMigrate(input) {
   checkCatchUp(input, out);
 }
 
-// deserializeProgress never throws, gives valid v6, and gives defaults for non-saves.
+// deserializeProgress never throws, gives valid v7, and gives defaults for non-saves.
 function checkDeserialize(str) {
   let out;
   assert.doesNotThrow(() => {
@@ -255,9 +257,9 @@ const namedBadEnding = fc
   .tuple(v6, fc.constantFrom('a', 'C', '', 0, false))
   .map(([save, value]) => ({ ...save, endingChosen: value }));
 
-// Valid v6 fields with version 7 or higher.
+// Valid v6 fields with version 8 or higher.
 const futureSave = fc
-  .tuple(v6, fc.oneof(fc.integer({ min: 7 }), fc.constantFrom(7, 8, 100, Number.MAX_SAFE_INTEGER)))
+  .tuple(v6, fc.oneof(fc.integer({ min: 8 }), fc.constantFrom(8, 100, Number.MAX_SAFE_INTEGER)))
   .map(([save, version]) => ({ ...save, version }));
 
 // Descriptor for a valid save where reading one required key (or anything, via Proxy) throws.
@@ -289,11 +291,11 @@ function buildThrowing({ save, key, proxy }) {
 
 // --- Properties ---------------------------------------------------------
 
-test('Property 2: fc.anything() migrates to valid v6, defaults when not a valid save', () => {
+test('Property 2: fc.anything() migrates to valid v7, defaults when not a valid save', () => {
   fc.assert(fc.property(fc.anything(), checkBoth), RUNS);
 });
 
-test('Property 2: arbitrary JSON and non-JSON strings deserialize to valid v6', () => {
+test('Property 2: arbitrary JSON and non-JSON strings deserialize to valid v7', () => {
   const str = fc.oneof(
     fc.json(),
     fc.string(),
@@ -303,7 +305,7 @@ test('Property 2: arbitrary JSON and non-JSON strings deserialize to valid v6', 
   fc.assert(fc.property(str, checkDeserialize), RUNS);
 });
 
-test('Property 2: valid v1 to v6 saves migrate to valid v6 with only known keys', () => {
+test('Property 2: valid v1 to v6 saves migrate to valid v7 with only known keys', () => {
   fc.assert(
     fc.property(validSave, (save) => {
       assert.ok(isValidSave(save));
@@ -336,7 +338,7 @@ test('Property 2: endingChosen "a", "C", "", 0, false gives defaults', () => {
   );
 });
 
-test('Property 2: version 7 or higher gives defaults', () => {
+test('Property 2: version 8 or higher gives defaults', () => {
   fc.assert(
     fc.property(futureSave, (save) => {
       assert.ok(!isValidSave(save));

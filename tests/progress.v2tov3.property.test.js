@@ -9,7 +9,7 @@ import {
   migrateProgress,
 } from '../src/game/progress.js';
 
-// Feature: hallowin-phase3-quest-notifications, Property 12: v2 to v3 migration keeps every field. For any valid version 2 object, migrateProgress returns the same field values with version: 6, default Chapter 2 to 6 fields and endingChosen, shownQuestIds: [], and shownThoughtIds equal to the Catch_Up_Ids of the save.
+// Feature: hallowin-phase3-quest-notifications, Property 12: v2 to v3 migration keeps every field. For any valid version 2 object, migrateProgress returns the same field values with version: 7, default Chapter 2 to 6 fields and endingChosen, shownQuestIds equal to the Note_Catch_Up_Ids, and shownThoughtIds equal to the Catch_Up_Ids of the save.
 // **Validates: Requirements 9.2, 12.2**
 
 // A valid Phase 2 save: every v2 field with a valid type and range.
@@ -63,11 +63,29 @@ const expectedCatchUp = (p) => {
   return CATCH_UP_TABLE.filter(([, holds]) => holds(p, level)).map(([id]) => id);
 };
 
-// Expected v6 result: same values, version 6, default Chapter 2 to 6 fields
-// and endingChosen, empty shownQuestIds, catch-up shownThoughtIds.
+// Independent oracle of the python-notes R2.1 Note_Unlock_Rule table,
+// as Note_Quest ids in Quest_Catalog order.
+const NOTE_TABLE = [
+  ['note-print', 0],
+  ['note-variables', 1],
+  ['note-slicing', 2],
+  ['note-lists', 3],
+  ['note-loops', 4],
+  ['note-if-else', 5],
+  ['note-functions', 6],
+];
+
+const expectedNoteCatchUp = (p) => {
+  if (p.tutorialComplete !== true) return [];
+  const level = chapterLevel(p);
+  return NOTE_TABLE.filter(([, min]) => level >= min).map(([id]) => id);
+};
+
+// Expected v7 result: same values, version 7, default Chapter 2 to 6 fields
+// and endingChosen, note catch-up shownQuestIds, catch-up shownThoughtIds.
 // Keys in PROGRESS_KEYS order.
-const expectedV6 = (v2) => ({
-  version: 6,
+const expectedV7 = (v2) => ({
+  version: 7,
   bootSeen: v2.bootSeen,
   stickyDismissed: v2.stickyDismissed,
   hintLevel: v2.hintLevel,
@@ -85,7 +103,7 @@ const expectedV6 = (v2) => ({
   chapter6Complete: false,
   chapter6HintLevel: 0,
   endingChosen: null,
-  shownQuestIds: [],
+  shownQuestIds: expectedNoteCatchUp(v2),
   shownThoughtIds: expectedCatchUp(v2),
   calmMode: v2.calmMode,
 });
@@ -110,10 +128,10 @@ const withSavedString = (raw, fn) => {
   }
 };
 
-test('Property 12: valid v2 migrates to v6 keeping every value, with shownQuestIds [] and catch-up shownThoughtIds', () => {
+test('Property 12: valid v2 migrates to v7 keeping every value, with note catch-up shownQuestIds and catch-up shownThoughtIds', () => {
   fc.assert(
     fc.property(v2Arb, (v2) => {
-      const expected = expectedV6(v2);
+      const expected = expectedV7(v2);
       const migrated = migrateProgress(v2);
       assert.deepEqual(migrated, expected);
       assert.deepEqual(Object.keys(migrated), [...PROGRESS_KEYS]);

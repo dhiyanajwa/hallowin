@@ -98,6 +98,13 @@ const CATALOG_ORDER = [
   "contacts-unlocked",
   "private-folder",
   ...NEW_IDS,
+  "note-print",
+  "note-variables",
+  "note-slicing",
+  "note-lists",
+  "note-loops",
+  "note-if-else",
+  "note-functions",
 ];
 
 // Same word lists as tests/quests.test.js and tests/quests.chapters.test.js, plus "notepad".
@@ -139,7 +146,7 @@ function ctx(progress) {
 
 // --- catalog entries (R15.1, R15.3, R15.4, R15.13) ---
 
-test("catalog keeps the full order with the seven entries appended", () => {
+test("catalog keeps the full order with the seven entries and the seven Note_Quests appended", () => {
   assert.deepEqual(QUEST_CATALOG.map((d) => d.id), CATALOG_ORDER);
   assert.deepEqual([...QUEST_IDS], CATALOG_ORDER);
   assert.equal(new Set(QUEST_IDS).size, QUEST_IDS.length);

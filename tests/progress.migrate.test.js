@@ -11,11 +11,11 @@ const v1Save = {
   calmMode: true,
 };
 
-test('real Phase 1 save migrates to v6 and keeps its values', () => {
+test('real Phase 1 save migrates to v7 and keeps its values', () => {
   const result = deserializeProgress(JSON.stringify(v1Save));
   assert.deepEqual(result, {
     ...v1Save,
-    version: 6,
+    version: 7,
     chapter1Complete: false,
     chapter1HintLevel: 0,
     chapter2Complete: false,
@@ -29,7 +29,7 @@ test('real Phase 1 save migrates to v6 and keeps its values', () => {
     chapter6Complete: false,
     chapter6HintLevel: 0,
     endingChosen: null,
-    shownQuestIds: [],
+    shownQuestIds: ['note-print'],
     shownThoughtIds: ['t-desktop'],
   });
   assert.equal(result.tutorialComplete, true);
@@ -50,7 +50,7 @@ test('valid v2 keeps only known fields', () => {
   const v2 = { ...v1Save, version: 2, chapter1Complete: true, chapter1HintLevel: 3 };
   assert.deepEqual(migrateProgress({ ...v2, extra: 1 }), {
     ...v2,
-    version: 6,
+    version: 7,
     chapter2Complete: false,
     chapter2HintLevel: 0,
     chapter3Complete: false,
@@ -62,7 +62,7 @@ test('valid v2 keeps only known fields', () => {
     chapter6Complete: false,
     chapter6HintLevel: 0,
     endingChosen: null,
-    shownQuestIds: [],
+    shownQuestIds: ['note-print', 'note-variables'],
     shownThoughtIds: ['t-desktop', 't-diary', 't-teamlink'],
   });
 });

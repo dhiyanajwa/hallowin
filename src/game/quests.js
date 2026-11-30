@@ -52,6 +52,17 @@ function endingIsA(progress) {
   }
 }
 
+// True only when tutorialComplete reads as exactly true. A throw counts as false.
+// Same rule as thoughts.js tutorialDone. Never throws.
+function tutorialDone(progress) {
+  if (progress === null || typeof progress !== "object") return false;
+  try {
+    return progress.tutorialComplete === true;
+  } catch {
+    return false;
+  }
+}
+
 // Relevance_Conditions by name. Each takes progress and returns a boolean.
 export const RELEVANCE = Object.freeze({
   chapter1Incomplete: (p) => !chapter1Done(p),
@@ -62,6 +73,14 @@ export const RELEVANCE = Object.freeze({
   chapter5Pending: (p) => chapterLevel(p) === 4, // Chapter 4 done, Chapter 5 not
   chapter6Pending: (p) => chapterLevel(p) === 5, // Chapter 5 done, Chapter 6 not
   evidencePending: (p) => chapterLevel(p) === 6 && !endingIsA(p), // all done, no Ending_A yet
+  // Note_Relevance: same Note_Unlock_Rule as pythonNotesCatalog.js noteStatus.
+  note1Unlocked: (p) => tutorialDone(p), // 01_print.txt
+  note2Unlocked: (p) => tutorialDone(p) && chapterLevel(p) >= 1, // 02_variables.txt
+  note3Unlocked: (p) => tutorialDone(p) && chapterLevel(p) >= 2, // 03_slicing.txt
+  note4Unlocked: (p) => tutorialDone(p) && chapterLevel(p) >= 3, // 04_lists.txt
+  note5Unlocked: (p) => tutorialDone(p) && chapterLevel(p) >= 4, // 05_loops.txt
+  note6Unlocked: (p) => tutorialDone(p) && chapterLevel(p) >= 5, // 06_if_else.txt
+  note7Unlocked: (p) => tutorialDone(p) && chapterLevel(p) === 6, // 07_functions.txt
 });
 
 // Freezes an object and every nested object.
@@ -214,9 +233,79 @@ export const QUEST_CATALOG = deepFreeze([
     action: { type: "openFile", fileId: "send_evidence.exe" },
     relevance: "evidencePending",
   },
+  // Python Notes: one "New note" toast after each reward (R9.1).
+  {
+    id: "note-print",
+    kind: "learn",
+    title: "New note: print()",
+    text: "Mira left a note about this.",
+    trigger: { type: "afterNotification", afterId: "find-diary" },
+    action: { type: "openFile", fileId: "01_print.txt" },
+    relevance: "note1Unlocked",
+  },
+  {
+    id: "note-variables",
+    kind: "learn",
+    title: "New note: variables",
+    text: "Mira left a note about this.",
+    trigger: { type: "afterNotification", afterId: "diary-unlocked" },
+    action: { type: "openFile", fileId: "02_variables.txt" },
+    relevance: "note2Unlocked",
+  },
+  {
+    id: "note-slicing",
+    kind: "learn",
+    title: "New note: slicing",
+    text: "Mira left a note about this.",
+    trigger: { type: "afterNotification", afterId: "messages-unlocked" },
+    action: { type: "openFile", fileId: "03_slicing.txt" },
+    relevance: "note3Unlocked",
+  },
+  {
+    id: "note-lists",
+    kind: "learn",
+    title: "New note: lists",
+    text: "Mira left a note about this.",
+    trigger: { type: "afterNotification", afterId: "contacts-unlocked" },
+    action: { type: "openFile", fileId: "04_lists.txt" },
+    relevance: "note4Unlocked",
+  },
+  {
+    id: "note-loops",
+    kind: "learn",
+    title: "New note: for loops",
+    text: "Mira left a note about this.",
+    trigger: { type: "afterNotification", afterId: "private-unlocked" },
+    action: { type: "openFile", fileId: "05_loops.txt" },
+    relevance: "note5Unlocked",
+  },
+  {
+    id: "note-if-else",
+    kind: "learn",
+    title: "New note: if and else",
+    text: "Mira left a note about this.",
+    trigger: { type: "afterNotification", afterId: "door-log-unlocked" },
+    action: { type: "openFile", fileId: "06_if_else.txt" },
+    relevance: "note6Unlocked",
+  },
+  {
+    id: "note-functions",
+    kind: "learn",
+    title: "New note: functions",
+    text: "Mira left a note about this.",
+    trigger: { type: "afterNotification", afterId: "trace-unlocked" },
+    action: { type: "openFile", fileId: "07_functions.txt" },
+    relevance: "note7Unlocked",
+  },
 ]);
 
 export const QUEST_IDS = Object.freeze(QUEST_CATALOG.map((def) => def.id));
+
+// The seven Note_Quest ids, in Quest_Catalog order (R9.5).
+export const NOTE_QUEST_IDS = Object.freeze([
+  "note-print", "note-variables", "note-slicing", "note-lists",
+  "note-loops", "note-if-else", "note-functions",
+]);
 
 // Returns the Quest_Definition for an id, or null.
 export function getQuest(id) {

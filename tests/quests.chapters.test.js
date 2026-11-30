@@ -133,6 +133,13 @@ const CATALOG_ORDER = [
   "countdown-ended",
   "trace-unlocked",
   "send-evidence",
+  "note-print",
+  "note-variables",
+  "note-slicing",
+  "note-lists",
+  "note-loops",
+  "note-if-else",
+  "note-functions",
 ];
 
 const NEW_IDS = ["messages-unlocked", "contacts-zip", "contacts-unlocked", "private-folder"];

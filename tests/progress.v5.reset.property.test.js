@@ -13,11 +13,11 @@ import { THOUGHT_IDS } from '../src/game/thoughts.js';
 
 const hintArb = fc.integer({ min: 0, max: 3 });
 
-// Any valid version 6 Progress, fields in PROGRESS_KEYS order.
+// Any valid version 7 Progress, fields in PROGRESS_KEYS order.
 // shownQuestIds and shownThoughtIds are shuffled subarrays of QUEST_IDS and
 // THOUGHT_IDS (catalog ids, no duplicates).
 const v6Arb = fc.record({
-  version: fc.constant(6),
+  version: fc.constant(7),
   bootSeen: fc.boolean(),
   stickyDismissed: fc.boolean(),
   hintLevel: hintArb,
@@ -64,11 +64,11 @@ const LEVEL_KEYS = [
 
 // Feature: hallowin-chapters-4-6-ending, Property 9: Reset keeps only Calm_Mode
 // **Validates: Requirements 16.12**
-test('Property 9: resetProgressObject(p) deep-equals defaultProgress(p.calmMode) for valid v6 Progress', () => {
-  assert.equal(PROGRESS_VERSION, 6);
+test('Property 9: resetProgressObject(p) deep-equals defaultProgress(p.calmMode) for valid v7 Progress', () => {
+  assert.equal(PROGRESS_VERSION, 7);
   fc.assert(
     fc.property(v6Arb, (p) => {
-      // The generated object is valid v6: migration keeps it unchanged.
+      // The generated object is valid v7: migration keeps it unchanged.
       assert.deepStrictEqual(migrateProgress(p), p);
       const before = structuredClone(p);
 
@@ -79,7 +79,7 @@ test('Property 9: resetProgressObject(p) deep-equals defaultProgress(p.calmMode)
       assert.deepEqual(Object.keys(out), [...PROGRESS_KEYS]);
 
       // Literal field checks (not only through defaultProgress).
-      assert.equal(out.version, 6);
+      assert.equal(out.version, 7);
       for (const key of FLAG_KEYS) assert.equal(out[key], false, key);
       for (const key of LEVEL_KEYS) assert.equal(out[key], 0, key);
       assert.equal(out.endingChosen, null);

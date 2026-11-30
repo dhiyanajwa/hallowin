@@ -363,7 +363,7 @@ test("no new file under assets/", () => {
   assert.deepEqual(added, []);
 });
 
-const EXISTING_APP_IDS = ["explorer", "notes", "recycle"];
+const EXISTING_APP_IDS = ["explorer", "notes", "recycle", "pythonNotes"];
 const EXISTING_START_FILES = ["note.txt", "mira_diary.txt", "messages.db", "contacts.zip"];
 
 test("the pinned apps, Desktop icons, and Start_Menu files are the existing ones", () => {

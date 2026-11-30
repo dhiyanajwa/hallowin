@@ -11,10 +11,10 @@ import { THOUGHT_IDS } from '../src/game/thoughts.js';
 
 const hintArb = fc.integer({ min: 0, max: 3 });
 
-// Any valid version 6 Progress, fields in PROGRESS_KEYS order.
+// Any valid current (version 7) Progress, fields in PROGRESS_KEYS order.
 // Shuffled subarrays hold catalog ids only, each once, so cleaning keeps them as they are.
 const v6Arb = fc.record({
-  version: fc.constant(6),
+  version: fc.constant(7),
   bootSeen: fc.boolean(),
   stickyDismissed: fc.boolean(),
   hintLevel: hintArb,
@@ -39,13 +39,13 @@ const v6Arb = fc.record({
 
 // Feature: hallowin-inner-thoughts, Property 6: Version 6 Progress round-trips
 // **Validates: Requirements 7.4, 7.8**
-test('Property 6: version 6 progress round-trips with no catch-up added', () => {
-  assert.equal(PROGRESS_VERSION, 6);
+test('Property 6: version 7 progress round-trips with no catch-up added', () => {
+  assert.equal(PROGRESS_VERSION, 7);
   fc.assert(
     fc.property(v6Arb, (p) => {
       const json = serializeProgress(p);
       const loaded = deserializeProgress(json);
-      // Loading a v6 save gives back the input, shownThoughtIds as stored (R7.4).
+      // Loading a v7 save gives back the input, shownThoughtIds as stored (R7.4).
       assert.deepEqual(loaded, p);
       // Serialize after deserialize after serialize equals serialize (R7.8).
       assert.equal(serializeProgress(loaded), json);

@@ -39,7 +39,7 @@ test(
   withDesktop((f) => {
     assert.equal(f.icons.length, DESKTOP_ICONS.length);
     f.icons[1].dispatch("click");
-    assert.deepEqual(selectedFlags(f), ["false", "true", "false"]);
+    assert.deepEqual(selectedFlags(f), ["false", "true", "false", "false"]);
     assert.equal(f.icons[1].tabIndex, 0);
     assert.equal(f.icons[0].tabIndex, -1);
     assert.deepEqual(Object.keys(f.desktop.wm.getState().windows), []);
@@ -70,19 +70,19 @@ test(
     const down = f.icons[0].dispatch("keydown", keyEvent("ArrowDown"));
     assert.equal(down.defaultPrevented, true);
     assert.equal(f.doc.activeElement, f.icons[1]);
-    assert.deepEqual(selectedFlags(f), ["false", "true", "false"]);
+    assert.deepEqual(selectedFlags(f), ["false", "true", "false", "false"]);
     assert.equal(f.icons[1].tabIndex, 0);
 
     f.icons[1].dispatch("keydown", keyEvent("End"));
-    assert.equal(f.doc.activeElement, f.icons[2]);
+    assert.equal(f.doc.activeElement, f.icons[3]);
     f.icons[2].dispatch("keydown", keyEvent("ArrowUp"));
     assert.equal(f.doc.activeElement, f.icons[1]);
 
     // The edge keeps the index and still prevents page scrolling.
-    f.icons[2].focus();
-    const edge = f.icons[2].dispatch("keydown", keyEvent("ArrowDown"));
+    f.icons[3].focus();
+    const edge = f.icons[3].dispatch("keydown", keyEvent("ArrowDown"));
     assert.equal(edge.defaultPrevented, true);
-    assert.equal(f.doc.activeElement, f.icons[2]);
+    assert.equal(f.doc.activeElement, f.icons[3]);
   })
 );
 

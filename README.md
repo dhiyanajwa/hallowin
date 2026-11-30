@@ -317,6 +317,102 @@ Worker. There is no backend.
   thoughts: the last diary line, a postscript in `note.txt`, and a fourth
   console line. See [ARG](#arg).
 
+### Python Notes
+- Python Notes is a fourth pinned app after File Explorer, Notes, and Recycle
+  Bin. It is the fourth Desktop icon, the fourth pinned Taskbar button, and
+  the fourth pinned app in the Start menu, each named "Python Notes" with a
+  small notebook icon drawn in code. The Start menu Recommended list keeps
+  its four files, and File Explorer keeps its nine files.
+- Opening the app shows the Python Notes folder window with Mira's seven
+  study notes, one row each, always in this order:
+
+  | Note | Title | Unlocks after |
+  |---|---|---|
+  | `01_print.txt` | print() shows text | the tutorial |
+  | `02_variables.txt` | Variables store values | Chapter 1 |
+  | `03_slicing.txt` | Strings and slicing | Chapter 2 |
+  | `04_lists.txt` | Lists and indexing | Chapter 3 |
+  | `05_loops.txt` | for loops | Chapter 4 |
+  | `06_if_else.txt` | if and else | Chapter 5 |
+  | `07_functions.txt` | Functions and return | Chapter 6 |
+
+  A note unlocks right when the puzzle that teaches its topic is solved, and
+  only when the tutorial and every earlier chapter are solved too, so notes
+  never unlock out of order. The notes are frozen plain data in
+  `src/game/pythonNotesCatalog.js`. They explain the concept with their own
+  examples and never contain a puzzle's starter code or answer.
+- An unlocked row shows the file name, the title, and "Unlocked". A locked
+  row shows a padlock, the file name, and "Solve a puzzle to unlock.", and
+  nothing else of the note. Opening a locked row shows the shared "Not
+  available yet" dialog with "<file name> is not available yet." and "Solve
+  a puzzle to unlock.". It starts no puzzle, and focus goes back to the row
+  when it closes. If a puzzle is solved while the folder is open, the row
+  turns unlocked in place without moving focus.
+- The folder works like File Explorer: one row in the Tab order, arrow keys,
+  Home, and End move the selection, a click selects, and Enter or a double
+  click opens. A screen reader reads the list as "Python Notes" and each row
+  as "<file name>, <title>, unlocked" or "<file name>, locked. Solve a puzzle
+  to unlock.".
+- A note window, titled with the file name, shows the title, a few lines of
+  explanation, the example code under "Example", what it prints under
+  "Output", a line that suggests a change to try, a short closing line from
+  Mira, and a "Try it" button. Code and output use a monospace font and keep
+  every space and line break. All text is plain text, with no links.
+- "Try it" opens the Scratchpad window with the note's example code in the
+  code box, an empty output area, and focus in the code box. If the
+  Scratchpad is already open, "Try it" focuses it, replaces the code, and
+  clears the output. Only one Scratchpad is open at a time, and closing it
+  throws its code and output away.
+- In the Scratchpad, "Run Code" or Ctrl+Enter runs the code as typed on the
+  same Python runner as the puzzles, with the same limits: 5 seconds per run
+  and 10,000 characters of output. Tab moves focus and never types a tab
+  character. While Python loads or runs, the button is disabled and the
+  status line says "Loading Python..." or "Running...". The output area shows
+  what the program printed, or "The program printed nothing.".
+- Problems show the same friendly messages as the puzzles: "The laptop is
+  resisting you." with the Python error (and the line number for a syntax
+  error), "The laptop is stuck in a loop. Try again." after 5 seconds, "The
+  laptop is overwhelmed. Try again." when the output is too long, and the
+  load error message with a "Try again" button that reloads Python.
+- The Scratchpad is free practice. It checks no answer, shows no hint, saves
+  no code or result, and changes no saved progress.
+- A finished run's output is announced once through the shared screen reader
+  live region, or "The program printed <n> lines." when it is longer than
+  500 characters. "Loading Python..." and "Python is ready." are announced
+  once each, "Running..." is not.
+- When a note unlocks, a quest notification tells the player: "New note:
+  print()", "New note: variables", "New note: slicing", "New note: lists",
+  "New note: for loops", "New note: if and else", and "New note: functions",
+  each with "Mira left a note about this.". It shows after the notifications
+  the same solve already shows ("New note: print()" after "New Quest: Find
+  Mira's diary"). Click it, or press Enter on it, to open the note. These
+  notifications follow every rule of the other quest notifications: one at a
+  time, once per save, and never while a dialog is open, while the player is
+  typing, while the wallpaper scare toast is visible, or while the tab is
+  hidden. If the page reloads before one has shown, it shows when the
+  Desktop opens. They never become the current quest, so the idle reminder
+  for the diary works as before.
+- Fresh-save fix: on the first tutorial finish the Desktop mounts before
+  `tutorialComplete` is saved, so its session copy still said "not solved".
+  The success transition now also tells the Desktop's session copy, right
+  after the save (and also when the save fails). "New note: print()" now
+  shows after "New Quest: Find Mira's diary" with no reload, and
+  `01_print.txt` shows as unlocked.
+- Python Notes has no scares, no sound, and no animation. It requests no
+  scare and works the same with Calm Mode on or off. In Calm Mode and with
+  reduced motion its windows and rows show and hide with no animation or
+  transition. The "New note" notifications are help, not scares, so they
+  also show in Calm Mode, with the existing notification behavior.
+- Every Python Notes window moves, resizes, minimizes, maximizes, and closes
+  like the other Notes windows, has one Taskbar button, and opens fully
+  inside the screen from 1280x720 to 1920x1080. Python Notes windows do not
+  open while a dialog is open. "Reset game" closes them.
+- Saved progress moved to version 7 with no new field. Version 1 to 6 saves
+  migrate automatically. Notes that an older save already unlocked are
+  recorded as shown in `shownQuestIds`, so no flood of "New note"
+  notifications appears after the update. "Reset game" locks every note
+  again, so each "New note" notification can show again.
+
 ## ARG
 
 The game has a small alternate reality game (ARG) layer: some clues lead
@@ -378,13 +474,14 @@ src/
     lockscreen.js         Lock screen
     controls.js           Calm Mode toggle, Full screen button, and "Reset game"
     fullscreen.js         Full screen support check, requests, and button sync
-    successTransition.js  Tutorial success: save, fade, mount the desktop
+    successTransition.js  Tutorial success: save, fade, mount the desktop,
+                          update the Desktop's session copy
     desktop.js            Desktop shell: wallpaper, icons, file opening,
-                          Countdown owner, the ending flows, and the
-                          thoughts.txt window
+                          Countdown owner, the ending flows, the
+                          thoughts.txt window, and the Python Notes windows
     taskbar.js            Taskbar, task buttons, Full screen button, clock,
                           Calm Mode indicator, Countdown slot
-    startMenu.js          Start menu
+    startMenu.js          Start menu, pinned apps, and the Python Notes icon
     windowManager.js      Window DOM: drag, resize, buttons, move mode
     windowModel.js        Pure window geometry, stacking, and focus
     iconGrid.js           Pure arrow-key navigation for icon grids and lists
@@ -400,6 +497,8 @@ src/
     notes.js              Sticky note, Notes window (with the italic thought
                           style for thoughts.txt), and messages.db window
     contacts.js           contacts.zip window (contact cards)
+    pythonNotes.js        Python Notes folder window and note windows
+    pythonEditor.js       Scratchpad (runs code, checks and saves nothing)
   game/
     devConsole.js         ARG console message (logged once)
     teamRestore.js        Pure team page restore decision (reads the save)
@@ -410,8 +509,10 @@ src/
     files.js              Pure file catalog, chapter chain, status, open routing,
                           "Solve ... first." lines, and the File Explorer list
                           with thoughts.txt
-    progress.js           Saved progress (version 6), migration of versions 1
-                          to 5 with thought catch-up, and merged saves
+    progress.js           Saved progress (version 7), migration of versions 1
+                          to 6 with thought and note catch-up, and merged saves
+    pythonNotesCatalog.js Pure catalog of the seven Python Notes and their
+                          unlock rule
     countdown.js          Pure Countdown model: remaining time, pauses, MM:SS
     ending.js             Pure ending state machine and ending texts
     quests.js             Pure quest catalog and quest validation
@@ -440,7 +541,7 @@ styles/
   a11y.css, boot.css, lockscreen.css, controls.css, notes.css,
   unlockDialog.css, desktop.css, taskbar.css, startMenu.css,
   windows.css, explorer.css, contacts.css, puzzle.css, endings.css,
-  thoughts.css
+  thoughts.css, pythonNotes.css
 assets/images/
   hallowin-logo.svg, mira-avatar.svg, wallpaper.svg,
   team-daniel.svg, team-iris.svg, team-tomas.svg, team-blank.svg
@@ -459,6 +560,7 @@ tests/                    Unit and property tests (node --test, fast-check)
   progress.v4.test.js                 Version 4 defaults, key order, migration, Reset
   progress.v5.test.js                 Version 5 defaults, key order, migration, merge, Reset
   progress.v6.test.js                 Version 6 defaults, key order, shown thoughts, Reset
+  progress.v7.test.js                 Version 7 note catch-up, current-version check, Reset
   questSim.js             Quest engine test harness (not a test file)
   thoughtSim.js           Thought engine and bubble test harness (not a test file)
 docs/manual-qa.md         Manual QA checklist
@@ -713,6 +815,85 @@ These existing tests were edited, each only for its reason:
 
 No other existing test file changed.
 
+New for Python Notes: `src/game/pythonNotesCatalog.js` (imports nothing),
+`src/apps/pythonNotes.js` (the folder window and note windows),
+`src/apps/pythonEditor.js` (the Scratchpad), and `styles/pythonNotes.css`.
+The two app files never import `scares.js`, `puzzle.js`,
+`answerChecker.js`, or `progress.js`, and never touch localStorage. Changed
+files:
+
+- `src/game/quests.js`: the seven "New note" quests and their seven
+  relevance rules, appended at the end, and the frozen list
+  `NOTE_QUEST_IDS`. It still imports nothing.
+- `src/game/progress.js`: version 7, the note catch-up for version 1 to 6
+  saves, and `isCurrentProgress`. It still imports only `quests.js` and
+  `thoughts.js`.
+- `src/os/desktop.js`: the Python Notes app, note file names in `openFile`,
+  the Scratchpad on the shared Python runner, `markTutorialComplete` (sets
+  `tutorialComplete` in the session copy only, saves nothing), and
+  `PYTHON_NOTES_WINDOW_SIZES`.
+- `src/os/successTransition.js`: calls the Desktop's `markTutorialComplete`
+  after the save attempt, so the fresh-save "New note: print()"
+  notification shows without a reload. It is still the only writer of
+  `tutorialComplete`.
+- `src/os/startMenu.js`: the fourth pinned app and its inline SVG icon.
+- `src/os/taskbar.js`: an `svgIcon` slot for pinned app buttons.
+- `styles/main.css`: the `@import` of `pythonNotes.css`.
+
+`main.js`, `questEngine.js`, `questNotifier.js`, `files.js`, the thought
+modules, and the `vellum-labs/` and `assets/` folders did not change. New
+tests:
+
+```
+tests/
+  pythonNotes.catalog.test.js                       Exact notes, order, unlock chapters, line limits, freezing, lookup
+  pythonNotes.content.test.js                       No puzzle code or answers, brand, dark, or threat words, links, "F12", or "console"
+  pythonNotes.output.test.js                        Example output equals a JavaScript model of each example
+  pythonNotes.status.property.test.js               Note status matches the unlock rule and never throws
+  pythonNotes.prefix.property.test.js               Unlocked notes form a prefix of the catalog order
+  pythonNotes.relevance.property.test.js            Each "New note" relevance rule matches its note's status
+  pythonNotes.quests.test.js                        "New note" quests: definitions, order, once per save, catch-up, action
+  pythonNotes.folder.test.js                        Folder rows, locked rows, keyboard, dialog, focus return, live update
+  pythonNotes.window.test.js                        Note window parts, monospace text, name, and "Try it"
+  pythonNotes.scratchpad.test.js                    Scratchpad runs, keys, statuses, messages, stale results, announcements
+  pythonNotes.scratchpad.property.test.js           Scratchpad passes the exact code once and ignores stale results
+  pythonNotes.scratchpad.static.test.js             No answer checks, scares, storage, worker, or forbidden imports
+  pythonNotes.apps.test.js                          Four pinned apps, icon, Recommended list, open and focus
+  pythonNotes.openFile.test.js                      openFile for note file names, other ids unchanged
+  pythonNotes.dialogGuard.test.js                   No Python Notes window or code change while a dialog is open
+  pythonNotes.wiring.test.js                        Hooks, throwing renderers, destroy, Reset, window operations, Calm Mode
+  pythonNotes.styles.test.js                        Font sizes, system fonts, contrast, focus ring, motion guards, import
+  pythonNotes.layout.test.js                        Windows open inside the screen from 1280x720 to 1920x1080
+  pythonNotes.tutorialFlow.test.js                  Fresh tutorial finish shows "New note: print()" with no reload
+  pythonNotes.markTutorialComplete.property.test.js markTutorialComplete changes only tutorialComplete in the session copy
+  progress.v7.test.js                               Version 7 note catch-up, current-version check, Reset, team page
+  progress.v7.migrate.property.test.js              Migration keeps every field, catches up notes, never floods
+  progress.v7.roundtrip.property.test.js            Version 7 progress round-trips
+```
+
+These existing tests were edited, each only for its reason:
+
+- The seven "New note" quests (and fifteen relevance keys) appended to the
+  quest catalog: `quests.test.js`, `quests.chapters.test.js`,
+  `quests.late.test.js`, and `quests.relevanceChain.property.test.js`.
+- Version 7 (version number, version 6 saves counted as older saves, note
+  catch-up ids in expected migration results, and newer-version example
+  `8`): `progress.migrate.property.test.js`, `progress.migrate.test.js`,
+  `progress.v1.property.test.js`, `progress.v2tov3.property.test.js`,
+  `progress.v3.test.js`, `progress.v4.legacy.property.test.js`,
+  `progress.v4.migrate.property.test.js`, `progress.v4.reset.property.test.js`,
+  `progress.v4.roundtrip.property.test.js`, `progress.v4.test.js`,
+  `progress.v5.legacy.property.test.js`, `progress.v5.migrate.property.test.js`,
+  `progress.v5.reset.property.test.js`, `progress.v5.roundtrip.property.test.js`,
+  `progress.v5.test.js`, `progress.v6.migrate.property.test.js`,
+  `progress.v6.roundtrip.property.test.js`, `progress.v6.test.js`, and
+  `thoughts.catchUp.test.js` (only its version check).
+- The fourth pinned app: `late.static.test.js` (pinned app list),
+  `thoughts.wiring.test.js` (`EXISTING_APP_IDS`), and `desktop.test.js`
+  (a fourth Desktop icon in the selection and arrow key tests).
+
+No other existing test file changed.
+
 ## How to run
 
 Serve the repository root with any local static server, then open the printed
@@ -782,6 +963,13 @@ reuse the success chime. The team page reuses Mira's existing avatar.
 The inner thoughts add no sound, image, or font files. The thought bubble
 and the `thoughts.txt` Notes window are text only, use the system font
 stack, and play no sound.
+
+Python Notes adds no sound, image, or font file. Its notebook icon and the
+padlock on locked rows are original inline SVGs drawn in code
+(`src/os/startMenu.js` and `src/apps/pythonNotes.js`), with no logo of any
+company or of the Python language. The folder, note, and Scratchpad windows
+are text only, use system font stacks (a system monospace stack for code),
+and play no sound.
 
 ### Sounds
 - Success chime: synthesized in code with the Web Audio API

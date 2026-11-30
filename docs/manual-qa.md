@@ -4,8 +4,8 @@ This checklist covers what the automated tests cannot: real pointer input,
 focus order, animation, sound, Pyodide output, and screen size. Phase 1,
 Phase 2, Phase 3 (Quest Notifications, section 19), the Full Screen
 button (section 20), the ARG layer (section 21), Chapters 2 and 3
-(section 22), Chapters 4 to 6 and the endings (section 23), and the
-inner thoughts (section 24) are covered.
+(section 22), Chapters 4 to 6 and the endings (section 23), the
+inner thoughts (section 24), and Python Notes (section 25) are covered.
 
 ## How to run
 
@@ -108,14 +108,18 @@ Start each part from a clean save unless the item says otherwise.
 
 ## 3. Desktop icons
 
-- [ ] Icons for File Explorer, Notes, and Recycle Bin sit in a column at the
-  top left (top to bottom, then left to right).
+- [ ] Four icons sit in a column at the top left (top to bottom, then left
+  to right): File Explorer, Notes, Recycle Bin, and Python Notes, in that
+  order. The Python Notes icon is a small notebook drawn in code (an inline
+  `svg` element, no `img`).
 - [ ] Single click on an icon selects it and clears any other selection.
 - [ ] Click on empty wallpaper. The selection clears.
 - [ ] Double click File Explorer. A "File Explorer" window opens.
 - [ ] Double click Notes. A "Notes" window opens with "Nothing here yet."
 - [ ] Double click Recycle Bin. A "Recycle Bin" window opens with "Recycle Bin
   is empty."
+- [ ] Double click Python Notes. A "Python Notes" window opens with the
+  seven note rows (section 25).
 - [ ] Double click an icon whose window is already open (or minimized). The
   existing window is restored and focused. No second window opens.
 - [ ] Tab reaches the icon grid as one stop. Up and Down move the selection
@@ -125,8 +129,11 @@ Start each part from a clean save unless the item says otherwise.
 
 ## 4. Taskbar and System_Tray
 
-- [ ] The taskbar sits at the bottom. The Start_Button and app buttons are
-  centered.
+- [ ] The taskbar sits at the bottom. The Start_Button and the four pinned
+  app buttons are centered. The pinned buttons are File Explorer, Notes,
+  Recycle Bin, and Python Notes, in that order, each with its accessible
+  name. Activating one opens its app, or focuses its window when it is
+  already open.
 - [ ] Each open window has one Task_Button with its title. The focused
   window's button looks active.
 - [ ] Click the active Task_Button. The window minimizes. Click it again. The
@@ -143,8 +150,9 @@ Start each part from a clean save unless the item says otherwise.
 
 - [ ] Activate the Start_Button. The menu opens above the taskbar with rounded
   corners. Activate it again. The menu closes.
-- [ ] The menu shows "Pinned" (File Explorer, Notes, Recycle Bin) and
-  "Recommended" (`note.txt`, `mira_diary.txt`, `messages.db`, `contacts.zip`).
+- [ ] The menu shows "Pinned" (File Explorer, Notes, Recycle Bin, Python
+  Notes, in that order) and "Recommended" (`note.txt`, `mira_diary.txt`,
+  `messages.db`, `contacts.zip`).
 - [ ] Before Chapter 1, `mira_diary.txt` shows a padlock and "Locked".
   `messages.db` and `contacts.zip` show a padlock and "Not available yet".
   `note.txt` shows a file icon and "Unlocked".
@@ -321,8 +329,9 @@ Open `mira_diary.txt` from File Explorer.
 
 - [ ] After Chapter 1, reload. The Desktop shows and `mira_diary.txt` is
   still unlocked. No windows are reopened (open windows are not saved).
-- [ ] `localStorage.getItem('hallowin.progress')` shows `"version":6` and
-  `"chapter1Complete":true`, with keys in this order: `version`, `bootSeen`,
+- [ ] `localStorage.getItem('hallowin.progress')` shows `"version":7` and
+  `"chapter1Complete":true`, with keys in this order (version 7 adds no
+  key): `version`, `bootSeen`,
   `stickyDismissed`, `hintLevel`, `tutorialComplete`, `chapter1Complete`,
   `chapter1HintLevel`, `chapter2Complete`, `chapter2HintLevel`,
   `chapter3Complete`, `chapter3HintLevel`, `chapter4Complete`,
@@ -342,21 +351,26 @@ Open `mira_diary.txt` from File Explorer.
   ```
   The Desktop shows directly. Calm Mode is off. `mira_diary.txt` is locked.
 - [ ] Open `mira_diary.txt` and click Hint once. The save now has
-  `"version":6`, `"hintLevel":2`, `"chapter1Complete":false`,
+  `"version":7`, `"hintLevel":2`, `"chapter1Complete":false`,
   `"chapter1HintLevel":1`, the four Chapter 2 and 3 fields at their
   defaults (`false`, `0`, `false`, `0`), the six Chapter 4 to 6 fields at
   their defaults (`false`, `0`, `false`, `0`, `false`, `0`),
   `"endingChosen":null`,
-  `"shownQuestIds":["find-diary"]` (plus
-  `"learn-print"` if that quest notification was shown), and
+  `"shownQuestIds":["note-print","find-diary"]` (plus
+  `"learn-print"` if that quest notification was shown; `note-print` is
+  the note catch-up for a finished tutorial, so no "New note: print()"
+  toast shows), and
   `"shownThoughtIds":["t-desktop"]` (the catch-up for a finished
   tutorial; no thought bubble shows for it). (The migration
   happens in memory; the stored value changes on the next save, which is
   the first quest notification shown after the reload.)
 - [ ] Corrupt save: `localStorage.setItem('hallowin.progress', '{oops');
   location.reload();`. The game starts at the boot screen with no error.
-- [ ] Newer version: set `{"version":7}` the same way and reload. The game
+- [ ] Newer version: set `{"version":8}` the same way and reload. The game
   starts at the boot screen with no error.
+- [ ] Version 6 saves (the paste-in saves of sections 21 to 24) still load.
+  They migrate to version 7 in memory, and the notes they already unlocked
+  are recorded as shown (section 25, "Version 6 save migration").
 
 ### Storage blocked (optional)
 
@@ -463,8 +477,8 @@ Unplug or ignore the mouse. Start from a clean save.
 
 Use NVDA, VoiceOver, or another screen reader.
 
-- [ ] Icons are read as "File Explorer", "Notes", and "Recycle Bin", with
-  their selected state.
+- [ ] Icons are read as "File Explorer", "Notes", "Recycle Bin", and "Python
+  Notes", with their selected state.
 - [ ] Taskbar buttons, the Start_Button ("Start"), and window buttons
   ("Minimize", "Maximize", "Close") have names.
 - [ ] Window open, close, minimize, and maximize are announced.
@@ -517,8 +531,10 @@ item says otherwise.
 - [ ] `learn-print`: double click File Explorer (with the mouse). A quest
   notification shows "Learn: print() shows text" and "Fill in the blank to
   unlock the file.".
-- [ ] `learn-print` only for File Explorer: on a fresh run, open Notes and
-  Recycle Bin first. No quest notification appears for them. Restoring or
+- [ ] `learn-print` only for File Explorer: on a fresh run, let "New Quest:
+  Find Mira's diary" and then "New note: print()" (section 25) close, then
+  open Notes, Recycle Bin, and Python Notes first. No quest notification
+  appears for them. Restoring or
   focusing an already open File Explorer window does not show it either.
 - [ ] `diary-unlocked`: turn Calm Mode on (so the Wallpaper_Scare does not
   replace it), solve Chapter 1 with the mouse. Right after the dialog closes
@@ -553,9 +569,13 @@ item says otherwise.
 
 - [ ] While "New Quest: Find Mira's diary" is visible, double click File
   Explorer. The Explorer window opens, but "Learn: print() shows text" does
-  not appear yet. It shows within half a second after the first one closes.
+  not appear yet. After the first one closes, "New note: print()" shows
+  within half a second (it was queued directly after `find-diary`, section
+  25). "Learn: print() shows text" shows within half a second after that
+  one closes.
 - [ ] After the Chapter 1 solve (Calm Mode on), the order is `diary-unlocked`,
-  then `messages-db`. Only one quest notification is visible at any time.
+  then `messages-db`, then `note-variables` ("New note: variables"). Only
+  one quest notification is visible at any time.
 
 ### Auto-dismiss
 
@@ -593,8 +613,8 @@ item says otherwise.
 
 ### Holding while typing or in a dialog
 
-- [ ] Typing hold: on a fresh run, close "New Quest: Find Mira's diary". Tab
-  to the icon grid, arrow to File Explorer, and press Enter. Then keep
+- [ ] Typing hold: on a fresh run, close "New Quest: Find Mira's diary" and
+  then "New note: print()" with the mouse. Tab to the icon grid, arrow to File Explorer, and press Enter. Then keep
   pressing an arrow key in the Explorer list about once a second for 10
   seconds. "Learn: print() shows text" does not appear while you keep
   pressing keys. It appears about 3 seconds after your last key press.
@@ -603,8 +623,8 @@ item says otherwise.
   `mira_diary.txt` in it. The Access Denied dialog opens and the visible
   quest notification closes at the same moment. No quest notification
   appears while the dialog is open, even after 20 seconds.
-- [ ] Click Cancel with the mouse. "Learn: print() shows text" appears within
-  half a second.
+- [ ] Click Cancel with the mouse. "New note: print()" appears within half a
+  second, and "Learn: print() shows text" follows after it closes.
 - [ ] Repeat the dialog hold with the "Not available yet" dialog (double
   click `messages.db` instead of `mira_diary.txt`; before Chapter 1 it
   also shows "Solve mira_diary.txt first."). It holds the same way.
@@ -643,9 +663,9 @@ The reminder shows only once per save, so Reset before each item. The
 count only runs while no dialog is open, no quest notification is visible
 or queued, and the tab is visible.
 
-- [ ] On a fresh run, let "New Quest: Find Mira's diary" close by itself (or
-  close it with the mouse). Then do nothing (no clicks, keys, or scrolling)
-  for 60 seconds. A quest notification shows "Still looking for Mira's
+- [ ] On a fresh run, let "New Quest: Find Mira's diary" and then "New note:
+  print()" close by themselves (or close them with the mouse). Then do
+  nothing (no clicks, keys, or scrolling) for 60 seconds. A quest notification shows "Still looking for Mira's
   diary?" and "Open File Explorer, then open mira_diary.txt.".
 - [ ] Click its body. File Explorer opens or is focused.
 - [ ] Activity restarts the count: after 40 idle seconds, click the
@@ -678,9 +698,10 @@ or queued, and the tab is visible.
     calmMode: false };
   import('./src/game/progress.js').then((m) => console.log(m.migrateProgress(v2)));
   ```
-  The result has `version: 6`, every value from `v2`, `shownQuestIds: []`,
-  the four Chapter 2 and 3 fields at their defaults, the six Chapter 4
-  to 6 fields and `endingChosen: null` at their defaults, and
+  The result has `version: 7`, every value from `v2`,
+  `shownQuestIds: ['note-print']` (the note catch-up for a finished
+  tutorial), the four Chapter 2 and 3 fields at their defaults, the six
+  Chapter 4 to 6 fields and `endingChosen: null` at their defaults, and
   `shownThoughtIds: ['t-desktop']`, in the key order of section 11.
 - [ ] Store the same save and reload:
   ```js
@@ -689,11 +710,11 @@ or queued, and the tab is visible.
   ```
   The Desktop shows directly, Calm Mode is off, and `mira_diary.txt` is
   locked. "New Quest: Find Mira's diary" shows, and no thought bubble
-  shows. The save now has
-  `"version":6`, the same values as `v2`, the four Chapter 2 and 3 fields
+  and no "New note: print()" toast shows. The save now has
+  `"version":7`, the same values as `v2`, the four Chapter 2 and 3 fields
   and the seven Chapter 4 to 6 and ending fields at their defaults,
-  `"shownQuestIds":["find-diary"]`
-  (the id of the notification that just showed), and
+  `"shownQuestIds":["note-print","find-diary"]`
+  (the note catch-up, then the id of the notification that just showed), and
   `"shownThoughtIds":["t-desktop"]`.
 
 ### Reset
@@ -831,7 +852,7 @@ agree.
   does not try to enter full screen by itself (no console error, no browser
   prompt).
 - [ ] `localStorage.getItem('hallowin.progress')` has no new key for full
-  screen, before and after using the button (still `"version":6`).
+  screen, before and after using the button (still `"version":7`).
 
 ### Not supported or blocked
 
@@ -1106,7 +1127,9 @@ Chapter 2 unlocks `messages.db` (string slicing). Chapter 3 unlocks
   id.
 - Paste-in saves (version 6, keys in the order of section 11). The object
   inside `JSON.stringify` is valid JSON. Paste one in the console, then the
-  page reloads. `shownThoughtIds` lists the thoughts of the chapters already
+  page reloads. Each one migrates to version 7 on load and records the
+  notes it already unlocked as shown, so no "New note" toast shows on load
+  (section 25). `shownThoughtIds` lists the thoughts of the chapters already
   done, so no thought bubble shows on load. A thought bubble does show at
   the bottom center after each solve in this section (section 24); it does
   not change these checks.
@@ -1352,11 +1375,12 @@ replace any notification. Use the mouse.
   notification shows "Quest complete: messages.db" and "Read the
   late-night messages.".
 - [ ] After it closes, "New Quest: contacts.zip" and "Find the contact who
-  never replied." show within half a second.
+  never replied." show within half a second. After that one closes, "New
+  note: slicing" follows (section 25).
 - [ ] Solve Chapter 3. Right after the "contacts.zip" window opens, "Quest
   complete: contacts.zip" and "See who is on Mira's list." show. After it
   closes, "New Quest: Private/" and "Join the path pieces with a for
-  loop." show within half a second.
+  loop." show within half a second, then "New note: lists".
 - [ ] Only one quest notification is visible at any time, and each one
   shows only once (reopening `messages.db` or `contacts.zip` shows nothing).
 - [ ] Actions, by clicking the body (repeat each with Tab to the body and
@@ -1410,7 +1434,9 @@ replace any notification. Use the mouse.
     calmMode: false };
   import('./src/game/progress.js').then((m) => console.log(m.migrateProgress(v3)));
   ```
-  The result has `version: 6`, every value from `v3`,
+  The result has `version: 7`, every value from `v3` (with
+  `'note-print', 'note-variables'` appended to `shownQuestIds`, the note
+  catch-up for Chapter 1),
   `chapter2Complete: false`, `chapter2HintLevel: 0`,
   `chapter3Complete: false`, `chapter3HintLevel: 0`, the six Chapter 4 to
   6 fields at `false` and `0`, `endingChosen: null`, and
@@ -1425,14 +1451,14 @@ replace any notification. Use the mouse.
   is locked, and `contacts.zip` is not available yet. No quest notification
   and no thought bubble shows.
 - [ ] Open `messages.db` and click Hint once. The save now has
-  `"version":6`, `"hintLevel":3`, `"chapter1Complete":true`,
+  `"version":7`, `"hintLevel":3`, `"chapter1Complete":true`,
   `"chapter1HintLevel":2`, `"chapter2Complete":false`,
   `"chapter2HintLevel":1`, `"chapter3Complete":false`,
   `"chapter3HintLevel":0`, `"chapter4Complete":false`,
   `"chapter4HintLevel":0`, `"chapter5Complete":false`,
   `"chapter5HintLevel":0`, `"chapter6Complete":false`,
   `"chapter6HintLevel":0`, `"endingChosen":null`, the same
-  `shownQuestIds`,
+  `shownQuestIds` followed by `"note-print","note-variables"`,
   `"shownThoughtIds":["t-desktop","t-diary","t-teamlink"]`, and
   `"calmMode":false`, in that key order.
 - [ ] Repeat with `shownQuestIds: ['find-diary', 'learn-print',
@@ -1551,9 +1577,11 @@ only. The Start_Menu Recommended list does not change.
 - Paste-in saves (version 6, keys in the order of section 11). The object
   inside `JSON.stringify` is valid JSON. Paste one in the console, then the
   page reloads. Save C3 (Chapter 3 done, `private-folder` not shown yet) is
-  in section 22. As there, `shownThoughtIds` lists the thoughts of the
-  chapters already done, so no thought bubble shows on load. The thought
-  bubbles after each solve are checked in section 24.
+  in section 22. As there, each save migrates to version 7 on load with
+  its unlocked notes recorded as shown (section 25), and
+  `shownThoughtIds` lists the thoughts of the chapters already done, so no
+  thought bubble shows on load. The thought bubbles after each solve are
+  checked in section 24.
 - Save C4, Chapter 4 done, `door-log` not shown yet:
   ```js
   localStorage.setItem('hallowin.progress', JSON.stringify({
@@ -1699,8 +1727,10 @@ only. The Start_Menu Recommended list does not change.
 
 - [ ] `send_evidence.exe` never shows "locked" (it has no puzzle).
 - [ ] With every save, the Start_Menu Recommended list still shows exactly
-  `note.txt`, `mira_diary.txt`, `messages.db`, and `contacts.zip`. No new
-  Desktop icon or Taskbar app appears.
+  `note.txt`, `mira_diary.txt`, `messages.db`, and `contacts.zip`. The
+  Desktop icons, the Taskbar pinned app buttons, and the Start_Menu
+  Pinned list are still the four Pinned_Apps (File Explorer, Notes,
+  Recycle Bin, Python Notes). No chapter file adds an icon or app.
 
 ### Chapter 4 puzzle (Private/)
 
@@ -2111,15 +2141,18 @@ replace any notification. Use the mouse.
 - [ ] Solve Chapter 4. Right after the "Private/" window opens, "Quest
   complete: Private/" and "Look at the design file's details." show. After
   it closes, "New Quest: door_log.csv" and "Find the entry that needs an
-  alert." show within half a second.
+  alert." show within half a second, then "New note: for loops" (section
+  25).
 - [ ] Solve Chapter 5. Right after the "door_log.csv" window opens, "Quest
   complete: door_log.csv" and "Read what happened on Halloween night."
   show. After it closes, "New Quest: trace.exe" and "Write a function that
-  returns the login source." show within half a second.
+  returns the login source." show within half a second, then "New note: if
+  and else".
 - [ ] Solve Chapter 6. Right after the "trace.exe" window opens, "Quest
   complete: trace.exe" and "See where every login came from." show. After
   it closes, "New Quest: Send the evidence" and "Open send_evidence.exe and
-  choose what to do." show within half a second.
+  choose what to do." show within half a second, then "New note:
+  functions".
 - [ ] "Hint: trace.exe" is checked in "Countdown" above.
 - [ ] Only one quest notification is visible at any time, and each one
   shows only once (reopening a file shows nothing).
@@ -2179,7 +2212,9 @@ replace any notification. Use the mouse.
     "calmMode": false };
   import('./src/game/progress.js').then((m) => console.log(m.migrateProgress(v4)));
   ```
-  The result has `version: 6`, every other value from `v4`,
+  The result has `version: 7`, every other value from `v4` (with
+  `"note-print", "note-variables", "note-slicing", "note-lists"` appended
+  to `shownQuestIds`, the note catch-up for Chapter 3),
   `chapter4Complete: false`, `chapter4HintLevel: 0`,
   `chapter5Complete: false`, `chapter5HintLevel: 0`,
   `chapter6Complete: false`, `chapter6HintLevel: 0`,
@@ -2196,10 +2231,11 @@ replace any notification. Use the mouse.
   `Private/` is locked, and the other new files are not available yet.
   "New Quest: Private/" and "Join the path pieces with a for loop." show.
   No thought bubble shows.
-- [ ] The save now has `"version":6`, the same values as `v4`, the seven
-  new fields at their defaults, `shownQuestIds` ending with
-  `"private-folder"`, and the seven `shownThoughtIds` above, in the key
-  order of section 11.
+- [ ] The save now has `"version":7`, the same values as `v4`, the seven
+  new fields at their defaults, `shownQuestIds` with the four note ids
+  above and ending with `"private-folder"`, and the seven
+  `shownThoughtIds` above, in the key order of section 11. No "New note"
+  toast showed.
 - [ ] Open `Private/` and click Hint once. The save has
   `"chapter4HintLevel":1`.
 
@@ -2573,8 +2609,9 @@ these sizes, so they wrap.
   with a file icon and "unlocked", on a clean save after the tutorial and
   with Saves C3 and C6. The screen reader reads "thoughts.txt, unlocked".
 - [ ] The Start_Menu Recommended list still shows exactly `note.txt`,
-  `mira_diary.txt`, `messages.db`, and `contacts.zip`. No new Desktop icon
-  or Taskbar app appears.
+  `mira_diary.txt`, `messages.db`, and `contacts.zip`. The Desktop icons
+  and Taskbar pinned app buttons are still the four Pinned_Apps (File
+  Explorer, Notes, Recycle Bin, Python Notes); `thoughts.txt` adds none.
 - [ ] Open `thoughts.txt` with a double click and with Enter. A Notes
   window titled "thoughts.txt" opens, with no dialog, no puzzle, and no
   quest notification. No bubble shows because of it.
@@ -2717,3 +2754,481 @@ a finished Pages run.
   Notes window.
 - [ ] DevTools > Network shows no new image, sound, or font file while
   thoughts show.
+
+---
+
+## 25. Python Notes
+
+Python Notes is the fourth pinned app. Its window, "Python Notes", lists
+Mira's seven study notes. A note unlocks when the player solves the puzzle
+that teaches it. An unlocked note opens in a Note_Window with a "Try it"
+button, which opens the "Scratchpad" with the note's example code. The
+Scratchpad runs Python on the same runner as the puzzles. It checks no
+answer, shows no hint, and saves nothing. When a note unlocks, a quest
+notification "New note: <concept>" shows once per save. Saved progress is
+version 7, with no new key.
+
+### Before you start
+
+- The seven notes, in folder order:
+
+  | File | Title | Unlocks after | Output of the example |
+  |---|---|---|---|
+  | `01_print.txt` | print() shows text | the tutorial | `Hello from the laptop`, `Halloween is coming` |
+  | `02_variables.txt` | Variables store values | Chapter 1 | `orange`, `3` |
+  | `03_slicing.txt` | Strings and slicing | Chapter 2 | `l`, `ant`, `nretnal` |
+  | `04_lists.txt` | Lists and indexing | Chapter 3 | `red`, `black`, `3` |
+  | `05_loops.txt` | for loops | Chapter 4 | `1`, `2`, `3`, `total: 6` |
+  | `06_if_else.txt` | if and else | Chapter 5 | `Stay inside` |
+  | `07_functions.txt` | Functions and return | Chapter 6 | `Hello, Iris`, `Hello, Tomas` |
+
+- The "New note" quest notifications. Each has the text "Mira left a note
+  about this." and follows the listed notification directly:
+
+  | Id | Title | Follows | Opens |
+  |---|---|---|---|
+  | `note-print` | New note: print() | `find-diary` ("New Quest: Find Mira's diary") | `01_print.txt` |
+  | `note-variables` | New note: variables | `diary-unlocked`, then `messages-db` | `02_variables.txt` |
+  | `note-slicing` | New note: slicing | `messages-unlocked`, then `contacts-zip` | `03_slicing.txt` |
+  | `note-lists` | New note: lists | `contacts-unlocked`, then `private-folder` | `04_lists.txt` |
+  | `note-loops` | New note: for loops | `private-unlocked`, then `door-log` | `05_loops.txt` |
+  | `note-if-else` | New note: if and else | `door-log-unlocked`, then `trace-exe` | `06_if_else.txt` |
+  | `note-functions` | New note: functions | `trace-unlocked`, then `send-evidence` | `07_functions.txt` |
+
+- Saves: Save T0 (tutorial done, no chapter) is in section 24. Saves C1 to
+  C3 are in section 22, and Saves C4 to C6 in section 23. They are version
+  6 saves. Each one migrates to version 7 on load, and the notes it
+  already unlocked are recorded as shown, so no "New note" toast shows on
+  load. Save N6 is under "Version 6 save migration" below.
+- Use the toast log snippet from section 19 ("Before you start"). "New
+  note" notifications show their id (for example `note-print`).
+- Read the window positions (each line ends with `true` when the window is
+  fully inside the area above the taskbar):
+  ```js
+  const bar = document.querySelector('.taskbar').getBoundingClientRect();
+  [...document.querySelectorAll('.window')].map((w) => {
+    const r = w.getBoundingClientRect();
+    return [w.dataset.windowId, Math.round(r.width), Math.round(r.height),
+      r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= bar.top];
+  });
+  ```
+- Pyodide loads from
+  `https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.mjs` (see
+  `src/workers/pythonWorker.js`). The load error checks block that address.
+
+### Entry points
+
+Load Save T0.
+
+- [ ] Desktop icon: double click Python Notes (the fourth icon). A window
+  titled "Python Notes" opens with its own Task_Button "Python Notes".
+- [ ] Double click the icon again, and also minimize the window and double
+  click the icon. The same window is restored and focused. No second
+  window opens.
+- [ ] Taskbar: close the window and activate the fourth pinned app button
+  ("Python Notes"). The window opens. Activate the button again while the
+  window is open. It is focused, with no second window.
+- [ ] Start_Menu: close the window, open the Start_Menu, and activate
+  "Python Notes" in Pinned. The menu closes and the window opens.
+  Activating it again with the window open focuses the window.
+- [ ] Opening Python Notes shows no quest notification.
+- [ ] File Explorer still lists its nine files and no Python Notes entry or
+  note file. The Start_Menu Recommended list is still `note.txt`,
+  `mira_diary.txt`, `messages.db`, and `contacts.zip`.
+
+### The folder at several Chapter_Levels
+
+Open the "Python Notes" window after loading each save.
+
+| Save | Unlocked rows | Locked rows | Result |
+|---|---|---|---|
+| T0 (tutorial done) | `01_print.txt` | `02` to `07` | [ ] |
+| C1 | `01` and `02` | `03` to `07` | [ ] |
+| C3 | `01` to `04` | `05` to `07` | [ ] |
+| C5 | `01` to `06` | `07_functions.txt` | [ ] |
+| C6 | all seven | none | [ ] |
+| V5-gap (section 24, Chapter 2 flag without Chapter 1) | `01_print.txt` | `02` to `07` | [ ] |
+
+- [ ] The rows are always in the order of the table in "Before you start",
+  one row per note.
+- [ ] An unlocked row shows the file name, the title, and "Unlocked".
+- [ ] A locked row shows a padlock, the file name, and "Solve a puzzle to
+  unlock.". It shows no title and no other note text.
+- [ ] Live update: load Save C1 with Calm Mode on and open the "Python
+  Notes" window. Click the `03_slicing.txt` row to select it. Open
+  `messages.db` from File Explorer and solve Chapter 2 with
+  `print(signature[::-1])`. Without closing the "Python Notes" window,
+  `03_slicing.txt` now shows "Strings and slicing" and "Unlocked". The
+  window stayed open, and the row is still selected.
+
+### Locked note
+
+Load Save T0 and open the "Python Notes" window.
+
+- [ ] Double click `02_variables.txt`. A dialog titled "Not available yet"
+  shows "02_variables.txt is not available yet.", then on its own line
+  "Solve a puzzle to unlock.", then a "Close" button, which has focus. No
+  code box, hint, or Python status appears, and no window opens.
+- [ ] Tab and Shift+Tab stay inside the dialog. The Desktop behind it is
+  `inert`.
+- [ ] Close it with Close. Focus returns to the `02_variables.txt` row.
+  Reopen it with Enter on the row and close it with Escape. Same result.
+- [ ] No puzzle starts and the save does not change (compare
+  `localStorage.getItem('hallowin.progress')` before and after).
+- [ ] While the dialog is open, no quest notification starts.
+
+### Note_Window
+
+Load Save C6 and open the "Python Notes" window.
+
+- [ ] Double click `01_print.txt`. A window titled "01_print.txt" opens and
+  shows, in order: the title "print() shows text", the three explanation
+  lines, "Example", the example code, "Output", the example output,
+  "Change the words inside the quotes, then run it.", "Every program I
+  ever wrote started with one print(). - M", and the "Try it" button.
+- [ ] The example code and the output use a monospace font. In
+  `05_loops.txt`, the two lines under `for step in [1, 2, 3]:` start with
+  four spaces. In `06_if_else.txt`, the lines under `if` and `else:` do
+  too.
+- [ ] Open each of the seven notes. Each title matches the table in
+  "Before you start". All text is plain text: no link, no bold, no image.
+- [ ] Open `01_print.txt` again while its window is open (or minimized).
+  The same window is restored and focused. No second window opens.
+- [ ] Make a Note_Window small (about 320 by 200). The text scrolls with
+  the mouse wheel. Tab to the text area (it shows a focus ring) and use
+  the arrow keys. It scrolls with the keyboard too.
+- [ ] Each window moves, resizes, minimizes, maximizes, and closes as in
+  sections 6 and 7, with one Task_Button named after the file.
+
+### Try it
+
+Load Save C6.
+
+- [ ] Open `02_variables.txt` and activate "Try it". A window titled
+  "Scratchpad" opens with its own Task_Button. The code box holds exactly
+  the four example lines, the output area is empty, and focus is in the
+  code box.
+- [ ] Type something into the code box and run it, so it holds other code
+  and output. Open `06_if_else.txt` and activate "Try it". The same
+  Scratchpad window comes to the front (no second Scratchpad), its code is
+  replaced by the five example lines with their four-space indents, the
+  output area is empty, and focus is in the code box.
+- [ ] For each of the seven notes, activate "Try it" and then "Run Code".
+  The output area shows exactly the "Output" block of the note.
+- [ ] Close the Scratchpad and activate "Try it" again. It opens with only
+  the example code. The old output is gone.
+
+### Scratchpad runs
+
+Load Save C6, open `01_print.txt`, and activate "Try it". Wait for "Python
+is ready.". Replace the code for each check.
+
+- [ ] Before Python is ready (reload and open the Scratchpad at once), the
+  status shows "Loading Python...", "Run Code" is disabled, and Ctrl+Enter
+  does nothing. Then it shows "Python is ready.".
+- [ ] `print("Hello")` with "Run Code": the output area shows `Hello`.
+  Run it again with Ctrl+Enter. Same result.
+- [ ] `print("a    b")` (four spaces): the output keeps all four spaces.
+  Three `print()` lines show on three lines.
+- [ ] While a run is going, the status shows "Running..." and "Run Code" is
+  disabled.
+- [ ] `x = 1` (prints nothing): the output area shows "The program printed
+  nothing.".
+- [ ] Tab in the code box moves focus to "Run Code". It never inserts a tab
+  character.
+- [ ] No check: run `print("open")`, then `print("I think someone is
+  following me")` with Save C1 loaded. The output shows the text, and
+  nothing unlocks. No "Access granted" text, hint, or chime appears.
+- [ ] Nothing saved: compare `localStorage.getItem('hallowin.progress')`
+  before and after several runs. It is the same. Reload: no Scratchpad
+  window is open and no code is kept.
+
+### Python error
+
+- [ ] In the Scratchpad, change `print(pumpkin)` of the `02_variables.txt`
+  example to `print(pumpkn)` and run it. The output area starts with "The
+  laptop is resisting you. NameError: name 'pumpkn' is not defined".
+- [ ] Remove the closing bracket from the last line of the `01_print.txt`
+  example (`print("Halloween is coming"`) and run it. The output area
+  starts with "The laptop is resisting you. SyntaxError:" and ends with
+  "(line 2)".
+- [ ] After each error, "Python is ready." shows and "Run Code" works
+  again.
+
+### Endless loop (timeout)
+
+- [ ] Run `while True: pass`. After about 5 seconds the output area shows
+  "The laptop is stuck in a loop. Try again.". The status shows "Loading
+  Python..." and then "Python is ready.". "Run Code" works again.
+- [ ] Run `while True: pass` and close the Scratchpad at once. Wait 6
+  seconds and open it again with "Try it". The output area is empty and no
+  late message appears.
+- [ ] Run `while True: pass`, then activate "Try it" on another note before
+  the 5 seconds end. The new example code shows and the timeout message
+  never appears in the output area.
+
+### Very long output (overflow)
+
+- [ ] Run `for i in range(100000): print(i)`. The output area shows "The
+  laptop is overwhelmed. Try again.". Python reloads and "Run Code" works
+  again.
+- [ ] Run `for i in range(200): print(i)` (long, but under the limit). The
+  output shows `0` to `199`, one per line, and scrolls inside the output
+  area. The page does not scroll.
+
+### Pyodide load error
+
+Use DevTools with "Disable cache" ticked in the Network panel.
+
+- [ ] Block Pyodide. In a Chromium-based browser: DevTools > More tools >
+  Network request blocking, tick "Enable network request blocking", and
+  add the pattern `cdn.jsdelivr.net/pyodide`. In Firefox: in the Network
+  panel, open the request blocking sidebar and add the same pattern.
+  Load Save C6 (the page reloads).
+- [ ] Open `01_print.txt` and activate "Try it". The status line shows "The
+  laptop can't think right now. Check your connection and reload.", a "Try
+  again" button shows next to "Run Code", and "Run Code" is disabled.
+  Ctrl+Enter does nothing. The output area stays empty.
+- [ ] Remove the block pattern (or untick blocking), then activate "Try
+  again". The status shows "Loading Python...", then "Python is ready.".
+  The "Try again" button disappears and "Run Code" works.
+- [ ] If request blocking is not available: load Save C6, open the
+  Scratchpad, and wait for "Python is ready.". Set Network throttling to
+  "Offline" and run `while True: pass`. After the timeout Python reloads
+  and fails, and the same load error text and "Try again" show. Set
+  throttling back to "No throttling" and activate "Try again".
+
+### Shared runner with the puzzles
+
+Load Save C1 with Calm Mode on.
+
+- [ ] Open `01_print.txt`, activate "Try it", and leave the Scratchpad
+  open. Open `messages.db` from File Explorer. The Chapter 2 dialog shows
+  "Python is ready.", and a wrong run shows its wrong text. Cancel. The
+  Scratchpad still runs code.
+- [ ] Close the Scratchpad, then open `messages.db` again. The dialog
+  status still changes ("Running..." during a run, then "Python is
+  ready.").
+- [ ] While the dialog is open, the Scratchpad code box and output area do
+  not change, and the screen reader hears no Scratchpad announcement. (Its
+  status line may show "Running..." while the dialog runs code, because the
+  runner is shared.)
+
+### "New note" quest notifications
+
+Calm Mode on, so the n_corvin toasts do not replace a notification. Use
+the mouse and the toast log.
+
+- [ ] For each row, load the save, solve the chapter, and watch the log.
+  The "New note" notification shows after the listed ones, within half a
+  second of the last one closing:
+
+  | Save | Solve | Shown first | Then | Result |
+  |---|---|---|---|---|
+  | T0 | Chapter 1 | "Quest complete: Mira's diary unlocked", "New Quest: messages.db" | "New note: variables" | [ ] |
+  | C1 | Chapter 2 | "Quest complete: messages.db", "New Quest: contacts.zip" | "New note: slicing" | [ ] |
+  | C2 | Chapter 3 | "Quest complete: contacts.zip", "New Quest: Private/" | "New note: lists" | [ ] |
+  | C3 | Chapter 4 | "Quest complete: Private/", "New Quest: door_log.csv" | "New note: for loops" | [ ] |
+  | C4 | Chapter 5 | "Quest complete: door_log.csv", "New Quest: trace.exe" | "New note: if and else" | [ ] |
+  | C5 | Chapter 6 | "Quest complete: trace.exe", "New Quest: Send the evidence" | "New note: functions" | [ ] |
+
+  (Saves C2 to C5 show their own "New Quest" notification on load first;
+  let it close before solving.)
+- [ ] Each one has the text "Mira left a note about this." and a "Close"
+  button, like the other quest notifications.
+- [ ] Click the body of a "New note" notification. That note's window
+  opens (or is focused, with no second window) and the notification
+  closes. Repeat with Tab to the body and Enter.
+- [ ] Each "New note" shows only once. Reload, and reopen the unlocked
+  file. It does not show again, and its id is in `shownQuestIds`.
+- [ ] Catch-up after reload: load Save C1, solve Chapter 2, and reload
+  while "Quest complete: messages.db" is still visible. After the reload,
+  "New Quest: contacts.zip" and then "New note: slicing" show. Reload
+  again: nothing shows.
+- [ ] Holds: a "New note" notification waits while a dialog is open, while
+  you type (also in the Scratchpad code box), and while the n_corvin toast
+  is visible, as in section 19. Only one notification is visible at a
+  time.
+- [ ] With Calm Mode off, they still show at the same points (after the
+  n_corvin toast closes when one appears).
+- [ ] "New note" notifications never change the idle reminder: on a fresh
+  run, the "Still looking for Mira's diary?" reminder still shows 60 idle
+  seconds after the last notification closed (section 19).
+
+### Fresh save: "New note: print()" without a reload
+
+- [ ] Case A: clear the save (`localStorage.removeItem('hallowin.progress');
+  location.reload();`), play the boot, the note, and the tutorial with
+  `print("open")`. As soon as the Desktop shows, paste the toast log.
+  "New Quest: Find Mira's diary" shows first. Click its "Close" button.
+  Within half a second "New note: print()" and "Mira left a note about
+  this." show. There was no reload and no second Desktop.
+- [ ] `shownQuestIds` is now `["find-diary","note-print"]`.
+- [ ] Open the "Python Notes" window in the same session. `01_print.txt`
+  is unlocked and opens.
+- [ ] "New note: print()" shows exactly once: open and close apps, open
+  and cancel a dialog, and wait 2 minutes. It never shows again (the idle
+  reminder may show; that is expected).
+- [ ] Still in the same session, turn Calm Mode on and solve Chapter 1.
+  "Quest complete: Mira's diary unlocked", then "New Quest: messages.db",
+  then "New note: variables" show.
+- [ ] Case B: use "Reset game" > "Yes, reset" and play the tutorial again.
+  This time let "New Quest: Find Mira's diary" close by itself after 8
+  seconds. "New note: print()" shows within half a second after it.
+- [ ] If the "Python Notes" window is open when the tutorial finishes (not
+  possible by hand; covered by `tests/pythonNotes.tutorialFlow.test.js`),
+  the `01_print.txt` row turns unlocked in place.
+
+### Version 6 save migration
+
+- Save N6: Chapter 3 done, tutorial done, version 6, every quest
+  notification of that point already shown (the Save C3 ids plus
+  `private-folder`):
+  ```js
+  localStorage.setItem('hallowin.progress', JSON.stringify({
+    "version": 6, "bootSeen": true, "stickyDismissed": true, "hintLevel": 0,
+    "tutorialComplete": true, "chapter1Complete": true, "chapter1HintLevel": 0,
+    "chapter2Complete": true, "chapter2HintLevel": 0,
+    "chapter3Complete": true, "chapter3HintLevel": 0,
+    "chapter4Complete": false, "chapter4HintLevel": 0,
+    "chapter5Complete": false, "chapter5HintLevel": 0,
+    "chapter6Complete": false, "chapter6HintLevel": 0,
+    "endingChosen": null,
+    "shownQuestIds": ["find-diary", "learn-print", "diary-unlocked", "messages-db",
+      "messages-unlocked", "contacts-zip", "contacts-unlocked", "private-folder"],
+    "shownThoughtIds": ["t-desktop", "t-diary", "t-teamlink", "t-messages",
+      "t-underneath", "t-contacts", "t-checkaddress"],
+    "calmMode": false
+  }));
+  location.reload();
+  ```
+
+- [ ] After the reload, the Desktop shows directly. No quest notification
+  shows, even after 10 seconds: no "New note" toast for the four notes
+  already unlocked. No thought bubble shows.
+- [ ] Check the migration (nothing is saved):
+  `import('./src/game/progress.js').then((m) => console.log(m.loadProgress()))`.
+  It has `version: 7`, every other value as stored, and `shownQuestIds`
+  equal to the eight stored ids followed by `'note-print',
+  'note-variables', 'note-slicing', 'note-lists'`. `shownThoughtIds` is
+  unchanged.
+- [ ] The "Python Notes" window shows `01_print.txt` to `04_lists.txt`
+  unlocked and `05_loops.txt` to `07_functions.txt` locked.
+- [ ] The stored value still says `"version":6` until the next save. Open
+  `Private/` and click Hint once. The save now has `"version":7`,
+  `"chapter4HintLevel":1`, and the twelve `shownQuestIds` above, in the
+  key order of section 11.
+- [ ] Reload. Still no quest notification.
+- [ ] Turn Calm Mode on and solve Chapter 4. "Quest complete: Private/",
+  "New Quest: door_log.csv", and then only one "New note" ("New note: for
+  loops") show.
+- [ ] Load Save C5 (version 6, six notes unlocked). Only "New Quest:
+  trace.exe" shows, never a "New note" toast.
+
+### Reset
+
+- [ ] Load Save C6. Open the "Python Notes" window, two Note_Windows, and
+  the Scratchpad, and start `while True: pass`. Use "Reset game" > "Yes,
+  reset". All Python Notes windows are gone, and no late Scratchpad
+  message appears anywhere.
+- [ ] The save has `shownQuestIds: []` and keeps only `calmMode`.
+- [ ] Play the tutorial again. Every note except `01_print.txt` is locked,
+  and "New note: print()" shows again after "New Quest: Find Mira's
+  diary".
+
+### Keyboard-only use
+
+Unplug or ignore the mouse. Load Save C1.
+
+- [ ] Tab to the icon grid, press End (or Down to the fourth icon), and
+  press Enter. The "Python Notes" window opens.
+- [ ] Tab to the list. One row is in the Tab order. Up and Down move one row
+  and stop at the first and last row. Home and End jump to the first and
+  last row. Left and Right keep the selection. Focus follows the
+  selection, with a visible focus ring.
+- [ ] Arrow to `03_slicing.txt` (locked) and press Enter. The "Not
+  available yet" dialog opens with focus on Close. Press Escape. Focus is
+  back on `03_slicing.txt`.
+- [ ] Arrow to `02_variables.txt` and press Enter. Its window opens. Tab to
+  the note text and scroll it with the arrow keys.
+- [ ] Tab to "Try it" and press Enter. The Scratchpad opens with focus in
+  the code box. Press Ctrl+Enter. The output shows `orange` and `3`.
+- [ ] Press Tab in the code box. Focus moves to "Run Code". Tab again to
+  the output area, which shows a focus ring and scrolls with the arrow
+  keys.
+- [ ] Move the Scratchpad with the keyboard (title bar, Enter, arrows,
+  Enter), then close each Python Notes window with Tab to Close and Enter.
+- [ ] Every focused element showed a visible focus ring along the way.
+
+### Screen reader
+
+Use NVDA, VoiceOver, or another screen reader. Load Save C1.
+
+- [ ] The fourth Desktop icon, the fourth Taskbar pinned button, and the
+  Start_Menu Pinned entry are read as "Python Notes". The icon picture is
+  not read.
+- [ ] The folder is read as a list named "Python Notes". Rows are read as
+  "01_print.txt, print() shows text, unlocked" and "03_slicing.txt,
+  locked. Solve a puzzle to unlock.", with their selected state.
+- [ ] Enter on an unlocked row announces "Opening 02_variables.txt".
+- [ ] The locked note dialog reads "Not available yet", the message line,
+  and "Solve a puzzle to unlock.".
+- [ ] A Note_Window's text area is read as its file name (for example
+  "02_variables.txt") when it gets focus, and each line is readable.
+- [ ] In the Scratchpad, the code box is read as "Python code" and the
+  output area as "Output". "Loading Python..." and "Python is ready." are
+  announced once per change. "Running..." is never announced.
+- [ ] After a run, the output is announced once, for example "orange 3".
+  After `for i in range(200): print(i)`, "The program printed 200 lines."
+  is announced instead of the numbers.
+- [ ] Error, timeout, overflow, and load error texts are announced once.
+- [ ] Each "New note" notification is read once, with its title and text.
+
+### Calm Mode and reduced motion
+
+- [ ] With Calm Mode on, every check above gives the same result. "New
+  note" notifications still show.
+- [ ] Calm Mode off: using Python Notes and the Scratchpad for 2 minutes
+  (with no puzzle solved) shows no Wallpaper_Scare, no n_corvin toast, no
+  darkening, and plays no sound.
+- [ ] With Calm Mode on, and separately with `prefers-reduced-motion:
+  reduce` and Calm Mode off, the Python Notes windows, the Scratchpad, and
+  the "Not available yet" dialog appear and disappear at once. In the
+  console,
+  `['.python-notes', '.python-note', '.scratchpad'].map((s) => { const el = document.querySelector(s); return el && [getComputedStyle(el).animationName, getComputedStyle(el).transitionDuration]; })`
+  gives `['none', '0s']` for each open window type.
+
+### Screen sizes
+
+Check at 1280x720 and at 1920x1080. Use the window position snippet.
+
+| Check | 1280x720 | 1920x1080 |
+|---|---|---|
+| Four Desktop icons visible; Taskbar with four pinned buttons and the tray fits | [ ] | [ ] |
+| "Python Notes" window (about 600 by 480) opens fully above the taskbar (`true`) | [ ] | [ ] |
+| All seven rows readable; rows scroll inside the window if made small | [ ] | [ ] |
+| Each Note_Window (about 640 by 560) opens fully above the taskbar | [ ] | [ ] |
+| Longest note line ("The names in the brackets are parameters. ...") wraps and is readable | [ ] | [ ] |
+| Scratchpad (about 640 by 560) opens fully above the taskbar | [ ] | [ ] |
+| Scratchpad shows the code box, "Run Code", the status line, and at least four output lines with no page scroll | [ ] | [ ] |
+| Long output scrolls inside the output area, not the page | [ ] | [ ] |
+| Maximized Python Notes windows fill the area above the taskbar | [ ] | [ ] |
+| "Not available yet" dialog for a note shows both lines and Close | [ ] | [ ] |
+| "New note" notifications fit and wrap as in section 19 | [ ] | [ ] |
+
+### Contrast, branding, and assets
+
+- [ ] Text is at least 16px, code and output included, with a contrast of
+  at least 4.5:1. Check with the DevTools color picker:
+  - Rows and note text: `#f2f5fa` on `#151b2e` (about 15.6:1).
+  - Locked rows, status text, "Example" and "Output": `#c3cbdb` on
+    `#151b2e` (about 10.5:1).
+  - Code, output, and the code box: `#f2f5fa` on `#0b0f1a` (about 17.5:1).
+  - "Try it", "Run Code", and "Try again": `#ffffff` on `#2b4a8a` (about
+    8.6:1).
+  - Focus ring `#ffd24a` on `#151b2e` (about 11.9:1).
+- [ ] No Microsoft product name, logo, or branding appears in the icon,
+  the windows, the dialog, or the notifications. The icon is the game's
+  own notebook drawing, not the logo of the Python language.
+- [ ] DevTools > Network shows no new image, sound, or font file while
+  using Python Notes.

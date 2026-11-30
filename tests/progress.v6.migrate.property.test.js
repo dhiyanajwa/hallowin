@@ -57,7 +57,7 @@ function requiredFor(n) {
 
 // Fresh-game values, typed out by hand (R7.1).
 const DEFAULTS = {
-  version: 6, bootSeen: false, stickyDismissed: false, hintLevel: 0, tutorialComplete: false,
+  version: 7, bootSeen: false, stickyDismissed: false, hintLevel: 0, tutorialComplete: false,
   chapter1Complete: false, chapter1HintLevel: 0, chapter2Complete: false, chapter2HintLevel: 0,
   chapter3Complete: false, chapter3HintLevel: 0, chapter4Complete: false, chapter4HintLevel: 0,
   chapter5Complete: false, chapter5HintLevel: 0, chapter6Complete: false, chapter6HintLevel: 0,
@@ -121,19 +121,43 @@ function oracleCatchUp(p) {
   ).map(([id]) => id);
 }
 
+// Independent copy of the python-notes Requirement 2.1 table: each Note_Quest id
+// with the lowest Chapter_Level that unlocks its Note (Tutorial_Done is always needed).
+const NOTE_TABLE = [
+  ['note-print', 0],
+  ['note-variables', 1],
+  ['note-slicing', 2],
+  ['note-lists', 3],
+  ['note-loops', 4],
+  ['note-if-else', 5],
+  ['note-functions', 6],
+];
+
+// Note_Catch_Up_Ids of migrated fields, in catalog order.
+function oracleNoteCatchUp(p) {
+  if (p.tutorialComplete !== true) return [];
+  let level = 0;
+  while (level < 6 && p[`chapter${level + 1}Complete`] === true) level += 1;
+  return NOTE_TABLE.filter(([, min]) => level >= min).map(([id]) => id);
+}
+
 // Expected migration result for any input.
 // Valid v1 to v5: own fields kept, missing fields default, quest ids cleaned,
 // shownThoughtIds = Catch_Up_Ids. Valid v6: every field kept, both lists cleaned.
+// Then version 7, and the missing Note_Catch_Up_Ids appended to shownQuestIds.
 // Anything else: defaults.
 function expectedFor(input) {
   if (!isValidSave(input)) return { ...DEFAULTS, shownQuestIds: [], shownThoughtIds: [] };
   const own = new Set(requiredFor(input.version));
   const out = {};
   for (const key of V6_ORDER) out[key] = own.has(key) ? input[key] : DEFAULTS[key];
-  out.version = 6;
+  out.version = 7;
   out.shownQuestIds = own.has('shownQuestIds') ? cleanIds(input.shownQuestIds, QUEST_IDS) : [];
   out.shownThoughtIds =
     input.version === 6 ? cleanIds(input.shownThoughtIds, THOUGHT_IDS) : oracleCatchUp(out);
+  for (const id of oracleNoteCatchUp(out)) {
+    if (!out.shownQuestIds.includes(id)) out.shownQuestIds.push(id);
+  }
   return out;
 }
 
@@ -310,9 +334,9 @@ const namedBadThoughts = fc
   )
   .map(([save, value]) => ({ ...save, shownThoughtIds: value }));
 
-// Valid v6 fields with version 7 or higher.
+// Valid v6 fields with version 8 or higher.
 const futureSave = fc
-  .tuple(v6, fc.oneof(fc.integer({ min: 7 }), fc.constantFrom(7, 8, 100, Number.MAX_SAFE_INTEGER)))
+  .tuple(v6, fc.oneof(fc.integer({ min: 8 }), fc.constantFrom(8, 100, Number.MAX_SAFE_INTEGER)))
   .map(([save, version]) => ({ ...save, version }));
 
 // Descriptor for a valid save where reading one required key (or anything, via Proxy) throws.
@@ -409,7 +433,7 @@ test('Property 4: shownThoughtIds "t-desktop", [1], [null], sparse, {} gives def
   );
 });
 
-test('Property 4: version 7 or higher gives defaults', () => {
+test('Property 4: version 8 or higher gives defaults', () => {
   fc.assert(
     fc.property(futureSave, (save) => {
       assert.ok(!isValidSave(save));

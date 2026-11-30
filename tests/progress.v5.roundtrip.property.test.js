@@ -12,12 +12,12 @@ import { THOUGHT_IDS } from '../src/game/thoughts.js';
 
 const hintArb = fc.integer({ min: 0, max: 3 });
 
-// Any valid version 6 Progress, fields in PROGRESS_KEYS order.
+// Any valid version 7 Progress, fields in PROGRESS_KEYS order.
 // shownQuestIds and shownThoughtIds are shuffled subarrays of QUEST_IDS and
 // THOUGHT_IDS: catalog ids only and no duplicates, so normalizeShownIds and
 // normalizeShownThoughtIds keep them unchanged (order included).
 const v6Arb = fc.record({
-  version: fc.constant(6),
+  version: fc.constant(7),
   bootSeen: fc.boolean(),
   stickyDismissed: fc.boolean(),
   hintLevel: hintArb,
@@ -42,8 +42,8 @@ const v6Arb = fc.record({
 
 // Feature: hallowin-chapters-4-6-ending, Property 8: Version 6 Progress round-trips
 // **Validates: Requirements 16.5, 16.8**
-test('Property 8: version 6 progress round-trips and re-serializes to the same string', () => {
-  assert.equal(PROGRESS_VERSION, 6);
+test('Property 8: version 7 progress round-trips and re-serializes to the same string', () => {
+  assert.equal(PROGRESS_VERSION, 7);
   fc.assert(
     fc.property(v6Arb, (p) => {
       const json = serializeProgress(p);

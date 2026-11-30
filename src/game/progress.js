@@ -2,11 +2,12 @@
 // Pure helpers have no browser references so they import under Node.
 // Imports only the pure leaf modules quests.js and thoughts.js.
 // Quest and thought queues, timers and visible toast or bubble state are never saved here.
+// No Scratchpad code, Run_Result or window state is saved either (R10.13).
 
-import { QUEST_IDS } from './quests.js';
+import { QUEST_IDS, QUEST_CATALOG, NOTE_QUEST_IDS, RELEVANCE } from './quests.js';
 import { THOUGHT_IDS, catchUpIds } from './thoughts.js';
 
-export const PROGRESS_VERSION = 6;
+export const PROGRESS_VERSION = 7;
 export const STORAGE_KEY = 'hallowin.progress';
 
 // Known fields in serialized order.
@@ -163,6 +164,11 @@ function hasValidV6Fields(p) {
   return hasValidV5Fields(p) && isStringArray(p.shownThoughtIds);
 }
 
+// Valid v7 fields: the same rules as v6 (only the version number changed, R10.2).
+function hasValidV7Fields(p) {
+  return hasValidV6Fields(p);
+}
+
 // Defaults used when an older save lacks these fields.
 const CHAPTER1_DEFAULTS = Object.freeze({ chapter1Complete: false, chapter1HintLevel: 0 });
 const CHAPTER2_3_DEFAULTS = Object.freeze({
@@ -181,10 +187,10 @@ const LATE_DEFAULTS = Object.freeze({
   endingChosen: null,
 });
 
-// Builds a v6 object with only known fields, in key order.
+// Builds a v7 object with only known fields, in key order.
 // `ch1` supplies the Chapter 1 fields, `ch23` the Chapter 2/3 fields,
 // `ch456` the Chapter 4/5/6 fields and endingChosen.
-function buildV6(p, ch1, ch23, ch456, shownQuestIds, shownThoughtIds) {
+function buildV7(p, ch1, ch23, ch456, shownQuestIds, shownThoughtIds) {
   return {
     version: PROGRESS_VERSION,
     bootSeen: p.bootSeen,
@@ -210,30 +216,30 @@ function buildV6(p, ch1, ch23, ch456, shownQuestIds, shownThoughtIds) {
   };
 }
 
-// Valid v1 to v5 save -> v6 with no thought ids yet. Anything else -> null.
+// Valid v1 to v5 save -> v7 with no thought ids yet. Anything else -> null.
 function migrateLegacy(data) {
   if (data.version === 1 && hasValidV1Fields(data)) {
-    return buildV6(data, CHAPTER1_DEFAULTS, CHAPTER2_3_DEFAULTS, LATE_DEFAULTS, [], []);
+    return buildV7(data, CHAPTER1_DEFAULTS, CHAPTER2_3_DEFAULTS, LATE_DEFAULTS, [], []);
   }
   if (data.version === 2 && hasValidV2Fields(data)) {
-    return buildV6(data, data, CHAPTER2_3_DEFAULTS, LATE_DEFAULTS, [], []);
+    return buildV7(data, data, CHAPTER2_3_DEFAULTS, LATE_DEFAULTS, [], []);
   }
   if (data.version === 3 && hasValidV3Fields(data)) {
     const ids = normalizeShownIds(data.shownQuestIds);
-    return buildV6(data, data, CHAPTER2_3_DEFAULTS, LATE_DEFAULTS, ids, []);
+    return buildV7(data, data, CHAPTER2_3_DEFAULTS, LATE_DEFAULTS, ids, []);
   }
   if (data.version === 4 && hasValidV4Fields(data)) {
-    return buildV6(data, data, data, LATE_DEFAULTS, normalizeShownIds(data.shownQuestIds), []);
+    return buildV7(data, data, data, LATE_DEFAULTS, normalizeShownIds(data.shownQuestIds), []);
   }
   if (data.version === 5 && hasValidV5Fields(data)) {
-    return buildV6(data, data, data, data, normalizeShownIds(data.shownQuestIds), []);
+    return buildV7(data, data, data, data, normalizeShownIds(data.shownQuestIds), []);
   }
   return null;
 }
 
-// Valid v6 save -> a fresh copy with both id lists cleaned, no catch-up (R7.4, R8.6).
-function copyV6(data) {
-  return buildV6(
+// Valid v6 or v7 save -> a fresh v7 copy with both id lists cleaned (R7.4, R8.6, R10.3).
+function copyV7(data) {
+  return buildV7(
     data,
     data,
     data,
@@ -243,22 +249,56 @@ function copyV6(data) {
   );
 }
 
-// Migrate to v6. Returns null when the data is not a valid v1 to v6 save.
-function tryMigrate(data) {
-  if (!isPlainObject(data)) return null;
-  if (data.version === PROGRESS_VERSION && hasValidV6Fields(data)) return copyV6(data);
-  const built = migrateLegacy(data);
-  if (built === null) return null;
-  // Older saves get the thoughts they already earned (R7.5, R8.5).
-  built.shownThoughtIds = catchUpIds(built);
-  return built;
+// Note_Quest ids whose note the migrated progress already unlocks,
+// in Quest_Catalog order (Note_Relevance from quests.js, R10.4).
+function noteCatchUpIds(progress) {
+  const ids = [];
+  for (const def of QUEST_CATALOG) {
+    if (!NOTE_QUEST_IDS.includes(def.id)) continue;
+    const rule = RELEVANCE[def.relevance];
+    if (typeof rule === 'function' && rule(progress) === true) ids.push(def.id);
+  }
+  return ids;
 }
 
-// Valid v6 progress -> a fresh copy (catalog ids only). Anything else -> defaults.
-function validV6OrDefault(stored) {
-  if (isPlainObject(stored) && stored.version === PROGRESS_VERSION && hasValidV6Fields(stored)) {
-    return copyV6(stored);
+// Appends the missing Note_Catch_Up_Ids to shownQuestIds (no duplicates).
+function appendNoteCatchUp(progress) {
+  const ids = [...progress.shownQuestIds];
+  for (const id of noteCatchUpIds(progress)) {
+    if (!ids.includes(id)) ids.push(id);
   }
+  progress.shownQuestIds = ids;
+  return progress;
+}
+
+// Migrate to v7. Returns null when the data is not a valid v1 to v7 save.
+function tryMigrate(data) {
+  if (!isPlainObject(data)) return null;
+  // Current save: cleaned copy, no catch-up (R10.3).
+  if (data.version === PROGRESS_VERSION && hasValidV7Fields(data)) return copyV7(data);
+  // v6 save: stored thought ids kept (cleaned), no thought catch-up (R10.6).
+  if (data.version === 6 && hasValidV6Fields(data)) return appendNoteCatchUp(copyV7(data));
+  const built = migrateLegacy(data);
+  if (built === null) return null;
+  // Older saves get the thoughts they already earned (R7.5, R8.5, R10.5).
+  built.shownThoughtIds = catchUpIds(built);
+  // Then the notes they already unlocked, so no "New note" flood (R10.4).
+  return appendNoteCatchUp(built);
+}
+
+// True for a plain object with the current version and valid v7 fields.
+// The same test mergeProgress applies. Never throws (a throwing read is false).
+export function isCurrentProgress(value) {
+  try {
+    return isPlainObject(value) && value.version === PROGRESS_VERSION && hasValidV7Fields(value);
+  } catch {
+    return false;
+  }
+}
+
+// Valid v7 progress -> a fresh copy (catalog ids only). Anything else -> defaults.
+function validV7OrDefault(stored) {
+  if (isCurrentProgress(stored)) return copyV7(stored);
   return defaultProgress();
 }
 
@@ -295,7 +335,7 @@ function hasField(patch, key) {
   return Object.prototype.hasOwnProperty.call(patch, key);
 }
 
-// Applies the known, correctly typed patch fields to `base` (a fresh v6 copy).
+// Applies the known, correctly typed patch fields to `base` (a fresh v7 copy).
 function applyPatch(base, patch) {
   for (const key of FLAG_KEYS) {
     if (hasField(patch, key) && isBool(patch[key])) base[key] = base[key] || patch[key];
@@ -329,7 +369,7 @@ function applyPatch(base, patch) {
 export function mergeProgress(stored, patch) {
   let base;
   try {
-    base = validV6OrDefault(stored);
+    base = validV7OrDefault(stored);
   } catch {
     base = defaultProgress();
   }
@@ -347,7 +387,8 @@ export function mergeProgress(stored, patch) {
   }
 }
 
-// Pure, never throws: valid v1 to v6 -> v6, anything else -> defaults.
+// Pure, never throws: valid v1 to v7 -> v7 with note catch-up for v1 to v6,
+// anything else (including versions newer than 7) -> defaults.
 export function migrateProgress(data) {
   try {
     return tryMigrate(data) ?? defaultProgress();

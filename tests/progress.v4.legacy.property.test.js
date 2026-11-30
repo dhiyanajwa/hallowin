@@ -102,12 +102,31 @@ function oracleCatchUp(p) {
   ).map(([id]) => id);
 }
 
+// Independent copy of the Requirement 2.1 note table: Note_Quest id -> minimum Chapter_Level.
+// Every note also needs tutorialComplete exactly true.
+const NOTE_TABLE = [
+  ['note-print', 0],
+  ['note-variables', 1],
+  ['note-slicing', 2],
+  ['note-lists', 3],
+  ['note-loops', 4],
+  ['note-if-else', 5],
+  ['note-functions', 6],
+];
+
+// Expected Note_Catch_Up_Ids of migrated fields, in catalog order.
+function oracleNoteCatchUp(p) {
+  if (p.tutorialComplete !== true) return [];
+  const level = oracleLevel(p);
+  return NOTE_TABLE.filter(([, min]) => level >= min).map(([id]) => id);
+}
+
 // --- Expected results ---------------------------------------------------
 
-// Expected v6 object, keys in PROGRESS_KEYS order.
-function expectedV6(save, chapter1, shownQuestIds) {
+// Expected v7 object, keys in PROGRESS_KEYS order.
+function expectedV7(save, chapter1, shownQuestIds) {
   const expected = {
-    version: 6,
+    version: 7,
     bootSeen: save.bootSeen,
     stickyDismissed: save.stickyDismissed,
     hintLevel: save.hintLevel,
@@ -121,6 +140,9 @@ function expectedV6(save, chapter1, shownQuestIds) {
   };
   // Catch-up is computed from the migrated fields, so stray later keys never count.
   expected.shownThoughtIds = oracleCatchUp(expected);
+  // Cleaned stored ids, then the missing Note_Catch_Up_Ids.
+  const missing = oracleNoteCatchUp(expected).filter((id) => !shownQuestIds.includes(id));
+  expected.shownQuestIds = [...shownQuestIds, ...missing];
   return expected;
 }
 
@@ -140,7 +162,7 @@ function checkMigration(save, expected) {
 test('Property 9: valid v3 keeps every field, cleans shownQuestIds, new fields default', () => {
   fc.assert(
     fc.property(withStrays(v3, V3_LATER), (save) => {
-      const expected = expectedV6(save, save, normalizeShownIds(save.shownQuestIds));
+      const expected = expectedV7(save, save, normalizeShownIds(save.shownQuestIds));
       checkMigration(save, expected);
     }),
     RUNS,
@@ -150,7 +172,7 @@ test('Property 9: valid v3 keeps every field, cleans shownQuestIds, new fields d
 test('Property 9: valid v2 keeps every field, shownQuestIds [], new fields default', () => {
   fc.assert(
     fc.property(withStrays(v2, V2_LATER), (save) => {
-      checkMigration(save, expectedV6(save, save, []));
+      checkMigration(save, expectedV7(save, save, []));
     }),
     RUNS,
   );
@@ -160,7 +182,7 @@ test('Property 9: valid v1 keeps every field, Chapter 1 defaults, shownQuestIds 
   fc.assert(
     fc.property(withStrays(v1, V1_LATER), (save) => {
       const chapter1 = { chapter1Complete: false, chapter1HintLevel: 0 };
-      checkMigration(save, expectedV6(save, chapter1, []));
+      checkMigration(save, expectedV7(save, chapter1, []));
     }),
     RUNS,
   );

@@ -1,0 +1,301 @@
+/* Python Notes: the Notes_Folder_Window, the Note_Window, and the Scratchpad.
+   System font stacks only (no web font). Every font size is at least 1rem.
+   Colours are literals so each text/background pair can be checked:
+   #f2f5fa on #151b2e is 15.65:1, #c3cbdb on #151b2e is 10.49:1,
+   #f2f5fa on #0b0f1a is 17.51:1, #ffffff on #2b4a8a is 8.57:1,
+   focus ring #ffd24a on #151b2e is 11.86:1. No animation or transition. */
+
+/* ---- Notes_Folder_Window ------------------------------------------------ */
+
+.python-notes {
+  padding: 8px;
+  font-family: system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #f2f5fa;
+  background: #151b2e;
+}
+
+.python-notes__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Row text #f2f5fa on #151b2e: 15.65:1 */
+.python-notes__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 1rem;
+  color: #f2f5fa;
+  background: #151b2e;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: default;
+  user-select: none;
+}
+
+/* Hover: #f2f5fa on #1d2740 is 13.57:1, #c3cbdb on #1d2740 is 9.10:1 */
+.python-notes__item:hover {
+  background: #1d2740;
+}
+
+/* Selected: #f2f5fa on #22345a is 11.26:1, #c3cbdb on #22345a is 7.55:1 */
+.python-notes__item.is-selected {
+  background: #22345a;
+  border-color: #6cb6ff;
+}
+
+/* Focus ring #ffd24a on #151b2e is 11.86:1 (8.54:1 on #22345a) */
+.python-notes__item:focus-visible {
+  outline: 3px solid #ffd24a;
+  outline-offset: 2px;
+}
+
+/* Locked row text #c3cbdb on #151b2e: 10.49:1 */
+.python-notes__item--locked {
+  color: #c3cbdb;
+}
+
+.python-notes__padlock {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  color: #c3cbdb;
+}
+
+.python-notes__name {
+  font-family: ui-monospace, Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.python-notes__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 1rem;
+}
+
+/* Status text #c3cbdb on #151b2e: 10.49:1 */
+.python-notes__status {
+  margin-left: auto;
+  font-size: 1rem;
+  color: #c3cbdb;
+}
+
+/* ---- Note_Window ------------------------------------------------------- */
+
+.python-note {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #f2f5fa;
+  background: #151b2e;
+}
+
+.python-note__article {
+  padding: 8px 12px;
+  font-family: system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  color: #f2f5fa;
+  background: #151b2e;
+}
+
+.python-note__article:focus-visible {
+  outline: 3px solid #ffd24a;
+  outline-offset: 2px;
+}
+
+.python-note__title {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/* Label text #c3cbdb on #151b2e: 10.49:1 */
+.python-note__label {
+  margin: 12px 0 4px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #c3cbdb;
+}
+
+/* Code and output: #f2f5fa on #0b0f1a is 17.51:1. Spaces and line breaks kept. */
+.python-note__pre {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  max-height: 16rem;
+  overflow: auto;
+  font-family: ui-monospace, Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 1rem;
+  line-height: 1.5;
+  white-space: pre;
+  overflow-wrap: normal;
+  color: #f2f5fa;
+  background: #0b0f1a;
+  border: 1px solid #3a4666;
+  border-radius: 6px;
+}
+
+.python-note__code,
+.python-note__output {
+  font-family: ui-monospace, Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 1rem;
+  color: #f2f5fa;
+  background: #0b0f1a;
+}
+
+.python-note__actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 12px 8px;
+}
+
+/* ---- Scratchpad -------------------------------------------------------- */
+
+/* Fills the window; the Output_Area takes the spare height and scrolls. */
+.scratchpad {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  min-height: 0;
+  font-family: system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #f2f5fa;
+  background: #151b2e;
+}
+
+/* Code_Box: #f2f5fa on #0b0f1a is 17.51:1. 10rem is about six code lines. */
+.scratchpad__code-box {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 100%;
+  height: 10rem;
+  min-height: 6rem;
+  margin: 0;
+  padding: 8px 10px;
+  font-family: ui-monospace, Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 1rem;
+  line-height: 1.5;
+  tab-size: 4;
+  white-space: pre;
+  overflow: auto;
+  color: #f2f5fa;
+  background: #0b0f1a;
+  border: 1px solid #8a8aa0;
+  border-radius: 6px;
+  resize: vertical;
+}
+
+.scratchpad__controls {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Status text #c3cbdb on #151b2e: 10.49:1. One line, kept even when empty. */
+.scratchpad__status {
+  flex: 0 0 auto;
+  min-height: 1.5em;
+  margin: 0;
+  font-size: 1rem;
+  color: #c3cbdb;
+}
+
+/* Output_Area: #f2f5fa on #0b0f1a is 17.51:1. At least four lines tall
+   (4 x 1.5rem + padding + border), long output scrolls inside. */
+.scratchpad__output {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-height: 7.5rem;
+  margin: 0;
+  padding: 8px 10px;
+  overflow: auto;
+  font-family: ui-monospace, Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 1rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  color: #f2f5fa;
+  background: #0b0f1a;
+  border: 1px solid #3a4666;
+  border-radius: 6px;
+}
+
+/* ---- Buttons: "Try it", "Run", "Try again" ------------------------------ */
+
+/* #ffffff on #2b4a8a: 8.57:1 */
+.python-note__try,
+.scratchpad__run,
+.scratchpad__retry {
+  min-height: 40px;
+  padding: 8px 18px;
+  font-family: system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.25;
+  color: #ffffff;
+  background: #2b4a8a;
+  border: 1px solid #6cb6ff;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Hover: #ffffff on #36599f is 6.80:1 */
+.python-note__try:hover,
+.scratchpad__run:hover,
+.scratchpad__retry:hover {
+  background: #36599f;
+}
+
+/* Disabled Run_Button: #c3cbdb on #1c2236 is 9.68:1 (no opacity fade) */
+.scratchpad__run:disabled {
+  color: #c3cbdb;
+  background: #1c2236;
+  border-color: #3a4666;
+  cursor: not-allowed;
+}
+
+/* ---- Focus indicator on every focusable element ------------------------- */
+
+/* #ffd24a on #151b2e is 11.86:1, on #0b0f1a 13.28:1, on #2b4a8a 5.95:1 */
+.python-note__try:focus-visible,
+.scratchpad__run:focus-visible,
+.scratchpad__retry:focus-visible,
+.scratchpad__code-box:focus,
+.scratchpad__code-box:focus-visible,
+.scratchpad__output:focus-visible {
+  outline: 3px solid #ffd24a;
+  outline-offset: 2px;
+}
+
+/* ---- Calm Mode and reduced motion: no animation or transition ----------- */
+
+.calm-mode .python-notes,
+.calm-mode .python-notes *,
+.calm-mode .python-note,
+.calm-mode .python-note *,
+.calm-mode .scratchpad,
+.calm-mode .scratchpad * {
+  animation: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .python-notes,
+  .python-notes *,
+  .python-note,
+  .python-note *,
+  .scratchpad,
+  .scratchpad * {
+    animation: none;
+    transition: none;
+  }
+}

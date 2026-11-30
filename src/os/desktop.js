@@ -9,7 +9,8 @@
 //   announce     (text) => void (default: shared live region when present)
 //   screen       () => ({ width, height }) (default: window size)
 //   onReset      called after a confirmed "Reset game" (Start_Menu footer)
-//   renderers    overrides for { explorer, notes, recycle, contacts } (default: real apps)
+//   renderers    overrides for { explorer, notes, recycle, contacts, pythonNotes,
+//                noteWindow, scratchpad } (default: real apps)
 //   runner, loadProgress, saveProgress, noteKeystroke, openPuzzleDialog: injectable deps
 //   onSolved     ({ route, stdout, handle, api }) => void. Stub hook until task 12.
 //   doc          document (default globalThis.document)
@@ -33,7 +34,7 @@
 import { createWindowManager } from './windowManager.js';
 import { GAME_TITLE } from './boot.js';
 import { createTaskbar } from './taskbar.js';
-import { createStartMenu, PINNED_APPS } from './startMenu.js';
+import { createStartMenu, PINNED_APPS, fillAppIcon } from './startMenu.js';
 import { moveIndex, gridRows } from './iconGrid.js';
 import { onCalmModeChange } from './controls.js';
 import { createCountdownClock } from './countdownClock.js';
@@ -42,10 +43,13 @@ import {
   THOUGHTS_FILE, listExplorerFiles,
 } from '../game/files.js';
 import { getThought, THOUGHT_IDS, THOUGHTS_EMPTY_TEXT } from '../game/thoughts.js';
-import { loadProgress, saveProgress, mergeProgress } from '../game/progress.js';
+import { loadProgress, saveProgress, mergeProgress, isCurrentProgress } from '../game/progress.js';
 import { NOTE_LINES, renderNotes } from '../apps/notes.js';
 import { renderExplorer, renderRecycleBin } from '../apps/explorer.js';
 import { renderContacts } from '../apps/contacts.js';
+import { renderPythonNotes, renderNoteWindow, LOCKED_TEXT } from '../apps/pythonNotes.js';
+import { renderScratchpad } from '../apps/pythonEditor.js';
+import { getNote, noteStatus } from '../game/pythonNotesCatalog.js';
 import { CHAPTER1_PUZZLE, DIARY_LINES } from '../chapters/chapter1.js';
 import { CHAPTER2_PUZZLE, MESSAGE_LINES } from '../chapters/chapter2.js';
 import { CHAPTER3_PUZZLE, CONTACT_CARDS } from '../chapters/chapter3.js';
@@ -71,6 +75,17 @@ const APP_CONFIG = Object.freeze({
   explorer: { id: 'app:explorer', title: 'File Explorer' },
   notes: { id: 'app:notes', title: 'Notes' },
   recycle: { id: 'app:recycle', title: 'Recycle Bin' },
+  pythonNotes: { id: 'app:pythonNotes', title: 'Python Notes' },
+});
+
+// Default sizes of the Python Notes windows (R8.8, R8.9). The Window_Manager
+// clamps them to the Work_Area; the smallest one (1280x720) is 1280x672, so
+// each fits from 1280x720 to 1920x1080. A 560px Scratchpad holds the Code_Box,
+// Run_Button, status line, and more than four Output_Area lines.
+export const PYTHON_NOTES_WINDOW_SIZES = Object.freeze({
+  folder: Object.freeze({ w: 600, h: 480 }),
+  note: Object.freeze({ w: 640, h: 560 }),
+  scratchpad: Object.freeze({ w: 640, h: 560 }),
 });
 
 const EMPTY_TEXT = Object.freeze({
@@ -180,6 +195,9 @@ export function mountDesktop(root, opts = {}) {
   const renderExplorerFn = renderers.explorer || renderExplorer;
   const renderRecycleFn = renderers.recycle || renderRecycleBin;
   const renderContactsFn = renderers.contacts || renderContacts;
+  const renderPythonNotesFn = renderers.pythonNotes || renderPythonNotes;
+  const renderNoteWindowFn = renderers.noteWindow || renderNoteWindow;
+  const renderScratchpadFn = renderers.scratchpad || renderScratchpad;
   const openPuzzleDialogFn = opts.openPuzzleDialog || openPuzzleDialog;
   let progress = opts.progress || loadProgressFn();
   // Session Shown_Thought_Ids for the Thoughts_Window (R6.7). Never saved here (R7.12).
@@ -366,7 +384,7 @@ export function mountDesktop(root, opts = {}) {
     const glyph = doc.createElement('span');
     glyph.className = 'desktop-icon__glyph';
     glyph.setAttribute('aria-hidden', 'true');
-    glyph.textContent = app.glyph;
+    fillAppIcon(glyph, app, doc);
     const label = doc.createElement('span');
     label.className = 'desktop-icon__label';
     label.setAttribute('aria-hidden', 'true');
@@ -460,7 +478,7 @@ export function mountDesktop(root, opts = {}) {
 
   const taskbar = createTaskbar({
     doc,
-    apps: DESKTOP_ICONS.map((a) => ({ id: a.id, label: a.label, icon: a.glyph })),
+    apps: DESKTOP_ICONS.map((a) => ({ id: a.id, label: a.label, icon: a.glyph, svgIcon: a.svgIcon })),
     onApp: (id) => openApp(id),
     onTaskClick: (id) => {
       startMenu?.close({ restoreFocus: false });
@@ -490,6 +508,7 @@ export function mountDesktop(root, opts = {}) {
     onReset: (...args) => {
       stopCountdown('destroy');
       ending('destroy');
+      closePythonNotesWindows(); // no Python Notes window or state survives (R11.5)
       if (typeof opts.onReset === 'function') opts.onReset(...args);
     },
     doc,
@@ -527,6 +546,8 @@ export function mountDesktop(root, opts = {}) {
   function openApp(appId) {
     const cfg = APP_CONFIG[appId];
     if (!cfg || destroyed) return;
+    // No Notes_Folder_Window opens while a Desktop_Dialog is open (R7.1).
+    if (appId === 'pythonNotes' && desktopDialogOpen()) return;
     startMenu.close({ restoreFocus: false });
     const wasOpen = isWindowOpen(cfg.id);
     openAppWindow(appId, cfg);
@@ -538,7 +559,10 @@ export function mountDesktop(root, opts = {}) {
     wm.open({
       id: cfg.id,
       title: cfg.title,
+      // Only the Notes_Folder_Window gets a size; other apps keep the default.
+      ...(appId === 'pythonNotes' ? PYTHON_NOTES_WINDOW_SIZES.folder : {}),
       render: (contentEl) => {
+        if (appId === 'pythonNotes') return mountPythonNotes(contentEl);
         if (appId === 'notes') {
           renderNotesFn(contentEl, { lines: [EMPTY_TEXT.notes], handwriting: false, doc });
           return undefined;
@@ -570,6 +594,244 @@ export function mountDesktop(root, opts = {}) {
         });
       },
     });
+  }
+
+  // ---- Python Notes --------------------------------------------------------
+
+  let notesFolder = null; // Notes_Folder_Window controller while the window is open
+
+  // Renders the Notes_Folder_Window from the Session_Progress. A throwing
+  // renderer leaves an empty window and the Desktop working (R11.6).
+  // Rows open notes through the same paths as openFile (R3.9, R3.10).
+  function mountPythonNotes(contentEl) {
+    let folder = null;
+    try {
+      folder = renderPythonNotesFn(contentEl, {
+        progress,
+        onOpenNote: (fileName) => openNote(fileName),
+        onLockedNote: (fileName, rowEl) => openNote(fileName, rowEl),
+        announce,
+        doc,
+      });
+    } catch {
+      return undefined;
+    }
+    if (!folder || typeof folder !== 'object') return undefined;
+    notesFolder = folder;
+    return () => {
+      if (notesFolder === folder) notesFolder = null;
+      try {
+        if (typeof folder.destroy === 'function') folder.destroy();
+      } catch {
+        // A bad cleanup must not break the Desktop.
+      }
+    };
+  }
+
+  // Updates the open Notes_Folder_Window rows in place (R3.12). Display only.
+  function updateNotesFolder() {
+    try {
+      if (notesFolder && typeof notesFolder.update === 'function') notesFolder.update(progress);
+    } catch {
+      // A throwing folder must not break the Desktop (R11.6).
+    }
+  }
+
+  // Opens a Note by its Note_File_Name with the current Session_Progress:
+  // the Note_Window when unlocked, the Not_Available_Dialog when locked.
+  // Opens nothing while a Desktop_Dialog is open (R7.1). Returns the result
+  // openFile reports, or null for an id that is not a Note_File_Name.
+  function openNote(fileName, opener) {
+    const note = getNote(fileName);
+    if (!note) return null;
+    const status = noteStatus(note, progress);
+    const result = { kind: 'note', fileId: note.fileName, status };
+    if (destroyed || desktopDialogOpen()) return result;
+    if (status === 'unlocked') openNoteWindow(note);
+    else openNoteUnavailableDialog(note.fileName, opener);
+    return result;
+  }
+
+  // Opens the Note_Window, or focuses it when already open (R3.9, R5.8).
+  function openNoteWindow(note) {
+    try {
+      wm.open({
+        id: `note:${note.fileName}`,
+        title: note.fileName,
+        ...PYTHON_NOTES_WINDOW_SIZES.note,
+        render: (contentEl) => {
+          try {
+            renderNoteWindowFn(contentEl, {
+              note,
+              onTryIt: () => tryNoteExample(note),
+              announce,
+              doc,
+            });
+          } catch {
+            // A throwing renderer leaves an empty window (R11.6).
+          }
+          return undefined;
+        },
+      });
+    } catch {
+      // The Desktop keeps working (R11.6).
+    }
+  }
+
+  // ---- Scratchpad (one window, opened by a Note's "Try it") -----------------
+
+  const SCRATCHPAD_WINDOW = Object.freeze({ id: 'app:scratchpad', title: 'Scratchpad' });
+  let scratchpad = null; // Scratchpad controller while its window is open
+
+  // Any Desktop_Dialog, including the Ending_B_Screen (R7.1, R7.2).
+  function desktopDialogOpen() {
+    return Boolean(activeDialog || endingB);
+  }
+
+  // The Desktop noteKeystroke for the Code_Box; a throwing one is ignored (R11.6).
+  function scratchpadKeystroke() {
+    if (typeof opts.noteKeystroke !== 'function') return;
+    try {
+      opts.noteKeystroke();
+    } catch {
+      // The Scratchpad keeps working.
+    }
+  }
+
+  // Renders the Scratchpad on the shared runner (R6.16). A throwing renderer
+  // leaves an empty window and the Desktop working (R11.6).
+  function mountScratchpad(contentEl) {
+    let pad = null;
+    try {
+      pad = renderScratchpadFn(contentEl, {
+        runner: getRunner(),
+        noteKeystroke: scratchpadKeystroke,
+        announce,
+        isDialogOpen: desktopDialogOpen,
+        doc,
+      });
+    } catch {
+      return undefined;
+    }
+    if (!pad || typeof pad !== 'object') return undefined;
+    scratchpad = pad;
+    // Closing drops the controller and its text; dispose makes late results stale (R6.15).
+    return () => {
+      if (scratchpad === pad) scratchpad = null;
+      try {
+        if (typeof pad.dispose === 'function') pad.dispose();
+      } catch {
+        // A bad cleanup must not break the Desktop.
+      }
+    };
+  }
+
+  // The example code of a Note as one Code_Box text.
+  function exampleCodeText(note) {
+    try {
+      return Array.isArray(note.exampleCode) ? note.exampleCode.join('\n') : '';
+    } catch {
+      return '';
+    }
+  }
+
+  // "Try it": opens or focuses the one Scratchpad, sets the example code,
+  // and focuses the Code_Box (R5.6, R5.7, R6.2). Changes nothing while a
+  // Desktop_Dialog is open (R7.1).
+  function tryNoteExample(note) {
+    if (destroyed || desktopDialogOpen()) return;
+    const code = exampleCodeText(note);
+    try {
+      // wm.open focuses the window when it is already open.
+      wm.open({
+        id: SCRATCHPAD_WINDOW.id,
+        title: SCRATCHPAD_WINDOW.title,
+        ...PYTHON_NOTES_WINDOW_SIZES.scratchpad,
+        render: (contentEl) => mountScratchpad(contentEl),
+      });
+    } catch {
+      // The Desktop keeps working (R11.6).
+    }
+    const pad = scratchpad;
+    if (!pad) return;
+    try {
+      if (typeof pad.setCode === 'function') pad.setCode(code);
+      if (typeof pad.focusCodeBox === 'function') pad.focusCodeBox();
+    } catch {
+      // A throwing Scratchpad leaves the other windows working (R11.6).
+    }
+  }
+
+  // True for the Notes_Folder_Window, a Note_Window, or the Scratchpad.
+  function isPythonNotesWindow(id) {
+    return id === APP_CONFIG.pythonNotes.id || id === SCRATCHPAD_WINDOW.id ||
+      (typeof id === 'string' && id.startsWith('note:'));
+  }
+
+  // Closes every Python Notes window, so no Python Notes state is kept (R11.5).
+  function closePythonNotesWindows() {
+    let ids = [];
+    try {
+      ids = Object.keys(wm.getState().windows || {}).filter(isPythonNotesWindow);
+    } catch {
+      ids = [];
+    }
+    for (const id of ids) {
+      try {
+        wm.close(id);
+      } catch {
+        // Keep closing the rest.
+      }
+    }
+    disposeScratchpad();
+    notesFolder = null;
+  }
+
+  // Makes every later Run_Result stale and drops the controller (R11.5).
+  function disposeScratchpad() {
+    const pad = scratchpad;
+    scratchpad = null;
+    if (!pad) return;
+    try {
+      if (typeof pad.dispose === 'function') pad.dispose();
+    } catch {
+      // Already disposed or broken; nothing else to drop.
+    }
+  }
+
+  // The Not_Available_Dialog for a locked Note on the shared Unlock_Dialog
+  // (R3.10). It starts no puzzle; on close focus returns to `opener` (R3.11).
+  function openNoteUnavailableDialog(fileName, opener) {
+    const returnTo = opener || doc.activeElement;
+    const content = doc.createElement('div');
+    const p = doc.createElement('p');
+    p.className = 'unlock-dialog__message';
+    p.textContent = `${fileName} is not available yet.`;
+    const pre = doc.createElement('p');
+    pre.className = 'unlock-dialog__prerequisite';
+    pre.textContent = LOCKED_TEXT;
+    const closeBtn = doc.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'unlock-dialog__close';
+    closeBtn.textContent = 'Close';
+    closeBtn.addEventListener('click', closeActiveDialog);
+    content.append(p, pre, closeBtn);
+    let dialog = null;
+    try {
+      dialog = openUnlockDialog(dialogLayer, {
+        title: 'Not available yet',
+        content,
+        initialFocus: closeBtn,
+        onEscape: closeActiveDialog,
+        fallbackFocus: focusIconGrid,
+        doc,
+      });
+    } catch {
+      return; // no dialog opened, so nothing to track
+    }
+    activeDialog = { close: () => dialog.close(), opener: returnTo };
+    wm.setInert(true);
+    reportDialogOpen(activeDialog);
   }
 
   // ---- File opening and dialogs --------------------------------------------
@@ -1190,6 +1452,9 @@ export function mountDesktop(root, opts = {}) {
       if (!activeDialog) openThoughtsWindow();
       return { kind: 'thoughts', fileId: THOUGHTS_FILE.id };
     }
+    // Note_File_Names never go through routeOpen either (R5.8 to R5.10).
+    const noteResult = openNote(fileId);
+    if (noteResult) return noteResult;
     const route = routeOpen(fileId, progress);
     if (activeDialog) return route;
     if (route.kind === 'notes' || route.kind === 'contacts') openRewardWindow(route.fileId);
@@ -1208,6 +1473,7 @@ export function mountDesktop(root, opts = {}) {
     for (const v of views.values()) {
       if (v && typeof v.update === 'function') v.update(explorerFiles);
     }
+    updateNotesFolder(); // an open Notes_Folder_Window updates in place (R3.12)
   }
   function destroy() {
     if (destroyed) return;
@@ -1221,11 +1487,27 @@ export function mountDesktop(root, opts = {}) {
       view.removeEventListener('resize', onViewResize);
     }
     startMenu.destroy();
-    wm.destroy();
+    wm.destroy(); // window cleanups dispose the Scratchpad
     taskbar.destroy();
     views.clear();
     thoughtsView = null;
+    notesFolder = null; // keep no Python Notes state (R11.5)
+    disposeScratchpad(); // later Run_Results stay ignored (R11.5)
     element.remove();
+  }
+
+  // Sets tutorialComplete in the Session_Progress only. Never saves (the
+  // Success_Transition saves), fires no hook, moves no focus. No-op after destroy.
+  function markTutorialComplete() {
+    if (destroyed) return;
+    try {
+      progress = isCurrentProgress(progress)
+        ? mergeProgress(progress, { tutorialComplete: true })
+        : { ...progress, tutorialComplete: true }; // plain copy, like setShownThoughtIds
+    } catch {
+      return; // a hostile session object: keep it as it is
+    }
+    updateNotesFolder(); // 01_print.txt turns unlocked in place (R3.12)
   }
 
   return {
@@ -1238,6 +1520,7 @@ export function mountDesktop(root, opts = {}) {
     markShown,
     getProgress: () => progress,
     setShownThoughtIds,
+    markTutorialComplete,
     // Hosts for later tasks (atmosphere toast, dialogs, focus).
     dimEl: dim,
     toastHost,

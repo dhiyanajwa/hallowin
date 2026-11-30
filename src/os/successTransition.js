@@ -9,7 +9,8 @@ export const FADE_MS = 2000;
 // Runs the success sequence: starts the chime (failure is ignored), shows the
 // Feedback_Message, fades the Lock_Screen out over FADE_MS to reveal the
 // desktop made by `mountDesktop(root)`, and saves tutorialComplete once the
-// desktop displays.
+// desktop displays. It then calls `desktop.markTutorialComplete()` (when the
+// Desktop has it) so the session copy matches, even if the save threw.
 // Calm Mode needs no branch: the chime volume is fixed and the fade is a plain
 // opacity change with no flicker.
 // Returns { desktop, done } where `done` resolves when the fade has finished.
@@ -50,6 +51,16 @@ export function runSuccessTransition({
     save({ ...load(), tutorialComplete: true });
   } catch {
     // Persistence failures are ignored.
+  }
+
+  // The Desktop mounted before the save, so tell its session copy too.
+  // Runs even when the save threw. A missing or throwing method changes nothing.
+  try {
+    if (desktop && typeof desktop.markTutorialComplete === 'function') {
+      desktop.markTutorialComplete();
+    }
+  } catch {
+    // Session update failures are ignored; the fade and timer go on.
   }
 
   const done = new Promise((resolve) => {

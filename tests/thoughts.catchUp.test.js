@@ -57,7 +57,7 @@ const ALL_IDS = [
 
 test("a version 1 save with tutorialComplete catches up t-desktop only", () => {
   const p = migrateProgress(V1);
-  assert.equal(p.version, 6);
+  assert.equal(p.version, 7);
   assert.deepEqual(p.shownThoughtIds, ["t-desktop"]);
 });
 

@@ -17,9 +17,9 @@ const RUNS = { numRuns: 200 };
 
 const hint = fc.integer({ min: 0, max: 3 });
 
-// Any valid v6 Progress: every field set, shownQuestIds a unique subset of the catalog.
+// Any valid v7 Progress: every field set, shownQuestIds a unique subset of the catalog.
 const v4Progress = fc.record({
-  version: fc.constant(6),
+  version: fc.constant(7),
   bootSeen: fc.boolean(),
   stickyDismissed: fc.boolean(),
   hintLevel: hint,
@@ -45,7 +45,7 @@ const v4Progress = fc.record({
 test('Property 12: resetProgressObject(p) deep-equals defaultProgress(p.calmMode)', () => {
   fc.assert(
     fc.property(v4Progress, (p) => {
-      // The generated object is valid v6: migration keeps it unchanged.
+      // The generated object is valid v7: migration keeps it unchanged.
       assert.deepStrictEqual(migrateProgress(p), p);
       const before = structuredClone(p);
 

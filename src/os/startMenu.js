@@ -5,11 +5,49 @@
 import { createFocusTrap } from '../game/focusTrap.js';
 import { mountControls, unmountControls } from './controls.js';
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+// Python_Notes_Icon: an original notebook with rings and a code prompt,
+// built in code and hidden from assistive tech (R3.3). Falls back to
+// createElement when the document has no createElementNS (test DOM).
+export function createPythonNotesIcon(doc = globalThis.document) {
+  const mk = (tag, attrs) => {
+    const el = typeof doc.createElementNS === 'function'
+      ? doc.createElementNS(SVG_NS, tag)
+      : doc.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    return el;
+  };
+  const svg = mk('svg', {
+    class: 'python-notes-icon',
+    viewBox: '0 0 32 32',
+    width: '32',
+    height: '32',
+    'aria-hidden': 'true',
+    focusable: 'false',
+  });
+  svg.append(
+    mk('rect', { x: '7', y: '3', width: '20', height: '26', rx: '3', fill: '#e8dcc0', stroke: '#5a4a32', 'stroke-width': '1.5' }),
+    mk('path', { d: 'M5 9 h4 M5 16 h4 M5 23 h4', stroke: '#5a4a32', 'stroke-width': '2', 'stroke-linecap': 'round' }),
+    mk('path', { d: 'M12 11 l3 2.5 l-3 2.5', fill: 'none', stroke: '#2f6b3a', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
+    mk('path', { d: 'M17 16 h5 M12 21 h10', stroke: '#5a4a32', 'stroke-width': '1.5', 'stroke-linecap': 'round' }),
+  );
+  return svg;
+}
+
+// Pinned apps. An entry with `svgIcon` renders that SVG builder instead of its glyph text.
 export const PINNED_APPS = Object.freeze([
   Object.freeze({ id: 'explorer', label: 'File Explorer', glyph: '\u{1F4C1}' }),
   Object.freeze({ id: 'notes', label: 'Notes', glyph: '\u{1F4DD}' }),
   Object.freeze({ id: 'recycle', label: 'Recycle Bin', glyph: '\u{1F5D1}' }),
+  Object.freeze({ id: 'pythonNotes', label: 'Python Notes', glyph: '', svgIcon: createPythonNotesIcon }),
 ]);
+
+// Fills an aria-hidden icon slot with the entry's SVG or its glyph text.
+export function fillAppIcon(slot, app, doc = globalThis.document) {
+  if (app && typeof app.svgIcon === 'function') slot.append(app.svgIcon(doc));
+  else slot.textContent = app ? app.glyph : '';
+}
 
 const RECOMMENDED_IDS = ['note.txt', 'mira_diary.txt', 'messages.db', 'contacts.zip'];
 
@@ -100,7 +138,7 @@ export function createStartMenu({
     const glyph = doc.createElement('span');
     glyph.className = 'start-menu__glyph';
     glyph.setAttribute('aria-hidden', 'true');
-    glyph.textContent = app.glyph;
+    fillAppIcon(glyph, app, doc);
     const label = doc.createElement('span');
     label.textContent = app.label;
     btn.append(glyph, label);

@@ -122,10 +122,32 @@ function expectedCatchUp(p) {
   ).map(([id]) => id);
 }
 
-// Expected v6 object, keys in PROGRESS_KEYS order.
+// Independent copy of the Requirement 2.1 note unlock table (hallowin-python-notes):
+// each Note_Quest id with the lowest Chapter_Level that unlocks its Note.
+// Every Note also needs tutorialComplete === true.
+const NOTE_TABLE = [
+  ['note-print', 0],
+  ['note-variables', 1],
+  ['note-slicing', 2],
+  ['note-lists', 3],
+  ['note-loops', 4],
+  ['note-if-else', 5],
+  ['note-functions', 6],
+];
+
+// Stored ids followed by the missing Note_Catch_Up_Ids, in catalog order.
+function withNoteCatchUp(p, ids) {
+  const level = chapterLevelOf(p);
+  const notes = NOTE_TABLE.filter(([, min]) => p.tutorialComplete === true && level >= min)
+    .map(([id]) => id)
+    .filter((id) => !ids.includes(id));
+  return [...ids, ...notes];
+}
+
+// Expected v7 object, keys in PROGRESS_KEYS order.
 function expectedV6(save, chapter1, chapters23, shownQuestIds) {
   const out = {
-    version: 6,
+    version: 7,
     bootSeen: save.bootSeen,
     stickyDismissed: save.stickyDismissed,
     hintLevel: save.hintLevel,
@@ -143,6 +165,8 @@ function expectedV6(save, chapter1, chapters23, shownQuestIds) {
   };
   // Older saves gain the Catch_Up_Ids of their migrated fields (R7.5, R8.5).
   out.shownThoughtIds = expectedCatchUp(out);
+  // v7: they also gain the missing Note_Catch_Up_Ids.
+  out.shownQuestIds = withNoteCatchUp(out, out.shownQuestIds);
   return out;
 }
 

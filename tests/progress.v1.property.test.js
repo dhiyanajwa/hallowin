@@ -53,12 +53,30 @@ const expectedCatchUp = (p) => {
   return CATCH_UP_TABLE.filter(([, holds]) => holds(p, level)).map(([id]) => id);
 };
 
+// Independent oracle of the python-notes R2.1 Note_Unlock_Rule table,
+// as Note_Quest ids in Quest_Catalog order.
+const NOTE_TABLE = [
+  ['note-print', 0],
+  ['note-variables', 1],
+  ['note-slicing', 2],
+  ['note-lists', 3],
+  ['note-loops', 4],
+  ['note-if-else', 5],
+  ['note-functions', 6],
+];
+
+const expectedNoteCatchUp = (p) => {
+  if (p.tutorialComplete !== true) return [];
+  const level = chapterLevel(p);
+  return NOTE_TABLE.filter(([, min]) => level >= min).map(([id]) => id);
+};
+
 test('Property 25: valid v1 keeps every value and new fields default', () => {
   fc.assert(
     fc.property(v1Arb, (v1) => {
       assert.deepEqual(migrateProgress(v1), {
         ...v1,
-        version: 6,
+        version: 7,
         chapter1Complete: false,
         chapter1HintLevel: 0,
         chapter2Complete: false,
@@ -72,7 +90,7 @@ test('Property 25: valid v1 keeps every value and new fields default', () => {
         chapter6Complete: false,
         chapter6HintLevel: 0,
         endingChosen: null,
-        shownQuestIds: [],
+        shownQuestIds: expectedNoteCatchUp(v1),
         shownThoughtIds: expectedCatchUp(v1),
       });
     }),

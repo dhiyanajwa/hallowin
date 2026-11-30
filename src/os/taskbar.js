@@ -1,7 +1,8 @@
 // Taskbar: Start_Button, pinned app buttons, Task_Buttons, System_Tray.
 //
 // createTaskbar({ doc, apps, onStart, onApp, onTaskClick, now, hour12, intervalMs })
-//   apps:        [{ id, label, icon? }] pinned app buttons (icon is a short glyph)
+//   apps:        [{ id, label, icon?, svgIcon? }] pinned app buttons (icon is a
+//                short glyph; svgIcon(doc) builds an aria-hidden inline SVG)
 //   onStart:     () => void, Start_Button activated
 //   onApp:       (appId) => void, pinned app button activated
 //   onTaskClick: (windowId) => void, Task_Button activated (wire to wm.taskbarClick)
@@ -63,7 +64,9 @@ export function createTaskbar({
     b.className = 'taskbar__btn taskbar__app';
     b.dataset.appId = app.id;
     b.setAttribute('aria-label', app.label);
-    b.textContent = app.icon || app.label;
+    // An inline SVG builder (aria-hidden) wins over the glyph text.
+    if (typeof app.svgIcon === 'function') b.append(app.svgIcon(d));
+    else b.textContent = app.icon || app.label;
     b.addEventListener('click', () => {
       if (typeof onApp === 'function') onApp(app.id);
     });

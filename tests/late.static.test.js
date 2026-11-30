@@ -282,8 +282,8 @@ test("new user-facing strings contain no gore or threat words", () => {
 
 // --- No new apps (R18.7) ---
 
-test("the pinned app list is still File Explorer, Notes, and Recycle Bin", () => {
-  assert.deepEqual(PINNED_APPS.map((a) => a.id), ["explorer", "notes", "recycle"]);
+test("the pinned app list is File Explorer, Notes, Recycle Bin, and Python Notes", () => {
+  assert.deepEqual(PINNED_APPS.map((a) => a.id), ["explorer", "notes", "recycle", "pythonNotes"]);
   assert.equal(DESKTOP_ICONS, PINNED_APPS);
   assert.deepEqual(recommendedFiles([]).map((f) => f.id), ["note.txt", "mira_diary.txt", "messages.db", "contacts.zip"]);
 });

@@ -5,11 +5,11 @@ import { PROGRESS_VERSION, deserializeProgress, migrateProgress } from '../src/g
 
 // Feature: hallowin-phase2-desktop, Property 24: Progress migration never throws and always yields valid v2
 // **Validates: Requirements 12.4**
-const isValidV6 = (p) =>
+const isValidV7 = (p) =>
   p !== null &&
   typeof p === 'object' &&
   p.version === PROGRESS_VERSION &&
-  PROGRESS_VERSION === 6 &&
+  PROGRESS_VERSION === 7 &&
   [
     'bootSeen',
     'stickyDismissed',
@@ -40,20 +40,20 @@ const isValidV6 = (p) =>
       'chapter4Complete,chapter4HintLevel,chapter5Complete,chapter5HintLevel,' +
       'chapter6Complete,chapter6HintLevel,endingChosen,shownQuestIds,shownThoughtIds,calmMode';
 
-test('Property 24: arbitrary JSON values migrate to valid v6', () => {
+test('Property 24: arbitrary JSON values migrate to valid v7', () => {
   fc.assert(
     fc.property(fc.jsonValue(), (v) => {
-      assert.ok(isValidV6(migrateProgress(v)));
-      assert.ok(isValidV6(deserializeProgress(JSON.stringify(v))));
+      assert.ok(isValidV7(migrateProgress(v)));
+      assert.ok(isValidV7(deserializeProgress(JSON.stringify(v))));
     }),
     { numRuns: 100 },
   );
 });
 
-test('Property 24: arbitrary strings deserialize to valid v6', () => {
+test('Property 24: arbitrary strings deserialize to valid v7', () => {
   fc.assert(
     fc.property(fc.string(), (s) => {
-      assert.ok(isValidV6(deserializeProgress(s)));
+      assert.ok(isValidV7(deserializeProgress(s)));
     }),
     { numRuns: 100 },
   );

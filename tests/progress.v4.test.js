@@ -69,13 +69,13 @@ function fullV4(calmMode) {
   };
 }
 
-test('PROGRESS_VERSION is 6', () => {
-  assert.equal(PROGRESS_VERSION, 6);
+test('PROGRESS_VERSION is 7', () => {
+  assert.equal(PROGRESS_VERSION, 7);
 });
 
-test('defaultProgress is the exact v6 default object', () => {
+test('defaultProgress is the exact v7 default object', () => {
   assertExact(defaultProgress(), {
-    version: 6,
+    version: 7,
     bootSeen: false,
     stickyDismissed: false,
     hintLevel: 0,
@@ -105,10 +105,10 @@ test('PROGRESS_KEYS has the exact R10.2 order', () => {
   assert.deepEqual(Object.keys(JSON.parse(serializeProgress(defaultProgress()))), EXPECTED_KEYS);
 });
 
-test('valid v1 save migrates to an exact v6 object', () => {
+test('valid v1 save migrates to an exact v7 object', () => {
   const v1 = { version: 1, bootSeen: true, stickyDismissed: true, hintLevel: 2, tutorialComplete: true, calmMode: true };
   assertExact(migrateProgress(v1), {
-    version: 6,
+    version: 7,
     bootSeen: true,
     stickyDismissed: true,
     hintLevel: 2,
@@ -126,14 +126,15 @@ test('valid v1 save migrates to an exact v6 object', () => {
     chapter6Complete: false,
     chapter6HintLevel: 0,
     endingChosen: null,
-    shownQuestIds: [],
+    // Note_Catch_Up_Ids: tutorialComplete is true, Chapter_Level 0.
+    shownQuestIds: ['note-print'],
     // Catch_Up_Ids: tutorialComplete is true, Chapter_Level 0.
     shownThoughtIds: ['t-desktop'],
     calmMode: true,
   });
 });
 
-test('valid v2 save migrates to an exact v6 object', () => {
+test('valid v2 save migrates to an exact v7 object', () => {
   const v2 = {
     version: 2,
     bootSeen: true,
@@ -145,7 +146,7 @@ test('valid v2 save migrates to an exact v6 object', () => {
     calmMode: false,
   };
   assertExact(migrateProgress(v2), {
-    version: 6,
+    version: 7,
     bootSeen: true,
     stickyDismissed: false,
     hintLevel: 1,
@@ -163,14 +164,15 @@ test('valid v2 save migrates to an exact v6 object', () => {
     chapter6Complete: false,
     chapter6HintLevel: 0,
     endingChosen: null,
-    shownQuestIds: [],
+    // Note_Catch_Up_Ids: tutorialComplete is true, Chapter_Level 1.
+    shownQuestIds: ['note-print', 'note-variables'],
     // Catch_Up_Ids: Chapter_Level 1.
     shownThoughtIds: ['t-desktop', 't-diary', 't-teamlink'],
     calmMode: false,
   });
 });
 
-test('valid v3 save migrates to an exact v6 object with cleaned shownQuestIds', () => {
+test('valid v3 save migrates to an exact v7 object with cleaned shownQuestIds', () => {
   const v3 = {
     version: 3,
     bootSeen: true,
@@ -184,7 +186,7 @@ test('valid v3 save migrates to an exact v6 object with cleaned shownQuestIds', 
     calmMode: true,
   };
   assertExact(migrateProgress(v3), {
-    version: 6,
+    version: 7,
     bootSeen: true,
     stickyDismissed: true,
     hintLevel: 0,
@@ -202,17 +204,18 @@ test('valid v3 save migrates to an exact v6 object with cleaned shownQuestIds', 
     chapter6Complete: false,
     chapter6HintLevel: 0,
     endingChosen: null,
-    shownQuestIds: ['find-diary', 'learn-print'],
+    // Cleaned stored ids, then the Note_Catch_Up_Ids for Chapter_Level 1.
+    shownQuestIds: ['find-diary', 'learn-print', 'note-print', 'note-variables'],
     // Catch_Up_Ids: Chapter_Level 1.
     shownThoughtIds: ['t-desktop', 't-diary', 't-teamlink'],
     calmMode: true,
   });
 });
 
-test('version 7 gives defaults', () => {
-  assertExact(migrateProgress({ version: 7 }), defaultProgress());
-  assertExact(migrateProgress({ ...fullV4(true), version: 7 }), defaultProgress());
-  assertExact(deserializeProgress('{"version":7}'), defaultProgress());
+test('version 8 gives defaults', () => {
+  assertExact(migrateProgress({ version: 8 }), defaultProgress());
+  assertExact(migrateProgress({ ...fullV4(true), version: 8 }), defaultProgress());
+  assertExact(deserializeProgress('{"version":8}'), defaultProgress());
 });
 
 test('resetProgressObject of a full v6 object keeps only calmMode', () => {

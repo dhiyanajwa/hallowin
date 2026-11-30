@@ -36,21 +36,22 @@ const V5 = {
   endingChosen: isEnding,
 };
 const V6 = { ...V5, shownThoughtIds: isStrArr };
-const REQUIRED = new Map([[1, V1], [2, V2], [3, V3], [4, V4], [5, V5], [6, V6]]);
+const V7 = { ...V6 };
+const REQUIRED = new Map([[1, V1], [2, V2], [3, V3], [4, V4], [5, V5], [6, V6], [7, V7]]);
 const ID_LISTS = new Map([['shownQuestIds', QUEST_IDS], ['shownThoughtIds', THOUGHT_IDS]]);
 
-// True when `v` is a valid v1, v2, v3, v4, v5, or v6 save.
+// True when `v` is a valid v1, v2, v3, v4, v5, v6, or v7 save.
 function isValidSave(v) {
   if (v === null || typeof v !== 'object' || Array.isArray(v)) return false;
   const checks = REQUIRED.get(v.version);
   return !!checks && Object.entries(checks).every(([k, ok]) => ok(v[k]));
 }
 
-// Asserts `p` is valid v6 progress with keys exactly PROGRESS_KEYS, in order.
-function assertValidV6(p) {
+// Asserts `p` is valid v7 progress with keys exactly PROGRESS_KEYS, in order.
+function assertValidV7(p) {
   assert.deepEqual(Object.keys(p), [...PROGRESS_KEYS]);
-  assert.equal(p.version, 6);
-  for (const [k, ok] of Object.entries(V6)) {
+  assert.equal(p.version, 7);
+  for (const [k, ok] of Object.entries(V7)) {
     if (!ID_LISTS.has(k)) assert.ok(ok(p[k]), `bad ${k}: ${String(p[k])}`);
   }
   // Both id lists hold only catalog ids, each once.
@@ -61,13 +62,13 @@ function assertValidV6(p) {
   }
 }
 
-// Checks one input against the property: valid v6 always, defaults when not a valid save.
+// Checks one input against the property: valid v7 always, defaults when not a valid save.
 function checkMigrate(input) {
   let out;
   assert.doesNotThrow(() => {
     out = migrateProgress(input);
   });
-  assertValidV6(out);
+  assertValidV7(out);
   if (!isValidSave(input)) assert.deepStrictEqual(out, defaultProgress());
 }
 
@@ -77,7 +78,7 @@ function checkDeserialize(str) {
   assert.doesNotThrow(() => {
     out = deserializeProgress(str);
   });
-  assertValidV6(out);
+  assertValidV7(out);
   let parsed;
   let parsedOk = true;
   try {
@@ -164,7 +165,7 @@ const badHint = fc.oneof(
   fc.constantFrom(NaN, Infinity, -Infinity),
 );
 const badVersion = fc.oneof(
-  fc.integer({ min: 7 }),
+  fc.integer({ min: 8 }),
   fc.integer({ max: 0 }),
   fc.double({ min: 1.01, max: 3.99 }).filter((n) => !Number.isInteger(n)),
   fc.constantFrom(NaN, Infinity),
@@ -194,9 +195,9 @@ const brokenV6 = fc
     return copy;
   });
 
-// Valid v6 fields with version 7 or higher.
+// Valid v6 fields with version 8 or higher.
 const futureVersion = fc
-  .tuple(v6, fc.oneof(fc.integer({ min: 7 }), fc.constant(Number.MAX_SAFE_INTEGER)))
+  .tuple(v6, fc.oneof(fc.integer({ min: 8 }), fc.constant(Number.MAX_SAFE_INTEGER)))
   .map(([save, version]) => ({ ...save, version }));
 
 // Plain descriptor for a throwing-getter object; built inside the property.
@@ -230,7 +231,7 @@ function buildThrowing({ save, key, proxy }) {
 
 // --- Properties ---------------------------------------------------------
 
-test('Property 8: fc.anything() migrates to valid v6, defaults when not a valid save', () => {
+test('Property 8: fc.anything() migrates to valid v7, defaults when not a valid save', () => {
   fc.assert(
     fc.property(fc.anything(), (v) => {
       checkMigrate(v);
@@ -246,7 +247,7 @@ test('Property 8: fc.anything() migrates to valid v6, defaults when not a valid 
   );
 });
 
-test('Property 8: arbitrary JSON and non-JSON strings deserialize to valid v6', () => {
+test('Property 8: arbitrary JSON and non-JSON strings deserialize to valid v7', () => {
   fc.assert(
     fc.property(fc.oneof(fc.json(), fc.string(), validSave.map((s) => JSON.stringify(s))), (s) => {
       checkDeserialize(s);
@@ -255,7 +256,7 @@ test('Property 8: arbitrary JSON and non-JSON strings deserialize to valid v6', 
   );
 });
 
-test('Property 8: valid v1 to v6 saves migrate to valid v6 with only known keys', () => {
+test('Property 8: valid v1 to v6 saves migrate to valid v7 with only known keys', () => {
   fc.assert(
     fc.property(validSave, (save) => {
       assert.ok(isValidSave(save));
@@ -278,7 +279,7 @@ test('Property 8: v6 with one field removed, retyped, or out of range gives defa
   );
 });
 
-test('Property 8: version 7 or higher gives defaults', () => {
+test('Property 8: version 8 or higher gives defaults', () => {
   fc.assert(
     fc.property(futureVersion, (save) => {
       checkMigrate(save);
@@ -297,7 +298,7 @@ test('Property 8: objects with throwing getters give defaults without throwing',
       assert.doesNotThrow(() => {
         out = migrateProgress(obj);
       });
-      assertValidV6(out);
+      assertValidV7(out);
       assert.deepStrictEqual(out, defaultProgress());
     }),
     RUNS,
