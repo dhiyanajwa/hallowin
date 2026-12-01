@@ -8,6 +8,7 @@ import {
   migrateProgress,
   deserializeProgress,
   loadProgress,
+  SCARE_IDS,
 } from '../src/game/progress.js';
 import { QUEST_IDS } from '../src/game/quests.js';
 import { THOUGHT_IDS } from '../src/game/thoughts.js';
@@ -60,6 +61,8 @@ const v6SaveArb = fc.record({
   endingChosen: fc.constantFrom('A', 'B', null),
   shownQuestIds: shownListArb,
   shownThoughtIds: fc.shuffledSubarray(THOUGHT_IDS),
+  shownScareIds: fc.shuffledSubarray(SCARE_IDS),
+  lastSeenAt: fc.oneof(fc.constant(null), fc.integer({ min: 0, max: 4102444800000 })),
   calmMode: fc.boolean(),
 });
 

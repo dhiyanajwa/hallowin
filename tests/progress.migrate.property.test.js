@@ -9,7 +9,7 @@ const isValidV7 = (p) =>
   p !== null &&
   typeof p === 'object' &&
   p.version === PROGRESS_VERSION &&
-  PROGRESS_VERSION === 7 &&
+  PROGRESS_VERSION === 8 &&
   [
     'bootSeen',
     'stickyDismissed',
@@ -34,13 +34,16 @@ const isValidV7 = (p) =>
   ['A', 'B', null].includes(p.endingChosen) &&
   Array.isArray(p.shownQuestIds) &&
   Array.isArray(p.shownThoughtIds) &&
+  Array.isArray(p.shownScareIds) &&
+  (p.lastSeenAt === null || Number.isFinite(p.lastSeenAt)) &&
   Object.keys(p).join() ===
     'version,bootSeen,stickyDismissed,hintLevel,tutorialComplete,chapter1Complete,chapter1HintLevel,' +
       'chapter2Complete,chapter2HintLevel,chapter3Complete,chapter3HintLevel,' +
       'chapter4Complete,chapter4HintLevel,chapter5Complete,chapter5HintLevel,' +
-      'chapter6Complete,chapter6HintLevel,endingChosen,shownQuestIds,shownThoughtIds,calmMode';
+      'chapter6Complete,chapter6HintLevel,endingChosen,shownQuestIds,shownThoughtIds,' +
+      'shownScareIds,lastSeenAt,calmMode';
 
-test('Property 24: arbitrary JSON values migrate to valid v7', () => {
+test('Property 24: arbitrary JSON values migrate to valid v8', () => {
   fc.assert(
     fc.property(fc.jsonValue(), (v) => {
       assert.ok(isValidV7(migrateProgress(v)));
@@ -50,7 +53,7 @@ test('Property 24: arbitrary JSON values migrate to valid v7', () => {
   );
 });
 
-test('Property 24: arbitrary strings deserialize to valid v7', () => {
+test('Property 24: arbitrary strings deserialize to valid v8', () => {
   fc.assert(
     fc.property(fc.string(), (s) => {
       assert.ok(isValidV7(deserializeProgress(s)));

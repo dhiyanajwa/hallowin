@@ -23,7 +23,7 @@ const V6_ORDER = [
   'chapter1Complete', 'chapter1HintLevel', 'chapter2Complete', 'chapter2HintLevel',
   'chapter3Complete', 'chapter3HintLevel', 'chapter4Complete', 'chapter4HintLevel',
   'chapter5Complete', 'chapter5HintLevel', 'chapter6Complete', 'chapter6HintLevel',
-  'endingChosen', 'shownQuestIds', 'shownThoughtIds', 'calmMode',
+  'endingChosen', 'shownQuestIds', 'shownThoughtIds', 'shownScareIds', 'lastSeenAt', 'calmMode',
 ];
 
 // Field kind per key.
@@ -57,11 +57,12 @@ function requiredFor(n) {
 
 // Fresh-game values, typed out by hand (R7.1).
 const DEFAULTS = {
-  version: 7, bootSeen: false, stickyDismissed: false, hintLevel: 0, tutorialComplete: false,
+  version: 8, bootSeen: false, stickyDismissed: false, hintLevel: 0, tutorialComplete: false,
   chapter1Complete: false, chapter1HintLevel: 0, chapter2Complete: false, chapter2HintLevel: 0,
   chapter3Complete: false, chapter3HintLevel: 0, chapter4Complete: false, chapter4HintLevel: 0,
   chapter5Complete: false, chapter5HintLevel: 0, chapter6Complete: false, chapter6HintLevel: 0,
-  endingChosen: null, shownQuestIds: [], shownThoughtIds: [], calmMode: false,
+  endingChosen: null, shownQuestIds: [], shownThoughtIds: [], shownScareIds: [], lastSeenAt: null,
+  calmMode: false,
 };
 
 // True when `v` is a value of the given field kind (in a saved object).
@@ -144,14 +145,14 @@ function oracleNoteCatchUp(p) {
 // Expected migration result for any input.
 // Valid v1 to v5: own fields kept, missing fields default, quest ids cleaned,
 // shownThoughtIds = Catch_Up_Ids. Valid v6: every field kept, both lists cleaned.
-// Then version 7, and the missing Note_Catch_Up_Ids appended to shownQuestIds.
+// Then version 8, and the missing Note_Catch_Up_Ids appended to shownQuestIds.
 // Anything else: defaults.
 function expectedFor(input) {
   if (!isValidSave(input)) return { ...DEFAULTS, shownQuestIds: [], shownThoughtIds: [] };
   const own = new Set(requiredFor(input.version));
   const out = {};
   for (const key of V6_ORDER) out[key] = own.has(key) ? input[key] : DEFAULTS[key];
-  out.version = 7;
+  out.version = 8;
   out.shownQuestIds = own.has('shownQuestIds') ? cleanIds(input.shownQuestIds, QUEST_IDS) : [];
   out.shownThoughtIds =
     input.version === 6 ? cleanIds(input.shownThoughtIds, THOUGHT_IDS) : oracleCatchUp(out);
@@ -297,7 +298,7 @@ const WRONG = {
 
 // A valid v6 save with exactly one field removed, retyped, or out of range.
 const brokenV6 = fc
-  .tuple(v6, fc.constantFrom(...V6_ORDER), fc.constantFrom('remove', 'retype', 'range'))
+  .tuple(v6, fc.constantFrom('version', ...requiredFor(6)), fc.constantFrom('remove', 'retype', 'range'))
   .chain(([save, key, how]) => {
     if (how === 'remove') return fc.constant({ save, key, remove: true });
     const kind = key === 'version' ? 'version' : KIND[key];

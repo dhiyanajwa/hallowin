@@ -1,0 +1,48 @@
+/* Fourth_Wall: the Ghost_Cursor shape and the File_Name_Glitch flicker.
+   No pointer property here; the player's own pointer is never changed (R10.4). */
+
+/* Ghost_Cursor_Element: appended to .desktop-root. The SVG top-left is the tip,
+   placed by an inline translate() from the viewport origin. 9500 sits above
+   the Taskbar (9000) and below the Title_Card and Ending_B_Screen (10000). */
+.fourth-wall__ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9500;
+  pointer-events: none;
+  opacity: 0.45; /* faint, within 0.3 to 0.6 */
+  transition: transform 2000ms ease-in-out; /* DRIFT_TIME_MS */
+}
+
+/* File_Name_Glitch: one dim flash in 400 ms, run once (2.5 flashes per second,
+   under the limit of three). Added only outside reduced motion (R3.6). */
+.explorer__name--glitch {
+  animation: fourth-wall-flicker 400ms ease-in-out 1;
+}
+
+@keyframes fourth-wall-flicker {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Calm Mode and reduced motion: no animation or transition (R10.3). */
+.calm-mode .fourth-wall__ghost,
+.calm-mode .explorer__name--glitch {
+  animation: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fourth-wall__ghost,
+  .explorer__name--glitch {
+    animation: none;
+    transition: none;
+  }
+}

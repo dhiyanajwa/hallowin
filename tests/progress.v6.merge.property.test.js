@@ -11,6 +11,7 @@ import {
   saveProgress,
   updateProgress,
   resetProgress,
+  SCARE_IDS,
 } from '../src/game/progress.js';
 import { QUEST_IDS } from '../src/game/quests.js';
 import { THOUGHT_IDS } from '../src/game/thoughts.js';
@@ -121,6 +122,8 @@ const validProgressArb = fc.record({
   endingChosen: endingArb,
   shownQuestIds: fc.shuffledSubarray([...QUEST_IDS]),
   shownThoughtIds: fc.shuffledSubarray([...THOUGHT_IDS]),
+  shownScareIds: fc.shuffledSubarray(SCARE_IDS),
+  lastSeenAt: fc.oneof(fc.constant(null), fc.integer({ min: 0, max: 4102444800000 })),
   calmMode: fc.boolean(),
 });
 
@@ -222,13 +225,15 @@ function unionIds(stored, added, catalog) {
 const own = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 
 // Reference model: OR for flags, max for levels, highest Ending_Rank for
-// endingChosen, ordered union for both id lists (string arrays only), replace
-// for calmMode. Invalid values are ignored.
+// endingChosen, ordered union for the id lists (string arrays only), max for
+// lastSeenAt (finite values only, null lowest), replace for calmMode.
+// Invalid values are ignored.
 function modelApply(model, patch) {
   const next = {
     ...model,
     shownQuestIds: [...model.shownQuestIds],
     shownThoughtIds: [...model.shownThoughtIds],
+    shownScareIds: [...model.shownScareIds],
   };
   for (const key of FLAG_KEYS) {
     if (own(patch, key) && isValidFlag(patch[key])) next[key] = model[key] || patch[key];
@@ -245,6 +250,12 @@ function modelApply(model, patch) {
   }
   if (own(patch, 'shownThoughtIds') && isStringList(patch.shownThoughtIds)) {
     next.shownThoughtIds = unionIds(model.shownThoughtIds, patch.shownThoughtIds, THOUGHT_IDS);
+  }
+  if (own(patch, 'shownScareIds') && isStringList(patch.shownScareIds)) {
+    next.shownScareIds = unionIds(model.shownScareIds, patch.shownScareIds, SCARE_IDS);
+  }
+  if (own(patch, 'lastSeenAt') && Number.isFinite(patch.lastSeenAt)) {
+    next.lastSeenAt = model.lastSeenAt === null ? patch.lastSeenAt : Math.max(model.lastSeenAt, patch.lastSeenAt);
   }
   if (own(patch, 'calmMode') && isValidFlag(patch.calmMode)) next.calmMode = patch.calmMode;
   return next;
@@ -347,6 +358,7 @@ test('Property 5: saves never remove a shown thought id', () => {
               ...initial,
               shownQuestIds: [...initial.shownQuestIds],
               shownThoughtIds: [...initial.shownThoughtIds],
+              shownScareIds: [...initial.shownScareIds],
             };
           // Every stored state seen so far: the pool of stale snapshots.
           const history = [loadProgress()];

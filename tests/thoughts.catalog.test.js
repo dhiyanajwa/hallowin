@@ -86,6 +86,18 @@ const EXPECTED = [
     level: 6,
     text: "I could send all of this. Or close the laptop and pretend I never saw any of it.",
   },
+  {
+    id: "t-cameback",
+    trigger: { type: "cameBack" },
+    level: 0,
+    text: "You came back. I knew you would.",
+  },
+  {
+    id: "t-ghostcursor",
+    trigger: { type: "ghostCursorOpened" },
+    level: 4,
+    text: "I didn't click that.",
+  },
 ];
 
 const LEADERS = EXPECTED.filter((t) => t.after === undefined && EXPECTED.some((f) => f.after === t.id));
@@ -101,7 +113,7 @@ function copyOf(id) {
 // --- Catalog content (R1.1, R1.2) ---
 
 test("THOUGHT_CATALOG equals the R1.1 table in order", () => {
-  assert.equal(THOUGHT_CATALOG.length, 12);
+  assert.equal(THOUGHT_CATALOG.length, 14);
   assert.deepStrictEqual(THOUGHT_CATALOG, EXPECTED);
 });
 

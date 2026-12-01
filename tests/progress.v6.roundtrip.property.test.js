@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fc from 'fast-check';
 import {
   PROGRESS_VERSION,
+  SCARE_IDS,
   serializeProgress,
   deserializeProgress,
 } from '../src/game/progress.js';
@@ -11,10 +12,10 @@ import { THOUGHT_IDS } from '../src/game/thoughts.js';
 
 const hintArb = fc.integer({ min: 0, max: 3 });
 
-// Any valid current (version 7) Progress, fields in PROGRESS_KEYS order.
+// Any valid current (version 8) Progress, fields in PROGRESS_KEYS order.
 // Shuffled subarrays hold catalog ids only, each once, so cleaning keeps them as they are.
 const v6Arb = fc.record({
-  version: fc.constant(7),
+  version: fc.constant(8),
   bootSeen: fc.boolean(),
   stickyDismissed: fc.boolean(),
   hintLevel: hintArb,
@@ -34,18 +35,20 @@ const v6Arb = fc.record({
   endingChosen: fc.constantFrom('A', 'B', null),
   shownQuestIds: fc.shuffledSubarray([...QUEST_IDS]),
   shownThoughtIds: fc.shuffledSubarray([...THOUGHT_IDS]),
+  shownScareIds: fc.shuffledSubarray(SCARE_IDS),
+  lastSeenAt: fc.oneof(fc.constant(null), fc.integer({ min: 0, max: 4102444800000 })),
   calmMode: fc.boolean(),
 });
 
 // Feature: hallowin-inner-thoughts, Property 6: Version 6 Progress round-trips
 // **Validates: Requirements 7.4, 7.8**
-test('Property 6: version 7 progress round-trips with no catch-up added', () => {
-  assert.equal(PROGRESS_VERSION, 7);
+test('Property 6: version 8 progress round-trips with no catch-up added', () => {
+  assert.equal(PROGRESS_VERSION, 8);
   fc.assert(
     fc.property(v6Arb, (p) => {
       const json = serializeProgress(p);
       const loaded = deserializeProgress(json);
-      // Loading a v7 save gives back the input, shownThoughtIds as stored (R7.4).
+      // Loading a v8 save gives back the input, shownThoughtIds as stored (R7.4).
       assert.deepEqual(loaded, p);
       // Serialize after deserialize after serialize equals serialize (R7.8).
       assert.equal(serializeProgress(loaded), json);

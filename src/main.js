@@ -116,6 +116,12 @@ function mountDesktop(parent) {
       notify({ type: 'dialogClosed' });
       think({ type: 'dialogClosed' });
     },
+    // Fourth_Wall (R9.3): the Late_Night_Message request and two Thought-only hooks.
+    fourthWall: true,
+    isTyping: () => gate.isTyping(),
+    requestLateNightMessage: () => atmosphere && atmosphere.requestLateNightMessage(),
+    onCameBack: () => think({ type: 'cameBack' }),
+    onGhostCursorOpened: () => think({ type: 'ghostCursorOpened' }),
   });
   atmosphere = installAtmosphere({
     dimEl: desktop.dimEl,
@@ -123,6 +129,9 @@ function mountDesktop(parent) {
     announce,
     onCalmModeChange,
     onToastChange: (visible) => notify({ type: visible ? 'wallpaperShown' : 'wallpaperClosed' }),
+    // The Fourth_Wall records a shown Late_Night_Message and decides when it must drop.
+    onLateNightShown: () => desktop.recordLateNightShown(),
+    isLateNightBlocked: () => desktop.isLateNightBlocked(),
   });
   quests = installQuestNotifier({
     toastHost: desktop.toastHost,

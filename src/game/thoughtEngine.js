@@ -243,6 +243,10 @@ function applyEvent(state, event, now, progress) {
       return onDesktopShown(state, now, progress);
     case "diaryOpenedAfterSolve":
       return offerTriggers(state, (t) => t.type === "diaryOpenedAfterSolve", now, progress);
+    // Fourth_Wall hooks: offer the Thought whose trigger type matches the event.
+    case "cameBack":
+    case "ghostCursorOpened":
+      return offerTriggers(state, (t) => t.type === event.type, now, progress);
     case "fileOpenedAfterSolve":
       return onFileOpened(state, event, now, progress);
     case "endingChosen":

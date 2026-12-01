@@ -93,7 +93,7 @@ function fileEvent(fileId) {
   return { type: "fileOpenedAfterSolve", fileId };
 }
 
-// Full v7 Progress at a Chapter_Level, with Tutorial_Done unless told otherwise.
+// Full v8 Progress at a Chapter_Level, with Tutorial_Done unless told otherwise.
 function atLevel(level, { ending = null, tutorialComplete = true, shownQuestIds = [] } = {}) {
   const p = { ...defaultProgress(), bootSeen: true, tutorialComplete, endingChosen: ending, shownQuestIds };
   FLAGS.forEach((key, i) => {
@@ -345,9 +345,9 @@ for (let level = 0; level <= 6; level += 1) {
       for (const [name, makeIds] of Object.entries(SHOWN_VARIANTS)) {
         const label = `ending ${JSON.stringify(ending)}, ${name}`;
         const stored = makeIds(level);
-        // Through the Progress_Store: a valid v7 save adds no catch-up ids (R10.3).
+        // Through the Progress_Store: a valid v8 save adds no catch-up ids (R10.3).
         const progress = deserializeProgress(serializeProgress(atLevel(level, { ending, shownQuestIds: stored })));
-        assert.equal(progress.version, 7, label);
+        assert.equal(progress.version, 8, label);
         assert.deepEqual(progress.shownQuestIds, stored, label);
 
         const today = queueAfter(stored, DESKTOP_SHOWN, { ...progress, tutorialComplete: false });
@@ -374,7 +374,7 @@ for (let version = 1; version <= 6; version += 1) {
           const save = { ...atLevel(level, { ending, tutorialComplete, shownQuestIds: chainIds(level) }), version };
           const migrated = migrateProgress(save);
           // A valid save that migrated, not one replaced with defaults.
-          assert.equal(migrated.version, 7, label);
+          assert.equal(migrated.version, 8, label);
           assert.equal(migrated.bootSeen, true, label);
           assert.equal(migrated.tutorialComplete, tutorialComplete, label);
 

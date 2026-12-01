@@ -250,10 +250,12 @@ test("the team page text extraction sees the heading, the comments, and the alt 
 
 // --- Triggers (R13.3) ---
 
-// True for a Thought_Trigger that fires only after a reward opened or the Desktop was shown.
+// True for a Thought_Trigger that fires only after a reward opened or the Desktop was shown,
+// or for the Fourth_Wall triggers cameBack and ghostCursorOpened.
 function isSafeTrigger(trigger) {
   if (!trigger) return false;
   if (trigger.type === "desktopShown" || trigger.type === "diaryOpenedAfterSolve") return true;
+  if (trigger.type === "cameBack" || trigger.type === "ghostCursorOpened") return true;
   return trigger.type === "fileOpenedAfterSolve" && REWARD_FILE_IDS.includes(trigger.fileId);
 }
 

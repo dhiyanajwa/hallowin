@@ -1,7 +1,13 @@
 // Pure Thought_Catalog, validation, and catch-up rule.
 // No imports, no DOM, no storage, no timers, never throws.
 
-export const THOUGHT_TRIGGERS = Object.freeze(["desktopShown", "diaryOpenedAfterSolve", "fileOpenedAfterSolve"]);
+export const THOUGHT_TRIGGERS = Object.freeze([
+  "desktopShown", "diaryOpenedAfterSolve", "fileOpenedAfterSolve",
+  "cameBack", "ghostCursorOpened",
+]);
+
+// Fourth_Wall Thoughts that only show from their live trigger, never catch up.
+const NO_CATCH_UP_IDS = Object.freeze(["t-cameback", "t-ghostcursor"]);
 
 // The Thought whose bubble never shows after an ending is chosen (R2.14).
 export const ENDING_THOUGHT_ID = "t-choice";
@@ -18,7 +24,8 @@ function deepFreeze(value) {
   return value;
 }
 
-// Twelve Thoughts in story order (R1.1). `level` is the Earliest_Level.
+// Twelve story Thoughts in order (R1.1), then the two Fourth_Wall Thoughts.
+// `level` is the Earliest_Level.
 export const THOUGHT_CATALOG = deepFreeze([
   { id: "t-desktop", trigger: { type: "desktopShown" }, level: 0, text: "Someone's laptop, still logged in. Nobody's touched it in a year... except someone has." },
   { id: "t-diary", trigger: { type: "diaryOpenedAfterSolve" }, level: 1, text: 'She knew someone was watching her. And she hid something "inside the computer." For whoever found it. For me?' },
@@ -32,6 +39,8 @@ export const THOUGHT_CATALOG = deepFreeze([
   { id: "t-doorlog", trigger: { type: "fileOpenedAfterSolve", fileId: "door_log.csv" }, level: 5, text: "Someone came in at 11:47. Her window opened at 11:49. She didn't wait for them. She got out." },
   { id: "t-trace", trigger: { type: "fileOpenedAfterSolve", fileId: "trace.exe" }, level: 6, text: "Every login comes from her laptop. The last one is today. She's still out there." },
   { id: "t-choice", after: "t-trace", level: 6, text: "I could send all of this. Or close the laptop and pretend I never saw any of it." },
+  { id: "t-cameback", trigger: { type: "cameBack" }, level: 0, text: "You came back. I knew you would." },
+  { id: "t-ghostcursor", trigger: { type: "ghostCursorOpened" }, level: 4, text: "I didn't click that." },
 ]);
 
 // Thought ids in catalog order, for the Progress_Store (R1.5).
@@ -148,6 +157,7 @@ export function catchUpHolds(id, progress) {
   try {
     const thought = getThought(id);
     if (!thought) return false;
+    if (NO_CATCH_UP_IDS.includes(thought.id)) return false;
     const level = chapterLevel(progress);
     if (thought.id === "t-desktop") return tutorialDone(progress) || level >= 1;
     return level >= thought.level;

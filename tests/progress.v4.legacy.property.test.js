@@ -123,10 +123,10 @@ function oracleNoteCatchUp(p) {
 
 // --- Expected results ---------------------------------------------------
 
-// Expected v7 object, keys in PROGRESS_KEYS order.
+// Expected v8 object, keys in PROGRESS_KEYS order.
 function expectedV7(save, chapter1, shownQuestIds) {
   const expected = {
-    version: 7,
+    version: 8,
     bootSeen: save.bootSeen,
     stickyDismissed: save.stickyDismissed,
     hintLevel: save.hintLevel,
@@ -136,6 +136,8 @@ function expectedV7(save, chapter1, shownQuestIds) {
     ...NEW_DEFAULTS,
     shownQuestIds,
     shownThoughtIds: [],
+    shownScareIds: [],
+    lastSeenAt: null,
     calmMode: save.calmMode,
   };
   // Catch-up is computed from the migrated fields, so stray later keys never count.

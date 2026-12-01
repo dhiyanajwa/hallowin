@@ -57,7 +57,7 @@ const ALL_IDS = [
 
 test("a version 1 save with tutorialComplete catches up t-desktop only", () => {
   const p = migrateProgress(V1);
-  assert.equal(p.version, 7);
+  assert.equal(p.version, 8);
   assert.deepEqual(p.shownThoughtIds, ["t-desktop"]);
 });
 
@@ -193,7 +193,7 @@ test("a migrated version 5 save at level 6 shows no bubble on load and the Thoug
     const article = win.find((e) => e.tagName === "ARTICLE");
     const lines = article.children.map((p) => p.textContent);
     assert.equal(lines.length, 12);
-    assert.deepEqual(lines, THOUGHT_CATALOG.map((t) => t.text));
+    assert.deepEqual(lines, ALL_IDS.map((id) => THOUGHT_CATALOG.find((t) => t.id === id).text));
   } finally {
     desktop.destroy();
     applyCalmMode(false);

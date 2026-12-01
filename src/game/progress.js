@@ -7,8 +7,11 @@
 import { QUEST_IDS, QUEST_CATALOG, NOTE_QUEST_IDS, RELEVANCE } from './quests.js';
 import { THOUGHT_IDS, catchUpIds } from './thoughts.js';
 
-export const PROGRESS_VERSION = 7;
+export const PROGRESS_VERSION = 8;
 export const STORAGE_KEY = 'hallowin.progress';
+
+// Scare_Ids of the once-only Fourth_Wall scares, in a fixed order (R8.4).
+export const SCARE_IDS = Object.freeze(['fileGlitch', 'lateNight', 'ghostCursor']);
 
 // Known fields in serialized order.
 export const PROGRESS_KEYS = Object.freeze([
@@ -32,6 +35,8 @@ export const PROGRESS_KEYS = Object.freeze([
   'endingChosen',
   'shownQuestIds',
   'shownThoughtIds',
+  'shownScareIds',
+  'lastSeenAt',
   'calmMode',
 ]);
 
@@ -58,6 +63,8 @@ export function defaultProgress(calmMode = false) {
     endingChosen: null,
     shownQuestIds: [],
     shownThoughtIds: [],
+    shownScareIds: [],
+    lastSeenAt: null,
     calmMode: calmMode === true,
   };
 }
@@ -87,6 +94,11 @@ export function normalizeShownIds(list) {
 // Any value -> thought catalog ids only, first occurrence kept, order kept. Never throws (R7.3).
 export function normalizeShownThoughtIds(list) {
   return normalizeIds(list, THOUGHT_IDS);
+}
+
+// Any value -> Scare_Ids only, first occurrence kept, order kept. Never throws (R8.4).
+export function normalizeShownScareIds(list) {
+  return normalizeIds(list, SCARE_IDS);
 }
 
 // True for an array whose every slot (holes included) holds a string.
@@ -169,6 +181,14 @@ function hasValidV7Fields(p) {
   return hasValidV6Fields(p);
 }
 
+// Valid lastSeenAt: null (never seen) or a finite ms value.
+const isSeenAt = (v) => v === null || Number.isFinite(v);
+
+// Valid v8 fields (shown scare ids and lastSeenAt added, R8.5).
+function hasValidV8Fields(p) {
+  return hasValidV7Fields(p) && isStringArray(p.shownScareIds) && isSeenAt(p.lastSeenAt);
+}
+
 // Defaults used when an older save lacks these fields.
 const CHAPTER1_DEFAULTS = Object.freeze({ chapter1Complete: false, chapter1HintLevel: 0 });
 const CHAPTER2_3_DEFAULTS = Object.freeze({
@@ -187,10 +207,22 @@ const LATE_DEFAULTS = Object.freeze({
   endingChosen: null,
 });
 
-// Builds a v7 object with only known fields, in key order.
+// Fourth_Wall fields for a save that predates version 8 (R8.7, R8.8).
+const FOURTH_WALL_DEFAULTS = Object.freeze({ shownScareIds: [], lastSeenAt: null });
+
+// Builds a current-version object with only known fields, in key order.
 // `ch1` supplies the Chapter 1 fields, `ch23` the Chapter 2/3 fields,
-// `ch456` the Chapter 4/5/6 fields and endingChosen.
-function buildV7(p, ch1, ch23, ch456, shownQuestIds, shownThoughtIds) {
+// `ch456` the Chapter 4/5/6 fields and endingChosen,
+// `fw` the cleaned shownScareIds and lastSeenAt (defaults when omitted).
+function buildCurrent(
+  p,
+  ch1,
+  ch23,
+  ch456,
+  shownQuestIds,
+  shownThoughtIds,
+  fw = FOURTH_WALL_DEFAULTS,
+) {
   return {
     version: PROGRESS_VERSION,
     bootSeen: p.bootSeen,
@@ -212,40 +244,60 @@ function buildV7(p, ch1, ch23, ch456, shownQuestIds, shownThoughtIds) {
     endingChosen: ch456.endingChosen,
     shownQuestIds,
     shownThoughtIds,
+    shownScareIds: [...fw.shownScareIds],
+    lastSeenAt: fw.lastSeenAt,
     calmMode: p.calmMode,
   };
 }
 
-// Valid v1 to v5 save -> v7 with no thought ids yet. Anything else -> null.
+// Valid v1 to v5 save -> v8 with no thought or scare ids yet. Anything else -> null.
 function migrateLegacy(data) {
   if (data.version === 1 && hasValidV1Fields(data)) {
-    return buildV7(data, CHAPTER1_DEFAULTS, CHAPTER2_3_DEFAULTS, LATE_DEFAULTS, [], []);
+    return buildCurrent(data, CHAPTER1_DEFAULTS, CHAPTER2_3_DEFAULTS, LATE_DEFAULTS, [], []);
   }
   if (data.version === 2 && hasValidV2Fields(data)) {
-    return buildV7(data, data, CHAPTER2_3_DEFAULTS, LATE_DEFAULTS, [], []);
+    return buildCurrent(data, data, CHAPTER2_3_DEFAULTS, LATE_DEFAULTS, [], []);
   }
   if (data.version === 3 && hasValidV3Fields(data)) {
     const ids = normalizeShownIds(data.shownQuestIds);
-    return buildV7(data, data, CHAPTER2_3_DEFAULTS, LATE_DEFAULTS, ids, []);
+    return buildCurrent(data, data, CHAPTER2_3_DEFAULTS, LATE_DEFAULTS, ids, []);
   }
   if (data.version === 4 && hasValidV4Fields(data)) {
-    return buildV7(data, data, data, LATE_DEFAULTS, normalizeShownIds(data.shownQuestIds), []);
+    return buildCurrent(data, data, data, LATE_DEFAULTS, normalizeShownIds(data.shownQuestIds), []);
   }
   if (data.version === 5 && hasValidV5Fields(data)) {
-    return buildV7(data, data, data, data, normalizeShownIds(data.shownQuestIds), []);
+    return buildCurrent(data, data, data, data, normalizeShownIds(data.shownQuestIds), []);
   }
   return null;
 }
 
-// Valid v6 or v7 save -> a fresh v7 copy with both id lists cleaned (R7.4, R8.6, R10.3).
+// Valid v6 or v7 save -> a fresh v8 copy with both id lists cleaned and the
+// Fourth_Wall defaults (R7.4, R8.6, R8.7, R10.3).
 function copyV7(data) {
-  return buildV7(
+  return buildCurrent(
     data,
     data,
     data,
     data,
     normalizeShownIds(data.shownQuestIds),
     normalizeShownThoughtIds(data.shownThoughtIds),
+  );
+}
+
+// Valid v8 save -> a fresh v8 copy with all three id lists cleaned (R8.6).
+function copyV8(data) {
+  const fw = {
+    shownScareIds: normalizeShownScareIds(data.shownScareIds),
+    lastSeenAt: data.lastSeenAt,
+  };
+  return buildCurrent(
+    data,
+    data,
+    data,
+    data,
+    normalizeShownIds(data.shownQuestIds),
+    normalizeShownThoughtIds(data.shownThoughtIds),
+    fw,
   );
 }
 
@@ -271,11 +323,13 @@ function appendNoteCatchUp(progress) {
   return progress;
 }
 
-// Migrate to v7. Returns null when the data is not a valid v1 to v7 save.
+// Migrate to v8. Returns null when the data is not a valid v1 to v8 save.
 function tryMigrate(data) {
   if (!isPlainObject(data)) return null;
-  // Current save: cleaned copy, no catch-up (R10.3).
-  if (data.version === PROGRESS_VERSION && hasValidV7Fields(data)) return copyV7(data);
+  // Current save: cleaned copy, no catch-up (R8.6).
+  if (data.version === PROGRESS_VERSION && hasValidV8Fields(data)) return copyV8(data);
+  // v7 save: cleaned copy plus the Fourth_Wall defaults, no catch-up (R8.7).
+  if (data.version === 7 && hasValidV7Fields(data)) return copyV7(data);
   // v6 save: stored thought ids kept (cleaned), no thought catch-up (R10.6).
   if (data.version === 6 && hasValidV6Fields(data)) return appendNoteCatchUp(copyV7(data));
   const built = migrateLegacy(data);
@@ -286,19 +340,19 @@ function tryMigrate(data) {
   return appendNoteCatchUp(built);
 }
 
-// True for a plain object with the current version and valid v7 fields.
+// True for a plain object with the current version and valid v8 fields.
 // The same test mergeProgress applies. Never throws (a throwing read is false).
 export function isCurrentProgress(value) {
   try {
-    return isPlainObject(value) && value.version === PROGRESS_VERSION && hasValidV7Fields(value);
+    return isPlainObject(value) && value.version === PROGRESS_VERSION && hasValidV8Fields(value);
   } catch {
     return false;
   }
 }
 
-// Valid v7 progress -> a fresh copy (catalog ids only). Anything else -> defaults.
-function validV7OrDefault(stored) {
-  if (isCurrentProgress(stored)) return copyV7(stored);
+// Valid v8 progress -> a fresh copy (catalog ids only). Anything else -> defaults.
+function validCurrentOrDefault(stored) {
+  if (isCurrentProgress(stored)) return copyV8(stored);
   return defaultProgress();
 }
 
@@ -330,12 +384,17 @@ function endingRank(v) {
   return v === 'A' || v === 'B' ? ENDING_RANK[v] : 0;
 }
 
+// Larger of a stored lastSeenAt (null or finite) and a finite patch value.
+function maxSeenAt(stored, value) {
+  return stored === null ? value : Math.max(stored, value);
+}
+
 // True when `patch` has its own field `key` (prototype keys are ignored).
 function hasField(patch, key) {
   return Object.prototype.hasOwnProperty.call(patch, key);
 }
 
-// Applies the known, correctly typed patch fields to `base` (a fresh v7 copy).
+// Applies the known, correctly typed patch fields to `base` (a fresh v8 copy).
 function applyPatch(base, patch) {
   for (const key of FLAG_KEYS) {
     if (hasField(patch, key) && isBool(patch[key])) base[key] = base[key] || patch[key];
@@ -357,19 +416,27 @@ function applyPatch(base, patch) {
     // Same ordered union for thought ids (R7.9).
     base.shownThoughtIds = normalizeShownThoughtIds([...base.shownThoughtIds, ...patch.shownThoughtIds]);
   }
+  if (hasField(patch, 'shownScareIds') && isStringArray(patch.shownScareIds)) {
+    // Same ordered union for Scare_Ids (R8.10).
+    base.shownScareIds = normalizeShownScareIds([...base.shownScareIds, ...patch.shownScareIds]);
+  }
+  if (hasField(patch, 'lastSeenAt') && Number.isFinite(patch.lastSeenAt)) {
+    // Maximum wins; a stored null is lower than any finite value (R8.11).
+    base.lastSeenAt = maxSeenAt(base.lastSeenAt, patch.lastSeenAt);
+  }
   if (hasField(patch, 'calmMode') && isBool(patch.calmMode)) base.calmMode = patch.calmMode;
   return base;
 }
 
 // Pure, never throws. Merges a save patch into stored progress without
-// reverting newer values: OR for flags, max for hint levels, union for ids,
-// highest Ending_Rank for endingChosen, replace for calmMode. Unknown keys
-// and wrong types in `patch` are ignored.
+// reverting newer values: OR for flags, max for hint levels and lastSeenAt,
+// union for ids, highest Ending_Rank for endingChosen, replace for calmMode.
+// Unknown keys and wrong types in `patch` are ignored.
 // Hint levels must pass the same isHint check as a loaded save (integer 0..3).
 export function mergeProgress(stored, patch) {
   let base;
   try {
-    base = validV7OrDefault(stored);
+    base = validCurrentOrDefault(stored);
   } catch {
     base = defaultProgress();
   }
@@ -379,6 +446,7 @@ export function mergeProgress(stored, patch) {
       ...base,
       shownQuestIds: [...base.shownQuestIds],
       shownThoughtIds: [...base.shownThoughtIds],
+      shownScareIds: [...base.shownScareIds],
     };
     return applyPatch(copy, patch);
   } catch {
@@ -387,8 +455,8 @@ export function mergeProgress(stored, patch) {
   }
 }
 
-// Pure, never throws: valid v1 to v7 -> v7 with note catch-up for v1 to v6,
-// anything else (including versions newer than 7) -> defaults.
+// Pure, never throws: valid v1 to v8 -> v8 with note catch-up for v1 to v6,
+// anything else (including versions newer than 8) -> defaults.
 export function migrateProgress(data) {
   try {
     return tryMigrate(data) ?? defaultProgress();
@@ -403,6 +471,7 @@ export function serializeProgress(progress) {
   for (const key of PROGRESS_KEYS) {
     if (key === 'shownQuestIds') out[key] = normalizeShownIds(progress.shownQuestIds);
     else if (key === 'shownThoughtIds') out[key] = normalizeShownThoughtIds(progress.shownThoughtIds);
+    else if (key === 'shownScareIds') out[key] = normalizeShownScareIds(progress.shownScareIds);
     else out[key] = progress[key];
   }
   return JSON.stringify(out);
@@ -417,7 +486,8 @@ export function deserializeProgress(json) {
   }
 }
 
-// Pure reset: every field back to default except calmMode (shownThoughtIds cleared too).
+// Pure reset: every field back to default except calmMode
+// (shownThoughtIds, shownScareIds and lastSeenAt cleared too, R8.15).
 export function resetProgressObject(progress) {
   return defaultProgress(progress && progress.calmMode === true);
 }

@@ -292,7 +292,8 @@ Worker. There is no backend.
   character's voice says what the clue means, for example "Someone's laptop,
   still logged in. Nobody's touched it in a year... except someone has."
   when the Desktop first appears.
-- There are twelve thoughts, frozen plain data in `src/game/thoughts.js`.
+- There are twelve thoughts (fourteen since [Fourth wall](#fourth-wall)
+  added two), frozen plain data in `src/game/thoughts.js`.
   Seven start from an event: the Desktop appearing, the diary opening after
   Chapter 1, and each Chapter 2 to 6 reward window opening after its solve.
   The other five follow one of those thoughts (for example, the team page
@@ -454,6 +455,78 @@ Worker. There is no backend.
   notifications appears after the update. "Reset game" locks every note
   again, so each "New note" notification can show again.
 
+### Fourth wall
+- Four small scares reach a little outside the fake laptop: the browser tab
+  title, a file name, the player's local time, and a cursor that is not the
+  player's. A new thought also notices when the player comes back after a
+  long absence. Spoilers below.
+- **Tab title** (after Chapter 2, may repeat). When the page is hidden (for
+  example, the player switches to another tab), the tab title reads "come
+  back...". The original title returns the moment the page is visible
+  again. It can happen on every later hide, and it saves nothing.
+- **File name glitch** (after Chapter 2, once per save). When File Explorer
+  is open (not minimized) and the player has done nothing for 3 seconds,
+  one unlocked file name, picked at random, shows "n_corvin" for 400 ms,
+  then its real name again. Only the visible text changes: a screen reader
+  still reads the real name and status, and the row's focus, selection,
+  and keys stay the same. With reduced motion the name swaps instantly
+  with no flicker. If File Explorer closes or redraws its list during the
+  glitch, the real names come back.
+- **Late-night message** (once per save). When the Desktop appears between
+  00:00 and 03:59 local time, a message toast from `n_corvin` says "Up late
+  again? So was she." It behaves like the other n_corvin toasts: it uses
+  the same toast slot, plays the message sound, is announced once, closes
+  after 8 seconds or with its close button, and tries once more about 3
+  seconds later if the player was typing. It is dropped, and not counted as
+  shown, if the tab is hidden, a dialog is open, an ending is running, or
+  another toast is visible. It can then show the next time the Desktop
+  appears inside those hours.
+- **Ghost cursor** (after Chapter 4, once per save). After 20 seconds with
+  no input on the Desktop, a faint cursor drifts in from the edge of the
+  screen over 2 seconds to `note.txt` in File Explorer (or to the File
+  Explorer icon when File Explorer is not visible), waits 500 ms, and opens
+  `note.txt` through the normal file opening. Then the thought "I didn't
+  click that." follows. With reduced motion the cursor appears on its
+  target with no movement and the file opens after 1 second. The player's
+  real pointer is never moved, captured, or hidden, and the ghost cursor
+  never takes clicks.
+- **Ghost cursor retry.** Any key press, mouse or pointer movement, click,
+  wheel, or touch during an attempt removes the cursor at once and opens
+  nothing. A dialog, an ending, a hidden tab, or Calm Mode also cancels it.
+  After one cancelled attempt, the ghost cursor may try once more after
+  another full 20 seconds of idle time. After two cancelled attempts it
+  stops for that Desktop. A page load starts the count again.
+- **Came back thought** (once per save). When the Desktop appears at least
+  12 hours after the player was last seen, the thought "You came back. I
+  knew you would." shows. The game saves the time it last saw the player
+  when the Desktop opens and each time the tab is hidden. It is a thought,
+  not a scare, so it follows the thought rules and also shows in Calm Mode.
+- Shared rules: no scare starts in Calm Mode, while the player is typing,
+  while a dialog is open (puzzle, "Not available yet", the ending choice,
+  the Ending B screen, or the title card), or during an ending. Every
+  scare goes through the existing scare gate. Turning Calm Mode on removes
+  the late-night toast, ends a running glitch or ghost cursor, and puts the
+  tab title back at once. "Reset game" and leaving the Desktop end every
+  effect and restore the tab title.
+- In Calm Mode and with reduced motion the new effects have no animation or
+  transition. The tab title, the file name glitch, and the ghost cursor make
+  no screen reader announcement, and nothing moves focus except opening
+  `note.txt`.
+- Privacy: the fourth wall reads only the local time and whether the page
+  is visible. It uses no camera, microphone, location, clipboard, file
+  picker, notification permission, pointer lock, or user name, and never
+  checks for developer tools. Its input listeners are passive and never
+  block or change an event.
+- Saved progress moved to version 8 with the new fields `shownScareIds` (the
+  once-per-save scares already shown: `fileGlitch`, `lateNight`,
+  `ghostCursor`) and `lastSeenAt` (the time the player was last seen, or
+  `null`), directly after `shownThoughtIds`. Version 1 to 7 saves migrate
+  automatically and start with `shownScareIds: []` and `lastSeenAt: null`,
+  so a returning player can see each once-per-save scare once and gets no
+  came back thought on the first Desktop after the update. Migration never
+  adds `t-cameback` or `t-ghostcursor`, so migrated saves get no bubble for
+  either. "Reset game" clears both fields and keeps only Calm Mode.
+
 ## ARG
 
 The game has a small alternate reality game (ARG) layer: some clues lead
@@ -519,7 +592,8 @@ src/
                           update the Desktop's session copy
     desktop.js            Desktop shell: wallpaper, icons, file opening,
                           Countdown owner, the ending flows, the
-                          thoughts.txt window, and the Python Notes windows
+                          thoughts.txt window, the Python Notes windows,
+                          and the opt-in fourth wall
     taskbar.js            Taskbar, task buttons, Full screen button, clock,
                           Calm Mode indicator, Countdown slot
     startMenu.js          Start menu, pinned apps, and the Python Notes icon
@@ -528,8 +602,10 @@ src/
     iconGrid.js           Pure arrow-key navigation for icon grids and lists
     clockText.js          Pure clock text (date fixed to Oct 31)
     atmosphere.js         Wallpaper scare, both n_corvin message toasts, the
-                          Ending B sign-in toast, the Ending A mira_hale
-                          toast, and toasts
+                          late-night n_corvin toast, the Ending B sign-in
+                          toast, the Ending A mira_hale toast, and toasts
+    fourthWall.js         Fourth wall shell: tab title, file name glitch,
+                          ghost cursor, idle time, and lastSeenAt saves
     questNotifier.js      Quest notification toasts (rendering, actions, focus)
     thoughtBubble.js      Thought bubble DOM shell: timers, holds, pauses,
                           focus, announcements, and saving shown thoughts
@@ -551,8 +627,10 @@ src/
     files.js              Pure file catalog, chapter chain, status, open routing,
                           "Solve ... first." lines, and the File Explorer list
                           with thoughts.txt
-    progress.js           Saved progress (version 7), migration of versions 1
-                          to 6 with thought and note catch-up, and merged saves
+    progress.js           Saved progress (version 8), migration of versions 1
+                          to 7 with thought and note catch-up, merged saves,
+                          and the Scare_Id list
+    fourthWallRules.js    Pure fourth wall constants, texts, and decisions
     pythonNotesCatalog.js Pure catalog of the seven Python Notes and their
                           unlock rule
     countdown.js          Pure Countdown model: remaining time, pauses, MM:SS
@@ -583,7 +661,7 @@ styles/
   a11y.css, boot.css, lockscreen.css, controls.css, notes.css,
   unlockDialog.css, desktop.css, taskbar.css, startMenu.css,
   windows.css, explorer.css, contacts.css, puzzle.css, endings.css,
-  thoughts.css, pythonNotes.css
+  thoughts.css, pythonNotes.css, fourthWall.css
 assets/images/
   hallowin-logo.svg, mira-avatar.svg, wallpaper.svg,
   team-daniel.svg, team-iris.svg, team-tomas.svg, team-blank.svg
@@ -603,8 +681,10 @@ tests/                    Unit and property tests (node --test, fast-check)
   progress.v5.test.js                 Version 5 defaults, key order, migration, merge, Reset
   progress.v6.test.js                 Version 6 defaults, key order, shown thoughts, Reset
   progress.v7.test.js                 Version 7 note catch-up, current-version check, Reset
+  progress.v8.test.js                 Version 8 fields, Scare_Ids, migration, merge, Reset
   questSim.js             Quest engine test harness (not a test file)
   thoughtSim.js           Thought engine and bubble test harness (not a test file)
+  fourthWallHarness.js    Fourth wall test harness (not a test file)
 docs/manual-qa.md         Manual QA checklist
 ```
 
@@ -976,6 +1056,45 @@ credits lines, the letter read from all its lines, the later Credits window
 time, and a "Continue" click before reopening `send_evidence.exe`. No other
 existing test file changed.
 
+New for the fourth wall: `src/game/fourthWallRules.js` (pure, imports only
+`progress.js`), `src/os/fourthWall.js` (imported only by `desktop.js`, never
+imports `thoughtBubble.js` or `questNotifier.js`), and
+`styles/fourthWall.css`. Changed files:
+
+- `src/game/progress.js`: version 8, `shownScareIds` and `lastSeenAt`, the
+  frozen `SCARE_IDS` list and `normalizeShownScareIds`, the merge rules
+  (ordered union for `shownScareIds`, maximum for `lastSeenAt`), and version
+  7 saves counted as older saves. It still imports only `quests.js` and
+  `thoughts.js`.
+- `src/game/thoughts.js`: the thoughts `t-cameback` and `t-ghostcursor`
+  appended after `t-choice`, the trigger types `cameBack` and
+  `ghostCursorOpened`, and no catch-up for either thought. It still imports
+  nothing.
+- `src/game/thoughtEngine.js`: `applyEvent` got cases for the `cameBack`
+  and `ghostCursorOpened` events. The design expected no change here, but
+  without these cases the engine ignored both events, so this fix was added
+  during implementation with the user's approval.
+- `src/os/atmosphere.js`: the late-night toast (`requestLateNightMessage`,
+  registered as `lateNight`) with the `onLateNightShown` and
+  `isLateNightBlocked` options. Its text comes from `fourthWallRules.js`.
+  Every existing toast keeps its DOM, text, timing, and sound rule.
+- `src/os/desktop.js`: installs one fourth wall only when `mountDesktop`
+  gets `fourthWall: true`, so every other Desktop behaves as before. It
+  feeds the fourth wall the File Explorer rows, `openFile`, the Clock, the
+  visibility source, and the dialog and ending state, fires the new
+  `onCameBack` and `onGhostCursorOpened` hooks, requests the late-night
+  toast when the Desktop appears, and destroys the fourth wall on "Reset
+  game" and on destroy. `DESKTOP_FIELDS` did not change.
+- `src/main.js`: passes `fourthWall: true`, `isTyping: () =>
+  gate.isTyping()`, and `requestLateNightMessage` to the Desktop, forwards
+  `onCameBack` and `onGhostCursorOpened` only to `think(...)`, and passes
+  `onLateNightShown` and `isLateNightBlocked` to the Atmosphere. Its import
+  statements did not change.
+- `styles/main.css`: the `@import` of `fourthWall.css`.
+
+The new tests and the edited existing tests are listed under
+[Fourth wall tests](#fourth-wall-tests).
+
 ## How to run
 
 Serve the repository root with any local static server, then open the printed
@@ -1011,6 +1130,79 @@ tests need no browser, no Pyodide, and no DOM.
 
 Pointer drag, real focus order, animation, sound, and real Python runs are
 checked by hand with [docs/manual-qa.md](docs/manual-qa.md).
+
+### Fourth wall tests
+
+New tests for the [Fourth wall](#fourth-wall). The property tests run at
+least 100 cases each.
+
+```
+tests/
+  fourthWallRules.test.js                   Exact constants and texts, late-night hours, 12-hour edges, row pick, ghost start point
+  fourthWall.tabTitle.test.js               "come back..." while hidden after Chapter 2, restore on return, destroy, Reset, Calm Mode, repeat
+  fourthWall.tabTitle.property.test.js      The tab title is the original title whenever the page is visible
+  fourthWall.fileGlitch.test.js             Glitch at 3000 ms, 400 ms name swap, unchanged row name for screen readers, flicker, reduced motion, early restore
+  fourthWall.lateNight.test.js              Late-night hour edges, toast DOM, sound, 8000 ms timeout, one announcement, retry, drops
+  fourthWall.lateNightRecord.test.js        A shown late-night toast records lateNight once, a dropped one records nothing
+  fourthWall.lastSeen.test.js               lastSeenAt saves at install and on every hide, failing saves, no save after destroy
+  fourthWall.cameBack.test.js               Came back hook at the 12-hour edges, t-cameback in Calm Mode and thoughts.txt, t-ghostcursor
+  fourthWall.ghost.test.js                  Ghost cursor level and idle gates, element attributes, target, reduced motion, cancels, one retry
+  fourthWall.ghostDesktop.test.js           Every dialog and ending cancels a ghost attempt; note.txt opens through openFile
+  fourthWall.ghost.property.test.js         No window opens after input in an attempt, at most two attempts, at most one completes
+  fourthWall.sharedRules.test.js            Calm Mode, typing window edges, each dialog kind, each ending phase, passive listeners
+  fourthWall.sharedRules.property.test.js   No scare starts in Calm Mode, while typing, with a dialog open, or during an ending
+  fourthWall.oncePerSave.test.js            Each once-per-save scare starts once, also after a reload and a failed save
+  fourthWall.oncePerSave.property.test.js   Each once-per-save scare starts at most once per save, across reloads
+  fourthWall.thoughts.test.js               The two new thoughts: entries, triggers, freezing, validation, engine events, no catch-up
+  fourthWall.wiring.test.js                 No change without fourthWall: true, main.js options and hooks, import rules
+  fourthWall.static.test.js                 Assets, banned names, CSS partial, motion guards, no cursor property, text rules
+  fourthWallHarness.test.js                 Self-test of the shared fourth wall harness
+  progress.v8.test.js                       Version 8 version, key order, defaults, Scare_Ids, migration, merge, Reset, imports
+  progress.v8.migrate.property.test.js      Migration never throws and keeps every field
+  progress.v8.merge.property.test.js        Merges never lower lastSeenAt or drop a Scare_Id
+  progress.v8.roundtrip.property.test.js    Version 8 progress round-trips
+  progress.v8.scareIds.property.test.js     Scare_Id cleaning keeps known ids in first-seen order, never throws
+  fourthWallHarness.js                      Real fourth wall on the fake DOM with fake timers and store (not a test file)
+```
+
+These existing tests were edited, each only for its reason:
+
+- Version 8 (version number 8, `shownScareIds: []` and `lastSeenAt: null`
+  in defaults, fixtures, generators, and key order, version 7 saves counted
+  as older saves, newer-version example `9`, a version 8 entry in the
+  validity oracles, and a fourth wall writer in the merge models):
+  `progress.merge.property.test.js`, `progress.migrate.property.test.js`,
+  `progress.migrate.test.js`, `progress.reset.property.test.js`,
+  `progress.roundtrip.property.test.js`, `progress.shownIds.property.test.js`,
+  `progress.v1.property.test.js`, `progress.v2tov3.property.test.js`,
+  `progress.v3.test.js`, `progress.v4.legacy.property.test.js`,
+  `progress.v4.merge.property.test.js`, `progress.v4.migrate.property.test.js`,
+  `progress.v4.reset.property.test.js`, `progress.v4.roundtrip.property.test.js`,
+  `progress.v4.test.js`, `progress.v5.legacy.property.test.js`,
+  `progress.v5.merge.property.test.js`, `progress.v5.migrate.property.test.js`,
+  `progress.v5.reset.property.test.js`, `progress.v5.roundtrip.property.test.js`,
+  `progress.v5.test.js`, `progress.v6.merge.property.test.js`,
+  `progress.v6.migrate.property.test.js`, `progress.v6.roundtrip.property.test.js`,
+  `progress.v6.test.js`, `progress.v7.migrate.property.test.js`,
+  `progress.v7.roundtrip.property.test.js`, and `progress.v7.test.js`.
+  In `progress.v4.migrate.property.test.js`,
+  `progress.v5.migrate.property.test.js`, and
+  `progress.v6.migrate.property.test.js`, the generator that removes,
+  retypes, or breaks one field of a version 6 save now picks only `version`
+  and the version 6 fields, because a version 6 save has no
+  `shownScareIds` or `lastSeenAt` to break. This one-line change was
+  approved by the user.
+- Version 8 in Python Notes tests: `pythonNotes.markTutorialComplete.property.test.js`
+  (its valid current-version generator and comments) and
+  `pythonNotes.quests.test.js` (two version checks and comments).
+- The two new thoughts: `thoughts.catalog.test.js` (the expected catalog
+  gains `t-cameback` and `t-ghostcursor`, and the length check is 14),
+  `thoughts.content.test.js` (`isSafeTrigger` accepts `cameBack` and
+  `ghostCursorOpened`), and `thoughts.catchUp.test.js` (the level 6
+  Thoughts window check compares with the twelve story thoughts, and its
+  version check is 8).
+
+No other existing test file changed.
 
 ## Known Limitations
 
@@ -1058,14 +1250,20 @@ The ending polish adds no sound, image, or font file. The title card, the
 only. The `mira_hale` toast reuses the synthesized message notification
 sound and is silent in Calm Mode and with reduced motion.
 
+The fourth wall adds no sound, image, or font file. The ghost cursor is an
+original wisp shape drawn in code as an inline SVG (`src/os/fourthWall.js`),
+not the system arrow and not an image file. The tab title, the file name
+glitch, and the late-night toast are text only. The late-night toast reuses
+the synthesized message notification sound.
+
 ### Sounds
 - Success chime: synthesized in code with the Web Audio API
   (`src/game/chime.js`). Used for the tutorial and Chapter 1 to 6 unlocks.
   No audio file is used.
 - Message notification sound: synthesized in code with the Web Audio API
   (`src/game/notifySound.js`). Used for the wallpaper scare toast, both
-  n_corvin message toasts, the Ending B sign-in toast, and the Ending A
-  `mira_hale` toast. No audio file is used.
+  n_corvin message toasts, the late-night n_corvin toast, the Ending B
+  sign-in toast, and the Ending A `mira_hale` toast. No audio file is used.
 
 ### Images
 - HalloWin logo: self-made SVG (`assets/images/hallowin-logo.svg`). Made in

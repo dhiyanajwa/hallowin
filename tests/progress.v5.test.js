@@ -17,9 +17,9 @@ function assertExact(actual, expected) {
   assert.deepEqual(Object.keys(actual), Object.keys(expected));
 }
 
-// The exact v7 default object (R16.1), written literally.
+// The exact v8 default object (R16.1), written literally.
 const DEFAULTS = {
-  version: 7,
+  version: 8,
   bootSeen: false,
   stickyDismissed: false,
   hintLevel: 0,
@@ -39,13 +39,15 @@ const DEFAULTS = {
   endingChosen: null,
   shownQuestIds: [],
   shownThoughtIds: [],
+  shownScareIds: [],
+  lastSeenAt: null,
   calmMode: false,
 };
 
-// A full v7 object with non-default values in every field except calmMode.
+// A full v8 object with non-default values in every field except calmMode.
 function fullV6(calmMode) {
   return {
-    version: 7,
+    version: 8,
     bootSeen: true,
     stickyDismissed: true,
     hintLevel: 2,
@@ -65,15 +67,17 @@ function fullV6(calmMode) {
     endingChosen: 'A',
     shownQuestIds: ['learn-print', 'find-diary'],
     shownThoughtIds: ['t-desktop', 't-diary'],
+    shownScareIds: ['fileGlitch'],
+    lastSeenAt: 1700000000000,
     calmMode,
   };
 }
 
-test('PROGRESS_VERSION is 7', () => {
-  assert.equal(PROGRESS_VERSION, 7);
+test('PROGRESS_VERSION is 8', () => {
+  assert.equal(PROGRESS_VERSION, 8);
 });
 
-test('defaultProgress is the exact v7 default object', () => {
+test('defaultProgress is the exact v8 default object', () => {
   assertExact(defaultProgress(), DEFAULTS);
 });
 
@@ -101,15 +105,17 @@ test('PROGRESS_KEYS has the exact R16.2 order', () => {
       'endingChosen',
       'shownQuestIds',
       'shownThoughtIds',
+      'shownScareIds',
+      'lastSeenAt',
       'calmMode',
     ],
   );
 });
 
-test('valid v1 save migrates to an exact v7 object', () => {
+test('valid v1 save migrates to an exact v8 object', () => {
   const v1 = { version: 1, bootSeen: true, stickyDismissed: false, hintLevel: 3, tutorialComplete: true, calmMode: true };
   assertExact(migrateProgress(v1), {
-    version: 7,
+    version: 8,
     bootSeen: true,
     stickyDismissed: false,
     hintLevel: 3,
@@ -129,11 +135,13 @@ test('valid v1 save migrates to an exact v7 object', () => {
     endingChosen: null,
     shownQuestIds: ['note-print'],
     shownThoughtIds: ['t-desktop'],
+    shownScareIds: [],
+    lastSeenAt: null,
     calmMode: true,
   });
 });
 
-test('valid v2 save migrates to an exact v7 object', () => {
+test('valid v2 save migrates to an exact v8 object', () => {
   const v2 = {
     version: 2,
     bootSeen: true,
@@ -145,7 +153,7 @@ test('valid v2 save migrates to an exact v7 object', () => {
     calmMode: false,
   };
   assertExact(migrateProgress(v2), {
-    version: 7,
+    version: 8,
     bootSeen: true,
     stickyDismissed: true,
     hintLevel: 1,
@@ -165,11 +173,13 @@ test('valid v2 save migrates to an exact v7 object', () => {
     endingChosen: null,
     shownQuestIds: ['note-print', 'note-variables'],
     shownThoughtIds: ['t-desktop', 't-diary', 't-teamlink'],
+    shownScareIds: [],
+    lastSeenAt: null,
     calmMode: false,
   });
 });
 
-test('valid v3 save migrates to an exact v7 object with cleaned shownQuestIds', () => {
+test('valid v3 save migrates to an exact v8 object with cleaned shownQuestIds', () => {
   const v3 = {
     version: 3,
     bootSeen: true,
@@ -183,7 +193,7 @@ test('valid v3 save migrates to an exact v7 object with cleaned shownQuestIds', 
     calmMode: true,
   };
   assertExact(migrateProgress(v3), {
-    version: 7,
+    version: 8,
     bootSeen: true,
     stickyDismissed: false,
     hintLevel: 0,
@@ -203,11 +213,13 @@ test('valid v3 save migrates to an exact v7 object with cleaned shownQuestIds', 
     endingChosen: null,
     shownQuestIds: ['find-diary', 'learn-print', 'note-print'],
     shownThoughtIds: ['t-desktop'],
+    shownScareIds: [],
+    lastSeenAt: null,
     calmMode: true,
   });
 });
 
-test('valid v4 save migrates to an exact v7 object', () => {
+test('valid v4 save migrates to an exact v8 object', () => {
   const v4 = {
     version: 4,
     bootSeen: true,
@@ -224,7 +236,7 @@ test('valid v4 save migrates to an exact v7 object', () => {
     calmMode: false,
   };
   assertExact(migrateProgress(v4), {
-    version: 7,
+    version: 8,
     bootSeen: true,
     stickyDismissed: true,
     hintLevel: 2,
@@ -244,6 +256,8 @@ test('valid v4 save migrates to an exact v7 object', () => {
     endingChosen: null,
     shownQuestIds: ['learn-print', 'find-diary', 'note-print', 'note-variables', 'note-slicing'],
     shownThoughtIds: ['t-desktop', 't-diary', 't-teamlink', 't-messages', 't-underneath'],
+    shownScareIds: [],
+    lastSeenAt: null,
     calmMode: false,
   });
 });
@@ -253,7 +267,7 @@ test('version 8 gives defaults', () => {
   assertExact(migrateProgress({ version: 8 }), DEFAULTS);
 });
 
-test('v7 save with endingChosen "C" gives defaults', () => {
+test('v8 save with endingChosen "C" gives defaults', () => {
   assertExact(migrateProgress({ ...fullV6(true), endingChosen: 'C' }), DEFAULTS);
   assertExact(deserializeProgress(JSON.stringify({ ...fullV6(true), endingChosen: 'C' })), DEFAULTS);
 });
@@ -296,7 +310,7 @@ test('mergeProgress: new flags use OR and new hint levels use the maximum', () =
   assert.equal(merged.chapter6HintLevel, 0);
 });
 
-test('resetProgressObject of a full v7 object keeps only calmMode', () => {
+test('resetProgressObject of a full v8 object keeps only calmMode', () => {
   assertExact(resetProgressObject(fullV6(true)), { ...DEFAULTS, calmMode: true });
   assertExact(resetProgressObject(fullV6(false)), DEFAULTS);
 });

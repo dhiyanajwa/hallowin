@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fc from 'fast-check';
 import {
   PROGRESS_KEYS,
+  SCARE_IDS,
   serializeProgress,
   deserializeProgress,
 } from '../src/game/progress.js';
@@ -11,9 +12,9 @@ import { THOUGHT_IDS } from '../src/game/thoughts.js';
 
 const hintArb = fc.integer({ min: 0, max: 3 });
 
-// Any valid version 7 Progress, fields in the R16.2 key order.
+// Any valid version 8 Progress, fields in the R16.2 key order.
 const v4Arb = fc.record({
-  version: fc.constant(7),
+  version: fc.constant(8),
   bootSeen: fc.boolean(),
   stickyDismissed: fc.boolean(),
   hintLevel: hintArb,
@@ -33,12 +34,14 @@ const v4Arb = fc.record({
   endingChosen: fc.constantFrom('A', 'B', null),
   shownQuestIds: fc.shuffledSubarray([...QUEST_IDS]),
   shownThoughtIds: fc.shuffledSubarray([...THOUGHT_IDS]),
+  shownScareIds: fc.shuffledSubarray(SCARE_IDS),
+  lastSeenAt: fc.oneof(fc.constant(null), fc.integer({ min: 0, max: 4102444800000 })),
   calmMode: fc.boolean(),
 });
 
 // Feature: hallowin-chapters-2-3, Property 10: Version 4 progress round-trips
 // **Validates: Requirements 10.2, 10.6, 10.9**
-test('Property 10: version 7 progress round-trips and re-serializes to the same string', () => {
+test('Property 10: version 8 progress round-trips and re-serializes to the same string', () => {
   fc.assert(
     fc.property(v4Arb, (p) => {
       const json = serializeProgress(p);

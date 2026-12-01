@@ -23,7 +23,7 @@ const V6_ORDER = [
   'chapter1Complete', 'chapter1HintLevel', 'chapter2Complete', 'chapter2HintLevel',
   'chapter3Complete', 'chapter3HintLevel', 'chapter4Complete', 'chapter4HintLevel',
   'chapter5Complete', 'chapter5HintLevel', 'chapter6Complete', 'chapter6HintLevel',
-  'endingChosen', 'shownQuestIds', 'shownThoughtIds', 'calmMode',
+  'endingChosen', 'shownQuestIds', 'shownThoughtIds', 'shownScareIds', 'lastSeenAt', 'calmMode',
 ];
 
 // Field kind per key.
@@ -33,6 +33,7 @@ const KIND = {
   chapter2Complete: 'bool', chapter2HintLevel: 'hint', chapter3Complete: 'bool', chapter3HintLevel: 'hint',
   chapter4Complete: 'bool', chapter4HintLevel: 'hint', chapter5Complete: 'bool', chapter5HintLevel: 'hint',
   chapter6Complete: 'bool', chapter6HintLevel: 'hint', endingChosen: 'ending', shownThoughtIds: 'ids',
+  shownScareIds: 'ids', lastSeenAt: 'seenAt',
 };
 
 // Fields each save version adds on top of the previous one.
@@ -48,9 +49,11 @@ const ADDED = {
   6: ['shownThoughtIds'],
   // v7: no new fields, the same fields as v6 (hallowin-python-notes R10.2).
   7: [],
+  // v8: shown scare ids and lastSeenAt (hallowin-fourth-wall R8.5).
+  8: ['shownScareIds', 'lastSeenAt'],
 };
 
-// Required fields for save version n (1 to 7).
+// Required fields for save version n (1 to 8).
 function requiredFor(n) {
   const out = [];
   for (let v = 1; v <= n; v += 1) out.push(...ADDED[v]);
@@ -62,18 +65,19 @@ function kindOk(kind, v) {
   if (kind === 'bool') return v === true || v === false;
   if (kind === 'hint') return v === 0 || v === 1 || v === 2 || v === 3;
   if (kind === 'ending') return v === 'A' || v === 'B' || v === null;
+  if (kind === 'seenAt') return v === null || Number.isFinite(v);
   // ids: a real array whose every slot (holes too) is a string.
   if (!Array.isArray(v)) return false;
   for (let i = 0; i < v.length; i += 1) if (typeof v[i] !== 'string') return false;
   return true;
 }
 
-// True when `v` is a valid version 1 to 7 save. Any throw means "not valid".
+// True when `v` is a valid version 1 to 8 save. Any throw means "not valid".
 function isValidSave(v) {
   try {
     if (typeof v !== 'object' || v === null || Array.isArray(v)) return false;
     const ver = v.version;
-    if (ver !== 1 && ver !== 2 && ver !== 3 && ver !== 4 && ver !== 5 && ver !== 6 && ver !== 7) return false;
+    if (ver !== 1 && ver !== 2 && ver !== 3 && ver !== 4 && ver !== 5 && ver !== 6 && ver !== 7 && ver !== 8) return false;
     return requiredFor(ver).every((k) => kindOk(KIND[k], v[k]));
   } catch {
     return false;
@@ -117,11 +121,11 @@ function checkCatchUp(input, out) {
   }
 }
 
-// Asserts `p` is valid version 7 Progress with keys exactly PROGRESS_KEYS, in order.
+// Asserts `p` is valid version 8 Progress with keys exactly PROGRESS_KEYS, in order.
 function assertValidV6(p) {
   assert.deepEqual([...PROGRESS_KEYS], V6_ORDER);
   assert.deepEqual(Object.keys(p), V6_ORDER);
-  assert.equal(p.version, 7);
+  assert.equal(p.version, 8);
   for (const key of V6_ORDER.slice(1)) {
     if (key === 'shownQuestIds' || key === 'shownThoughtIds') continue;
     assert.ok(kindOk(KIND[key], p[key]), `bad ${key}: ${String(p[key])}`);
@@ -136,7 +140,7 @@ function assertValidV6(p) {
   assert.equal(new Set(thoughtIds).size, thoughtIds.length, 'duplicate thought id kept');
 }
 
-// migrateProgress never throws, gives valid v7, and gives defaults for non-saves.
+// migrateProgress never throws, gives valid v8, and gives defaults for non-saves.
 function checkMigrate(input) {
   let out;
   assert.doesNotThrow(() => {
@@ -147,7 +151,7 @@ function checkMigrate(input) {
   checkCatchUp(input, out);
 }
 
-// deserializeProgress never throws, gives valid v7, and gives defaults for non-saves.
+// deserializeProgress never throws, gives valid v8, and gives defaults for non-saves.
 function checkDeserialize(str) {
   let out;
   assert.doesNotThrow(() => {
@@ -239,7 +243,7 @@ const WRONG = {
 
 // A valid v6 save with exactly one field removed, retyped, or out of range.
 const brokenV6 = fc
-  .tuple(v6, fc.constantFrom(...V6_ORDER), fc.constantFrom('remove', 'retype', 'range'))
+  .tuple(v6, fc.constantFrom('version', ...requiredFor(6)), fc.constantFrom('remove', 'retype', 'range'))
   .chain(([save, key, how]) => {
     if (how === 'remove') return fc.constant({ save, key, remove: true });
     const kind = key === 'version' ? 'version' : KIND[key];
@@ -291,11 +295,11 @@ function buildThrowing({ save, key, proxy }) {
 
 // --- Properties ---------------------------------------------------------
 
-test('Property 2: fc.anything() migrates to valid v7, defaults when not a valid save', () => {
+test('Property 2: fc.anything() migrates to valid v8, defaults when not a valid save', () => {
   fc.assert(fc.property(fc.anything(), checkBoth), RUNS);
 });
 
-test('Property 2: arbitrary JSON and non-JSON strings deserialize to valid v7', () => {
+test('Property 2: arbitrary JSON and non-JSON strings deserialize to valid v8', () => {
   const str = fc.oneof(
     fc.json(),
     fc.string(),
@@ -305,7 +309,7 @@ test('Property 2: arbitrary JSON and non-JSON strings deserialize to valid v7', 
   fc.assert(fc.property(str, checkDeserialize), RUNS);
 });
 
-test('Property 2: valid v1 to v6 saves migrate to valid v7 with only known keys', () => {
+test('Property 2: valid v1 to v6 saves migrate to valid v8 with only known keys', () => {
   fc.assert(
     fc.property(validSave, (save) => {
       assert.ok(isValidSave(save));

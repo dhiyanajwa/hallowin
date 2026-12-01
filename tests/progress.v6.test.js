@@ -45,12 +45,14 @@ const V6_KEYS = [
   'endingChosen',
   'shownQuestIds',
   'shownThoughtIds',
+  'shownScareIds',
+  'lastSeenAt',
   'calmMode',
 ];
 
-// The exact v7 default object (R7.1), written literally.
+// The exact v8 default object (R7.1), written literally.
 const DEFAULTS = {
-  version: 7,
+  version: 8,
   bootSeen: false,
   stickyDismissed: false,
   hintLevel: 0,
@@ -70,6 +72,8 @@ const DEFAULTS = {
   endingChosen: null,
   shownQuestIds: [],
   shownThoughtIds: [],
+  shownScareIds: [],
+  lastSeenAt: null,
   calmMode: false,
 };
 
@@ -96,6 +100,8 @@ function fullV6(overrides = {}) {
     endingChosen: null,
     shownQuestIds: ['learn-print'],
     shownThoughtIds: ['t-desktop', 't-diary'],
+    shownScareIds: [],
+    lastSeenAt: null,
     calmMode: false,
     ...overrides,
   };
@@ -103,8 +109,8 @@ function fullV6(overrides = {}) {
 
 // ---------- Part 1: pure checks (task 4.7) ----------
 
-test('v7: PROGRESS_VERSION is 7', () => {
-  assert.equal(PROGRESS_VERSION, 7);
+test('v8: PROGRESS_VERSION is 8', () => {
+  assert.equal(PROGRESS_VERSION, 8);
 });
 
 test('v6: defaultProgress is the exact default object with shownThoughtIds []', () => {
@@ -126,11 +132,11 @@ test('v6: serialized keys follow the fixed order and drop unknown fields', () =>
   assertExact(saved, fullV6());
 });
 
-test('v7: {"version":8} gives defaults', () => {
-  assertExact(deserializeProgress('{"version":8}'), DEFAULTS);
-  assertExact(migrateProgress({ version: 8 }), DEFAULTS);
-  // A full save marked version 8 is still unknown.
-  assertExact(migrateProgress(fullV6({ version: 8 })), DEFAULTS);
+test('v8: {"version":9} gives defaults', () => {
+  assertExact(deserializeProgress('{"version":9}'), DEFAULTS);
+  assertExact(migrateProgress({ version: 9 }), DEFAULTS);
+  // A full save marked version 9 is still unknown.
+  assertExact(migrateProgress(fullV6({ version: 9 })), DEFAULTS);
 });
 
 test('v6: shownThoughtIds "t-desktop" in a v6 save gives defaults', () => {
@@ -154,11 +160,11 @@ test('v6: a v6 save missing shownThoughtIds gives defaults', () => {
 test('v6: load drops unknown and repeated thought ids, keeping first order', () => {
   const save = fullV6({ shownThoughtIds: ['t-diary', 'nope', 't-desktop', 't-diary', 'T-DESKTOP'] });
   const loaded = deserializeProgress(JSON.stringify(save));
-  // The v6 save migrates to v7 and catches up the notes of Chapter_Level 2.
+  // The v6 save migrates to v8 and catches up the notes of Chapter_Level 2.
   assertExact(
     loaded,
     fullV6({
-      version: 7,
+      version: 8,
       shownQuestIds: ['learn-print', 'note-print', 'note-variables', 'note-slicing'],
       shownThoughtIds: ['t-diary', 't-desktop'],
     }),
@@ -184,15 +190,15 @@ test('v6: normalizeShownThoughtIds keeps catalog ids once, in order, and never t
 });
 
 test('v6 merge: ordered union, stored order first, then new ids in patch order', () => {
-  const stored = fullV6({ version: 7, shownThoughtIds: ['t-diary', 't-desktop'] });
+  const stored = fullV6({ version: 8, shownThoughtIds: ['t-diary', 't-desktop'] });
   const merged = mergeProgress(stored, { shownThoughtIds: ['t-messages', 't-desktop', 't-teamlink'] });
   assert.deepEqual(merged.shownThoughtIds, ['t-diary', 't-desktop', 't-messages', 't-teamlink']);
   // Other fields are untouched.
-  assertExact(merged, fullV6({ version: 7, shownThoughtIds: ['t-diary', 't-desktop', 't-messages', 't-teamlink'] }));
+  assertExact(merged, fullV6({ version: 8, shownThoughtIds: ['t-diary', 't-desktop', 't-messages', 't-teamlink'] }));
 });
 
 test('v6 merge: a stale list removes no stored id', () => {
-  const stored = fullV6({ version: 7, shownThoughtIds: ['t-desktop', 't-diary', 't-teamlink'] });
+  const stored = fullV6({ version: 8, shownThoughtIds: ['t-desktop', 't-diary', 't-teamlink'] });
   assert.deepEqual(mergeProgress(stored, { shownThoughtIds: ['t-desktop'] }).shownThoughtIds, [
     't-desktop',
     't-diary',
@@ -202,13 +208,13 @@ test('v6 merge: a stale list removes no stored id', () => {
 });
 
 test('v6 merge: a patch without shownThoughtIds keeps the stored list', () => {
-  const stored = fullV6({ version: 7, shownThoughtIds: ['t-desktop', 't-diary'] });
+  const stored = fullV6({ version: 8, shownThoughtIds: ['t-desktop', 't-diary'] });
   assert.deepEqual(mergeProgress(stored, { chapter3Complete: true }).shownThoughtIds, ['t-desktop', 't-diary']);
   assert.deepEqual(mergeProgress(stored, { calmMode: true }).shownThoughtIds, ['t-desktop', 't-diary']);
 });
 
 test('v6 merge: an invalid shownThoughtIds patch is ignored', () => {
-  const stored = fullV6({ version: 7, shownThoughtIds: ['t-desktop'] });
+  const stored = fullV6({ version: 8, shownThoughtIds: ['t-desktop'] });
   const invalid = ['t-diary', 1, null, {}, [1], ['t-diary', 2], [null], [, 't-diary']]; // last one is sparse
   for (const value of invalid) {
     assertExact(mergeProgress(stored, { shownThoughtIds: value }), stored);
@@ -216,7 +222,7 @@ test('v6 merge: an invalid shownThoughtIds patch is ignored', () => {
 });
 
 test('v6 merge: unknown and repeated ids in a patch are dropped', () => {
-  const stored = fullV6({ version: 7, shownThoughtIds: ['t-desktop'] });
+  const stored = fullV6({ version: 8, shownThoughtIds: ['t-desktop'] });
   const merged = mergeProgress(stored, { shownThoughtIds: ['bogus', 't-diary', 't-diary', 't-desktop', 'toString'] });
   assert.deepEqual(merged.shownThoughtIds, ['t-desktop', 't-diary']);
 });

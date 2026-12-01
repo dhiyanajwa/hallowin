@@ -47,10 +47,10 @@ function isValidSave(v) {
   return !!checks && Object.entries(checks).every(([k, ok]) => ok(v[k]));
 }
 
-// Asserts `p` is valid v7 progress with keys exactly PROGRESS_KEYS, in order.
+// Asserts `p` is valid v8 progress with keys exactly PROGRESS_KEYS, in order.
 function assertValidV7(p) {
   assert.deepEqual(Object.keys(p), [...PROGRESS_KEYS]);
-  assert.equal(p.version, 7);
+  assert.equal(p.version, 8);
   for (const [k, ok] of Object.entries(V7)) {
     if (!ID_LISTS.has(k)) assert.ok(ok(p[k]), `bad ${k}: ${String(p[k])}`);
   }
@@ -62,7 +62,7 @@ function assertValidV7(p) {
   }
 }
 
-// Checks one input against the property: valid v7 always, defaults when not a valid save.
+// Checks one input against the property: valid v8 always, defaults when not a valid save.
 function checkMigrate(input) {
   let out;
   assert.doesNotThrow(() => {
@@ -177,7 +177,7 @@ const badIds = fc.oneof(
 
 // A valid v6 save with one field removed, retyped, or set out of range.
 const brokenV6 = fc
-  .tuple(v6, fc.constantFrom(...PROGRESS_KEYS), fc.constantFrom('remove', 'retype', 'range'))
+  .tuple(v6, fc.constantFrom('version', ...Object.keys(V6)), fc.constantFrom('remove', 'retype', 'range'))
   .chain(([save, key, how]) => {
     if (how === 'remove') return fc.constant({ save, key, remove: true });
     let bad;
@@ -231,7 +231,7 @@ function buildThrowing({ save, key, proxy }) {
 
 // --- Properties ---------------------------------------------------------
 
-test('Property 8: fc.anything() migrates to valid v7, defaults when not a valid save', () => {
+test('Property 8: fc.anything() migrates to valid v8, defaults when not a valid save', () => {
   fc.assert(
     fc.property(fc.anything(), (v) => {
       checkMigrate(v);
@@ -247,7 +247,7 @@ test('Property 8: fc.anything() migrates to valid v7, defaults when not a valid 
   );
 });
 
-test('Property 8: arbitrary JSON and non-JSON strings deserialize to valid v7', () => {
+test('Property 8: arbitrary JSON and non-JSON strings deserialize to valid v8', () => {
   fc.assert(
     fc.property(fc.oneof(fc.json(), fc.string(), validSave.map((s) => JSON.stringify(s))), (s) => {
       checkDeserialize(s);
@@ -256,7 +256,7 @@ test('Property 8: arbitrary JSON and non-JSON strings deserialize to valid v7', 
   );
 });
 
-test('Property 8: valid v1 to v6 saves migrate to valid v7 with only known keys', () => {
+test('Property 8: valid v1 to v6 saves migrate to valid v8 with only known keys', () => {
   fc.assert(
     fc.property(validSave, (save) => {
       assert.ok(isValidSave(save));

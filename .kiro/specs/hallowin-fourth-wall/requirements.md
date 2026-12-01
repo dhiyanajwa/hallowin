@@ -411,6 +411,7 @@ Strings shown in double quotes in this document are exact, user-facing text. Nam
    e. independent per-version validity oracles gain a version 8 entry with the version 7 fields plus the two new fields;
    f. the merge reference tables (writer ownership, list fields) gain a Fourth_Wall writer that owns `shownScareIds` and `lastSeenAt`, and the reference model merges `shownScareIds` by ordered union and `lastSeenAt` by maximum;
    g. test names and comments that say "v7" or "version 7" for the current version may say "v8" or "version 8".
+   h. in `tests/progress.v4.migrate.property.test.js`, `tests/progress.v5.migrate.property.test.js`, and `tests/progress.v6.migrate.property.test.js` only, the `brokenV6` generator picks the key to break from `version` and the version 6 fields only, because a version 6 save has no `shownScareIds` or `lastSeenAt` to break (approved by the user during implementation).
 4. THE Test_Suite SHALL apply these Thought_Catalog edits only:
    a. `tests/thoughts.catalog.test.js`, only the test "THOUGHT_CATALOG equals the R1.1 table in order" and its `EXPECTED` list: `EXPECTED` gains the two entries of Requirement 7.1, appended after `t-choice`, and the length check 12 becomes 14; the `LEADERS` check and every other test stay;
    b. `tests/thoughts.content.test.js`, only the function `isSafeTrigger`: it also returns `true` for a trigger whose `type` is `cameBack` or `ghostCursorOpened`, and its comment may name them;

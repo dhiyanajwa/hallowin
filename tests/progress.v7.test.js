@@ -49,12 +49,14 @@ const KEYS = [
   'endingChosen',
   'shownQuestIds',
   'shownThoughtIds',
+  'shownScareIds',
+  'lastSeenAt',
   'calmMode',
 ];
 
-// The version 6 defaults with only `version` changed to 7, written literally.
+// The version 6 defaults with `version` changed to 8 and the two new fields, written literally.
 const DEFAULTS = {
-  version: 7,
+  version: 8,
   bootSeen: false,
   stickyDismissed: false,
   hintLevel: 0,
@@ -74,10 +76,12 @@ const DEFAULTS = {
   endingChosen: null,
   shownQuestIds: [],
   shownThoughtIds: [],
+  shownScareIds: [],
+  lastSeenAt: null,
   calmMode: false,
 };
 
-// A full save at `version` (6 or 7) with Tutorial_Done and Chapters 1 and 2 done.
+// A full save at `version` (6, 7, or 8) with Tutorial_Done and Chapters 1 and 2 done.
 function fullSave(version, overrides = {}) {
   return {
     version,
@@ -100,6 +104,8 @@ function fullSave(version, overrides = {}) {
     endingChosen: null,
     shownQuestIds: ['find-diary'],
     shownThoughtIds: ['t-desktop'],
+    shownScareIds: [],
+    lastSeenAt: null,
     calmMode: false,
     ...overrides,
   };
@@ -143,8 +149,8 @@ function withFakeBrowser({ raw = null, reducedMotion = false }, fn) {
 
 // ---------- Version, keys, defaults (R10.1) ----------
 
-test('v7: PROGRESS_VERSION is 7', () => {
-  assert.equal(PROGRESS_VERSION, 7);
+test('v8: PROGRESS_VERSION is 8', () => {
+  assert.equal(PROGRESS_VERSION, 8);
 });
 
 test('v7: PROGRESS_KEYS keeps its order', () => {
@@ -205,7 +211,7 @@ test('v7 catch-up: a v5 save at Chapter_Level 5 appends only the missing notes, 
   delete v5.shownThoughtIds;
   const result = migrateProgress(v5);
   assertExact(result, {
-    ...fullSave(7, { ...ALL_CHAPTERS, chapter6Complete: false, chapter5HintLevel: 1 }),
+    ...fullSave(8, { ...ALL_CHAPTERS, chapter6Complete: false, chapter5HintLevel: 1 }),
     shownQuestIds: [
       'note-variables',
       'find-diary',
@@ -239,7 +245,7 @@ test('v7 catch-up: a v6 save at Chapter_Level 6 gets all seven notes and keeps i
     shownThoughtIds: ['t-trace', 't-desktop', 't-trace', 'x'],
   });
   assertExact(migrateProgress(v6), {
-    ...fullSave(7, { ...ALL_CHAPTERS, endingChosen: 'A' }),
+    ...fullSave(8, { ...ALL_CHAPTERS, endingChosen: 'A' }),
     shownQuestIds: [
       'find-diary',
       'send-evidence',
@@ -258,7 +264,7 @@ test('v7 catch-up: a v6 save at Chapter_Level 6 gets all seven notes and keeps i
 test('v7 catch-up: a v6 save without Tutorial_Done gets no note ids', () => {
   const v6 = fullSave(6, { tutorialComplete: false, shownQuestIds: ['find-diary', 'learn-print'] });
   const result = migrateProgress(v6);
-  assertExact(result, fullSave(7, { tutorialComplete: false, shownQuestIds: ['find-diary', 'learn-print'] }));
+  assertExact(result, fullSave(8, { tutorialComplete: false, shownQuestIds: ['find-diary', 'learn-print'] }));
   // The same through the JSON path.
   assertExact(deserializeProgress(JSON.stringify(v6)), result);
 });
@@ -272,24 +278,24 @@ test('v7 catch-up: chapter flags out of order count only the in-order prefix', (
   assert.deepEqual(migrateProgress(gap2).shownQuestIds, ['learn-print', 'note-print', 'note-variables']);
   // Every other field is kept as stored.
   assertExact(migrateProgress(gap2), {
-    ...fullSave(7, { ...ALL_CHAPTERS, chapter2Complete: false }),
+    ...fullSave(8, { ...ALL_CHAPTERS, chapter2Complete: false }),
     shownQuestIds: ['learn-print', 'note-print', 'note-variables'],
   });
 });
 
 // ---------- Current saves and unknown versions (R10.2, R10.3, R10.7) ----------
 
-test('v7: a valid v7 save is returned cleaned, with no catch-up', () => {
-  const v7 = fullSave(7, {
+test('v8: a valid v8 save is returned cleaned, with no catch-up', () => {
+  const v7 = fullSave(8, {
     ...ALL_CHAPTERS,
     shownQuestIds: ['find-diary', 'unknown', 'find-diary', 'note-lists'],
     shownThoughtIds: ['t-diary', 't-diary', 'bad'],
   });
-  const expected = fullSave(7, { ...ALL_CHAPTERS, shownQuestIds: ['find-diary', 'note-lists'], shownThoughtIds: ['t-diary'] });
+  const expected = fullSave(8, { ...ALL_CHAPTERS, shownQuestIds: ['find-diary', 'note-lists'], shownThoughtIds: ['t-diary'] });
   assertExact(migrateProgress(v7), expected);
   assertExact(deserializeProgress(JSON.stringify(v7)), expected);
   // An empty list stays empty although every note is unlocked.
-  assert.deepEqual(migrateProgress(fullSave(7, { ...ALL_CHAPTERS, shownQuestIds: [] })).shownQuestIds, []);
+  assert.deepEqual(migrateProgress(fullSave(8, { ...ALL_CHAPTERS, shownQuestIds: [] })).shownQuestIds, []);
 });
 
 test('v7: a v7 save that breaks a v6 field rule gives defaults', () => {
@@ -298,14 +304,14 @@ test('v7: a v7 save that breaks a v6 field rule gives defaults', () => {
   assertExact(migrateProgress(fullSave(7, { endingChosen: 'C' })), DEFAULTS);
 });
 
-test('v7: a version 8 save gives defaults', () => {
-  assertExact(migrateProgress({ version: 8 }), DEFAULTS);
-  assertExact(migrateProgress(fullSave(8, ALL_CHAPTERS)), DEFAULTS);
-  assertExact(deserializeProgress(JSON.stringify(fullSave(8))), DEFAULTS);
+test('v8: a version 9 save gives defaults', () => {
+  assertExact(migrateProgress({ version: 9 }), DEFAULTS);
+  assertExact(migrateProgress(fullSave(9, ALL_CHAPTERS)), DEFAULTS);
+  assertExact(deserializeProgress(JSON.stringify(fullSave(9))), DEFAULTS);
 });
 
-test('v7: loadProgress gives the reduced-motion Calm_Mode default for a version 8 save', () => {
-  const raw = JSON.stringify(fullSave(8));
+test('v8: loadProgress gives the reduced-motion Calm_Mode default for a version 9 save', () => {
+  const raw = JSON.stringify(fullSave(9));
   withFakeBrowser({ raw, reducedMotion: true }, () => {
     assertExact(loadProgress(), { ...DEFAULTS, calmMode: true });
   });
@@ -352,10 +358,10 @@ test('v7 reset: resetProgress stores defaults with only calmMode kept', () => {
 
 // ---------- isCurrentProgress ----------
 
-test('isCurrentProgress: true for default Progress and a valid v7 save', () => {
+test('isCurrentProgress: true for default Progress and a valid v8 save', () => {
   assert.equal(isCurrentProgress(defaultProgress()), true);
   assert.equal(isCurrentProgress(defaultProgress(true)), true);
-  assert.equal(isCurrentProgress(fullSave(7, ALL_CHAPTERS)), true);
+  assert.equal(isCurrentProgress(fullSave(8, ALL_CHAPTERS)), true);
 });
 
 test('isCurrentProgress: false for a v6 object and an invalid v7 object', () => {
@@ -399,6 +405,6 @@ test('teamRestore: a v7 save gives the same decision as the matching v6 save', (
     assert.equal(shouldRestoreMira(v6), expected, `v6 ${endingChosen}`);
     assert.equal(shouldRestoreMira(v7), expected, `v7 ${endingChosen}`);
   }
-  // A version 8 save is unknown and never restores.
-  assert.equal(shouldRestoreMira(JSON.stringify(fullSave(8, { ...ALL_CHAPTERS, endingChosen: 'A' }))), false);
+  // A version 9 save is unknown and never restores.
+  assert.equal(shouldRestoreMira(JSON.stringify(fullSave(9, { ...ALL_CHAPTERS, endingChosen: 'A' }))), false);
 });

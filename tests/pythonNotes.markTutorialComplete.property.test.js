@@ -2,7 +2,7 @@
 // **Validates: Requirements 11.11, 11.12**
 //
 // Mounts the real Desktop on tests/fakeDom.js with a generated Session_Progress
-// (valid version 7 Progress, and plain objects with extra keys, missing keys,
+// (valid version 8 Progress, and plain objects with extra keys, missing keys,
 // or wrongly typed fields), then calls markTutorialComplete(). The session copy
 // must match mergeProgress (valid) or a plain copy (anything else), with no
 // save, no hook, and no focus move. After destroy() the call changes nothing.
@@ -13,6 +13,7 @@ import { mountDesktop } from "../src/os/desktop.js";
 import {
   PROGRESS_KEYS,
   PROGRESS_VERSION,
+  SCARE_IDS,
   defaultProgress,
   isCurrentProgress,
   mergeProgress,
@@ -104,7 +105,7 @@ function mount(progress) {
 const idList = (catalog) =>
   fc.array(fc.oneof(fc.constantFrom(...catalog), fc.string({ maxLength: 8 })), { maxLength: 6 });
 
-// Any valid version 7 Progress (ids may hold unknown strings and duplicates).
+// Any valid version 8 Progress (ids may hold unknown strings and duplicates).
 const validArb = fc.record({
   version: fc.constant(PROGRESS_VERSION),
   ...Object.fromEntries(BOOL_KEYS.map((k) => [k, fc.boolean()])),
@@ -112,6 +113,8 @@ const validArb = fc.record({
   endingChosen: fc.constantFrom("A", "B", null),
   shownQuestIds: idList(QUEST_IDS),
   shownThoughtIds: idList(THOUGHT_IDS),
+  shownScareIds: fc.shuffledSubarray(SCARE_IDS),
+  lastSeenAt: fc.oneof(fc.constant(null), fc.integer({ min: 0, max: 4102444800000 })),
 });
 
 // Extra keys outside PROGRESS_KEYS.
@@ -219,6 +222,6 @@ test("Property 7: markTutorialComplete changes only tutorialComplete in the sess
     mock.timers.reset();
   }
   // Both oracle branches were exercised.
-  assert.ok(validSeen > 0, "some valid version 7 Progress generated");
+  assert.ok(validSeen > 0, "some valid version 8 Progress generated");
   assert.ok(unusualSeen > 0, "some unusual objects generated");
 });

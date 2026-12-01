@@ -144,10 +144,10 @@ function withNoteCatchUp(p, ids) {
   return [...ids, ...notes];
 }
 
-// Expected v7 object, keys in PROGRESS_KEYS order.
+// Expected v8 object, keys in PROGRESS_KEYS order.
 function expectedV6(save, chapter1, chapters23, shownQuestIds) {
   const out = {
-    version: 7,
+    version: 8,
     bootSeen: save.bootSeen,
     stickyDismissed: save.stickyDismissed,
     hintLevel: save.hintLevel,
@@ -161,6 +161,8 @@ function expectedV6(save, chapter1, chapters23, shownQuestIds) {
     ...LATE_DEFAULTS,
     shownQuestIds,
     shownThoughtIds: [],
+    shownScareIds: [],
+    lastSeenAt: null,
     calmMode: save.calmMode,
   };
   // Older saves gain the Catch_Up_Ids of their migrated fields (R7.5, R8.5).

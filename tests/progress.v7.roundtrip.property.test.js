@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fc from 'fast-check';
 import {
   PROGRESS_VERSION,
+  SCARE_IDS,
   serializeProgress,
   deserializeProgress,
 } from '../src/game/progress.js';
@@ -41,9 +42,9 @@ const shownThoughtIdsArb = fc
     fc.shuffledSubarray([...ids, ...unknown], { minLength: ids.length + unknown.length }),
   );
 
-// Any valid version 7 Progress, fields in PROGRESS_KEYS order.
+// Any valid version 8 Progress, fields in PROGRESS_KEYS order.
 const v7Arb = fc.record({
-  version: fc.constant(7),
+  version: fc.constant(8),
   bootSeen: fc.boolean(),
   stickyDismissed: fc.boolean(),
   hintLevel: hintArb,
@@ -63,13 +64,15 @@ const v7Arb = fc.record({
   endingChosen: fc.constantFrom('A', 'B', null),
   shownQuestIds: shownQuestIdsArb,
   shownThoughtIds: shownThoughtIdsArb,
+  shownScareIds: fc.shuffledSubarray(SCARE_IDS),
+  lastSeenAt: fc.oneof(fc.constant(null), fc.integer({ min: 0, max: 4102444800000 })),
   calmMode: fc.boolean(),
 });
 
 // Feature: hallowin-python-notes, Property 6: Version 7 progress round-trips
 // **Validates: Requirements 10.9**
-test('Property 6: version 7 progress round-trips through deserialize and serialize', () => {
-  assert.equal(PROGRESS_VERSION, 7);
+test('Property 6: version 8 progress round-trips through deserialize and serialize', () => {
+  assert.equal(PROGRESS_VERSION, 8);
   fc.assert(
     fc.property(v7Arb, (p) => {
       const json = serializeProgress(p);

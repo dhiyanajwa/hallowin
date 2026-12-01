@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fc from 'fast-check';
-import { PROGRESS_VERSION, resetProgressObject } from '../src/game/progress.js';
+import { PROGRESS_VERSION, SCARE_IDS, resetProgressObject } from '../src/game/progress.js';
 import { QUEST_IDS } from '../src/game/quests.js';
 import { THOUGHT_IDS } from '../src/game/thoughts.js';
 
@@ -29,6 +29,8 @@ const progressArb = fc.record({
   endingChosen: fc.constantFrom('A', 'B', null),
   shownQuestIds: fc.shuffledSubarray(QUEST_IDS),
   shownThoughtIds: fc.shuffledSubarray(THOUGHT_IDS),
+  shownScareIds: fc.shuffledSubarray(SCARE_IDS),
+  lastSeenAt: fc.oneof(fc.constant(null), fc.integer({ min: 0, max: 4102444800000 })),
   calmMode: fc.boolean(),
 });
 
@@ -57,6 +59,8 @@ test('Property 5: reset keeps calmMode and defaults every other field', () => {
         endingChosen: null,
         shownQuestIds: [],
         shownThoughtIds: [],
+        shownScareIds: [],
+        lastSeenAt: null,
         calmMode: progress.calmMode,
       });
     }),

@@ -9,9 +9,9 @@ import {
   updateProgress,
 } from '../src/game/progress.js';
 
-// A valid version 7 save with non-default values in every field.
+// A valid version 8 save with non-default values in every field.
 const v7Save = Object.freeze({
-  version: 7,
+  version: 8,
   bootSeen: true,
   stickyDismissed: false,
   hintLevel: 2,
@@ -31,6 +31,8 @@ const v7Save = Object.freeze({
   endingChosen: null,
   shownQuestIds: ['find-diary'],
   shownThoughtIds: ['t-desktop'],
+  shownScareIds: ['lateNight'],
+  lastSeenAt: 1700000000000,
   calmMode: true,
 });
 
@@ -40,20 +42,21 @@ function stored() {
     ...v7Save,
     shownQuestIds: [...v7Save.shownQuestIds],
     shownThoughtIds: [...v7Save.shownThoughtIds],
+    shownScareIds: [...v7Save.shownScareIds],
   };
 }
 
-test('PROGRESS_VERSION is 7 and default shownQuestIds is empty', () => {
-  assert.equal(PROGRESS_VERSION, 7);
-  assert.equal(defaultProgress().version, 7);
+test('PROGRESS_VERSION is 8 and default shownQuestIds is empty', () => {
+  assert.equal(PROGRESS_VERSION, 8);
+  assert.equal(defaultProgress().version, 8);
   assert.deepEqual(defaultProgress().shownQuestIds, []);
 });
 
-test('valid v7 save loads as is', () => {
+test('valid v8 save loads as is', () => {
   assert.deepEqual(migrateProgress(stored()), stored());
 });
 
-test('v7 save with non-array shownQuestIds gives defaults', () => {
+test('v8 save with non-array shownQuestIds gives defaults', () => {
   for (const bad of ['find-diary', null, 5, { 0: 'find-diary' }, true]) {
     const save = { ...stored(), shownQuestIds: bad };
     assert.deepEqual(migrateProgress(save), defaultProgress(), `shownQuestIds: ${JSON.stringify(bad)}`);
@@ -61,22 +64,22 @@ test('v7 save with non-array shownQuestIds gives defaults', () => {
   }
 });
 
-test('v7 save with missing shownQuestIds gives defaults', () => {
+test('v8 save with missing shownQuestIds gives defaults', () => {
   const { shownQuestIds, ...save } = stored();
   assert.deepEqual(migrateProgress(save), defaultProgress());
 });
 
-test('v7 save with non-string shownQuestIds entries gives defaults', () => {
+test('v8 save with non-string shownQuestIds entries gives defaults', () => {
   for (const bad of [['find-diary', 5], [null], [['find-diary']], [{}]]) {
     const save = { ...stored(), shownQuestIds: bad };
     assert.deepEqual(migrateProgress(save), defaultProgress(), `shownQuestIds: ${JSON.stringify(bad)}`);
   }
 });
 
-test('version 8 gives defaults', () => {
-  assert.deepEqual(migrateProgress({ version: 8 }), defaultProgress());
-  assert.deepEqual(migrateProgress({ ...stored(), version: 8 }), defaultProgress());
-  assert.deepEqual(deserializeProgress('{"version":8}'), defaultProgress());
+test('version 9 gives defaults', () => {
+  assert.deepEqual(migrateProgress({ version: 9 }), defaultProgress());
+  assert.deepEqual(migrateProgress({ ...stored(), version: 9 }), defaultProgress());
+  assert.deepEqual(deserializeProgress('{"version":9}'), defaultProgress());
 });
 
 test('mergeProgress: stale tutorialComplete false in a Desktop patch keeps stored true', () => {

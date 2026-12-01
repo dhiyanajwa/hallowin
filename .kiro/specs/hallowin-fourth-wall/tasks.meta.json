@@ -1,0 +1,808 @@
+{
+  "pbtResults": {
+    "2.4 Write property test in `tests/progress.v8.roundtrip.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796104072264
+    },
+    "2.5 Write property test in `tests/progress.v8.scareIds.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796104087369
+    },
+    "2.2 Write property test in `tests/progress.v8.migrate.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796104137516
+    },
+    "2.3 Write property test in `tests/progress.v8.merge.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796104140160
+    },
+    "5.10 Write property test in `tests/fourthWall.sharedRules.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796106739494
+    },
+    "5.11 Write property test in `tests/fourthWall.tabTitle.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796106911215
+    },
+    "5.12 Write property test in `tests/fourthWall.ghost.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796107113001
+    },
+    "7.11 Write property test in `tests/fourthWall.oncePerSave.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796109319359
+    }
+  },
+  "executionHistory": {
+    "1.1 Implement Progress version 8 in `src/game/progress.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102776091
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102790431
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796103006088
+      }
+    ],
+    "1.2 Apply the version 8 edits to the existing progress and Python Notes tests": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102776255
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796103024709
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796103931922
+      }
+    ],
+    "1.3 Add the two Trigger_Thoughts to `src/game/thoughts.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102776326
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102790742
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796103006381
+      }
+    ],
+    "1.4 Apply the Thought_Catalog edits to the existing thought tests": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102776391
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796103024968
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796103932106
+      }
+    ],
+    "1.5 Run the full suite once to confirm the edit list": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102776451
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796103937332
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796103993841
+      }
+    ],
+    "2.1 Write unit tests in `tests/progress.v8.test.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102776509
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796104000493
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796104211559
+      }
+    ],
+    "2.2 Write property test in `tests/progress.v8.migrate.property.test.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102776571
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796104001207
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796104212408
+      }
+    ],
+    "2.3 Write property test in `tests/progress.v8.merge.property.test.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102776639
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796104002183
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796104213452
+      }
+    ],
+    "2.4 Write property test in `tests/progress.v8.roundtrip.property.test.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102776713
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796104003466
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796104214431
+      }
+    ],
+    "2.5 Write property test in `tests/progress.v8.scareIds.property.test.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102776771
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796104003977
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796104215912
+      }
+    ],
+    "2.6 Write unit tests in `tests/fourthWall.thoughts.test.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102776835
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796104216582
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796104883937
+      }
+    ],
+    "3. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102776896
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796104890872
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796104932145
+      }
+    ],
+    "4.1 Create `src/game/fourthWallRules.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102776959
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796104938456
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796105104136
+      }
+    ],
+    "4.2 Write unit tests in `tests/fourthWallRules.test.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102777024
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796105115620
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796105380784
+      }
+    ],
+    "5.1 Create the `installFourthWall` core": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102777092
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796105116453
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796105381678
+      }
+    ],
+    "5.2 Add the Tab_Title_Scare": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102777160
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796105387138
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796105565167
+      }
+    ],
+    "5.3 Add the File_Name_Glitch": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102777257
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796105570512
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796105802881
+      }
+    ],
+    "5.4 Add the Ghost_Cursor": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102777328
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796105809464
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796106181969
+      }
+    ],
+    "5.5 Create the shared test harness `tests/fourthWallHarness.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102777397
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796106187879
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796106547431
+      }
+    ],
+    "5.6 Write unit tests in `tests/fourthWall.tabTitle.test.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102777463
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796106553680
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796106787296
+      }
+    ],
+    "5.7 Write unit tests in `tests/fourthWall.fileGlitch.test.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102777530
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796106554615
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796106788003
+      }
+    ],
+    "5.8 Write unit tests in `tests/fourthWall.ghost.test.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102777592
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796106556112
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796106788759
+      }
+    ],
+    "5.9 Write unit tests in `tests/fourthWall.lastSeen.test.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102777655
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796106557108
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796106789788
+      }
+    ],
+    "5.10 Write property test in `tests/fourthWall.sharedRules.property.test.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102777733
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796106557698
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796106790503
+      }
+    ],
+    "5.11 Write property test in `tests/fourthWall.tabTitle.property.test.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102777793
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796106803733
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796107146090
+      }
+    ],
+    "5.12 Write property test in `tests/fourthWall.ghost.property.test.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102777863
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796106804069
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796107146831
+      }
+    ],
+    "6. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102777980
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796107152583
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796107224026
+      }
+    ],
+    "7.1 Add the Late_Night_Message to `src/os/atmosphere.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102778059
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796107230554
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796107732961
+      }
+    ],
+    "7.2 Install the Fourth_Wall from `src/os/desktop.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102778129
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796107231224
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796107733175
+      }
+    ],
+    "7.3 Pass the new options in `src/main.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102778203
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796107741000
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796107841510
+      }
+    ],
+    "7.4 Write unit tests in `tests/fourthWall.lateNight.test.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102778266
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796107848308
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796108723208
+      }
+    ],
+    "7.5 Write unit tests in `tests/fourthWall.lateNightRecord.test.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102778328
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796107849192
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796108724122
+      }
+    ],
+    "7.6 Write unit tests in `tests/fourthWall.sharedRules.test.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102778403
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796107850426
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796108725761
+      }
+    ],
+    "7.7 Write unit tests in `tests/fourthWall.oncePerSave.test.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102778474
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796107851420
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796108726686
+      }
+    ],
+    "7.8 Write unit tests in `tests/fourthWall.cameBack.test.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102778537
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796107852151
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796108727475
+      }
+    ],
+    "7.9 Write unit tests in `tests/fourthWall.ghostDesktop.test.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102778606
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796108733340
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796109354120
+      }
+    ],
+    "7.10 Write wiring tests in `tests/fourthWall.wiring.test.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102778681
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796108734365
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796109353247
+      }
+    ],
+    "7.11 Write property test in `tests/fourthWall.oncePerSave.property.test.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102778742
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796108735220
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796109352282
+      }
+    ],
+    "8. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102778809
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796109360793
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796109432627
+      }
+    ],
+    "9.1 Create `styles/fourthWall.css` and import it": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102778877
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796109439354
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796109547054
+      }
+    ],
+    "9.2 Write static tests in `tests/fourthWall.static.test.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102778939
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796109554416
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796109885269
+      }
+    ],
+    "10.1 Update `README.md`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102779001
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796109896135
+      }
+    ],
+    "10.2 Update `docs/manual-qa.md`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102779064
+      },
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796109896227
+      }
+    ],
+    "11. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796102779135
+      }
+    ],
+    "1. Progress version 8, the two new Thoughts, and the allowed existing-test edits": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796103993977
+      }
+    ],
+    "2. New tests for Progress version 8 and the new Thoughts": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796104884087
+      }
+    ],
+    "4. Pure Fourth_Wall_Rules": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796105380894
+      }
+    ],
+    "5. Fourth_Wall shell in `src/os/fourthWall.js`": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796107146939
+      }
+    ],
+    "7. Atmosphere, Desktop, and `src/main.js` wiring": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796109354231
+      }
+    ],
+    "9. Styles and static checks": [
+      {
+        "executionId": "45a5a576-b4cd-4354-9942-e54691afd5c8",
+        "chatSessionId": "sess_2e3ac6f6-fbb8-4df0-b98d-18667a475898",
+        "timestamp": 1796109885404
+      }
+    ]
+  }
+}

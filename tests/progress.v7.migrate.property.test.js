@@ -9,6 +9,7 @@ import {
 } from '../src/game/progress.js';
 import { QUEST_IDS } from '../src/game/quests.js';
 import { THOUGHT_IDS } from '../src/game/thoughts.js';
+import { SCARE_IDS } from '../src/game/progress.js';
 import { createQuestState, reduce } from '../src/game/questEngine.js';
 import { runTimeline } from './questSim.js';
 
@@ -19,13 +20,13 @@ const RUNS = { numRuns: 200 };
 
 // --- Independent oracle (written from Requirements 2.1, 9.1 and 10, not the module) ---
 
-// Key order of version 7 Progress (R10.1), typed out by hand.
+// Key order of version 8 Progress (R10.1), typed out by hand.
 const V7_ORDER = [
   'version', 'bootSeen', 'stickyDismissed', 'hintLevel', 'tutorialComplete',
   'chapter1Complete', 'chapter1HintLevel', 'chapter2Complete', 'chapter2HintLevel',
   'chapter3Complete', 'chapter3HintLevel', 'chapter4Complete', 'chapter4HintLevel',
   'chapter5Complete', 'chapter5HintLevel', 'chapter6Complete', 'chapter6HintLevel',
-  'endingChosen', 'shownQuestIds', 'shownThoughtIds', 'calmMode',
+  'endingChosen', 'shownQuestIds', 'shownThoughtIds', 'shownScareIds', 'lastSeenAt', 'calmMode',
 ];
 
 // Field kind per key.
@@ -35,6 +36,7 @@ const KIND = {
   chapter2Complete: 'bool', chapter2HintLevel: 'hint', chapter3Complete: 'bool', chapter3HintLevel: 'hint',
   chapter4Complete: 'bool', chapter4HintLevel: 'hint', chapter5Complete: 'bool', chapter5HintLevel: 'hint',
   chapter6Complete: 'bool', chapter6HintLevel: 'hint', endingChosen: 'ending', shownThoughtIds: 'ids',
+  shownScareIds: 'ids', lastSeenAt: 'seenAt',
 };
 
 // Fields each save version adds on top of the previous one (v7 adds none, R10.2).
@@ -49,9 +51,11 @@ const ADDED = {
   ],
   6: ['shownThoughtIds'],
   7: [],
+  // v8: shown scare ids and lastSeenAt (hallowin-fourth-wall R8.5).
+  8: ['shownScareIds', 'lastSeenAt'],
 };
 
-// Required fields for save version n (1 to 7).
+// Required fields for save version n (1 to 8).
 function requiredFor(n) {
   const out = [];
   for (let v = 1; v <= n; v += 1) out.push(...ADDED[v]);
@@ -60,11 +64,12 @@ function requiredFor(n) {
 
 // Fresh-game values, typed out by hand (R10.1).
 const DEFAULTS = {
-  version: 7, bootSeen: false, stickyDismissed: false, hintLevel: 0, tutorialComplete: false,
+  version: 8, bootSeen: false, stickyDismissed: false, hintLevel: 0, tutorialComplete: false,
   chapter1Complete: false, chapter1HintLevel: 0, chapter2Complete: false, chapter2HintLevel: 0,
   chapter3Complete: false, chapter3HintLevel: 0, chapter4Complete: false, chapter4HintLevel: 0,
   chapter5Complete: false, chapter5HintLevel: 0, chapter6Complete: false, chapter6HintLevel: 0,
-  endingChosen: null, shownQuestIds: [], shownThoughtIds: [], calmMode: false,
+  endingChosen: null, shownQuestIds: [], shownThoughtIds: [], shownScareIds: [], lastSeenAt: null,
+  calmMode: false,
 };
 
 // True when `v` is a value of the given field kind (in a saved object).
@@ -72,18 +77,19 @@ function kindOk(kind, v) {
   if (kind === 'bool') return v === true || v === false;
   if (kind === 'hint') return v === 0 || v === 1 || v === 2 || v === 3;
   if (kind === 'ending') return v === 'A' || v === 'B' || v === null;
+  if (kind === 'seenAt') return v === null || Number.isFinite(v);
   // ids: a real array whose every slot (holes too) is a string.
   if (!Array.isArray(v)) return false;
   for (let i = 0; i < v.length; i += 1) if (typeof v[i] !== 'string') return false;
   return true;
 }
 
-// Version of a valid version 1 to 7 save, or 0 when `v` is not one. Any throw means 0.
+// Version of a valid version 1 to 8 save, or 0 when `v` is not one. Any throw means 0.
 function validVersion(v) {
   try {
     if (typeof v !== 'object' || v === null || Array.isArray(v)) return 0;
     const ver = v.version;
-    if (![1, 2, 3, 4, 5, 6, 7].includes(ver)) return 0;
+    if (![1, 2, 3, 4, 5, 6, 7, 8].includes(ver)) return 0;
     return requiredFor(ver).every((k) => kindOk(KIND[k], v[k])) ? ver : 0;
   } catch {
     return 0;
@@ -154,18 +160,21 @@ function oracleNoteCatchUp(p) {
 // Expected migration result for any input.
 // Valid v1 to v5: own fields kept, missing fields default, quest ids cleaned,
 // shownThoughtIds = thought Catch_Up_Ids (R10.5). Valid v6: every field kept,
-// both lists cleaned (R10.6). Both: version 7, then the missing Note_Catch_Up_Ids
-// appended (R10.4). Valid v7: cleaned copy, no catch-up (R10.3). Else: defaults.
+// both lists cleaned (R10.6). Both: version 8, then the missing Note_Catch_Up_Ids
+// appended (R10.4). Valid v7: cleaned copy, no catch-up (R10.3), empty
+// shownScareIds and null lastSeenAt. Valid v8: cleaned copy of all three lists,
+// lastSeenAt kept, no catch-up. Else: defaults.
 function expectedFor(input) {
   const ver = validVersion(input);
   if (ver === 0) return { ...DEFAULTS, shownQuestIds: [], shownThoughtIds: [] };
   const own = new Set(requiredFor(ver));
   const out = {};
   for (const key of V7_ORDER) out[key] = own.has(key) ? input[key] : DEFAULTS[key];
-  out.version = 7;
+  out.version = 8;
   out.shownQuestIds = own.has('shownQuestIds') ? cleanIds(input.shownQuestIds, QUEST_IDS) : [];
   out.shownThoughtIds = ver >= 6 ? cleanIds(input.shownThoughtIds, THOUGHT_IDS) : oracleThoughtCatchUp(out);
-  if (ver === 7) return out;
+  out.shownScareIds = ver >= 8 ? cleanIds(input.shownScareIds, SCARE_IDS) : [];
+  if (ver >= 7) return out;
   for (const id of oracleNoteCatchUp(out)) {
     if (!out.shownQuestIds.includes(id)) out.shownQuestIds.push(id);
   }
@@ -384,8 +393,8 @@ test('Property 5: valid v1 to v6 saves keep every field and get the note catch-u
       const thoughts =
         save.version === 6 ? cleanIds(save.shownThoughtIds, THOUGHT_IDS) : oracleThoughtCatchUp(out);
       assert.deepStrictEqual(out.shownThoughtIds, thoughts);
-      // The result is a valid version 7 save: migrating it again changes nothing.
-      assert.equal(validVersion(out), 7);
+      // The result is a valid version 8 save: migrating it again changes nothing.
+      assert.equal(validVersion(out), 8);
       assert.deepStrictEqual(migrateProgress(out), out);
     }),
     RUNS,

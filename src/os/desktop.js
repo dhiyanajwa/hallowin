@@ -32,19 +32,30 @@
 //   onEndingChosen(choice)       called once per choice with 'A' or 'B' (R12.8)
 //   Inner thoughts: setShownThoughtIds(ids) updates the Thoughts_Window (thoughts.txt);
 //   thoughtHost is the parent element for the Thought_Bubble.
+//   Fourth wall (all optional; only with fourthWall: true, R9.1, R9.2):
+//   fourthWall               true installs one Fourth_Wall for this Desktop
+//   requestLateNightMessage  Late_Night_Message request at the Desktop_Shown_Event
+//   onCameBack               hook after onDesktopShown after a long absence (R5.3)
+//   onGhostCursorOpened      hook after the Ghost_Cursor opened note.txt (R6.6)
+//   isCalmMode, isTyping     Fourth_Wall reads (defaults: controls.js isCalmMode or the
+//                            calm-mode page class; never typing, the Scare_Gate checks it)
 import { createWindowManager } from './windowManager.js';
 import { GAME_TITLE } from './boot.js';
 import { createTaskbar } from './taskbar.js';
 import { createStartMenu, PINNED_APPS, fillAppIcon } from './startMenu.js';
 import { moveIndex, gridRows } from './iconGrid.js';
-import { onCalmModeChange } from './controls.js';
+import { onCalmModeChange, isCalmMode } from './controls.js';
 import { createCountdownClock } from './countdownClock.js';
+import { installFourthWall } from './fourthWall.js';
+import { isLongAbsence, isLateNightHour } from '../game/fourthWallRules.js';
 import {
   FILES, LATE_FILES, listFiles, chapterLevel, routeOpen, prerequisiteLine,
   THOUGHTS_FILE, listExplorerFiles,
 } from '../game/files.js';
 import { getThought, THOUGHT_IDS, THOUGHTS_EMPTY_TEXT } from '../game/thoughts.js';
-import { loadProgress, saveProgress, mergeProgress, isCurrentProgress } from '../game/progress.js';
+import {
+  loadProgress, saveProgress, mergeProgress, isCurrentProgress, updateProgress,
+} from '../game/progress.js';
 import { NOTE_LINES, renderNotes } from '../apps/notes.js';
 import { renderExplorer, renderRecycleBin } from '../apps/explorer.js';
 import { renderContacts } from '../apps/contacts.js';
@@ -104,6 +115,11 @@ const DESKTOP_FIELDS = Object.freeze([
   'chapter5Complete', 'chapter5HintLevel',
   'chapter6Complete', 'chapter6HintLevel',
   'endingChosen',
+]);
+
+// Ending_Reducer phases of an Ending_Sequence (part of the Fourth_Wall_Block).
+const ENDING_SEQUENCE_PHASES = Object.freeze([
+  'aTyping', 'aWaitCredits', 'aToast', 'aTitle', 'aContinue', 'bSignIn', 'bScreen',
 ]);
 
 // Puzzle_Definition per puzzle Route, chapter1 to chapter6 (R11.1).
@@ -233,6 +249,8 @@ export function mountDesktop(root, opts = {}) {
   }
 
   let shownReported = false;
+  // The one Fourth_Wall of this Desktop, only with opts.fourthWall === true (R9.1).
+  let fourthWall = null;
 
   // Reports the Desktop_Shown_Event once per Desktop, then shows the
   // Countdown when the player is between Chapters 5 and 6 (R8.2).
@@ -240,7 +258,54 @@ export function mountDesktop(root, opts = {}) {
     if (destroyed || shownReported) return;
     shownReported = true;
     fireHook('onDesktopShown');
+    fourthWallShown();
     startCountdown();
+  }
+
+  // Fourth_Wall part of the Desktop_Shown_Event, right after onDesktopShown:
+  // the Came_Back hook (R5.3, R5.4) and the Late_Night_Message request (R4.1, R4.2).
+  // Does nothing without a Fourth_Wall (R9.2).
+  function fourthWallShown() {
+    const fw = fourthWall;
+    if (!fw) return;
+    const now = clock();
+    let previousSeenAt = null;
+    try {
+      previousSeenAt = fw.previousSeenAt;
+    } catch {
+      previousSeenAt = null;
+    }
+    if (isLongAbsence(previousSeenAt, now.getTime())) fireHook('onCameBack');
+    if (destroyed || fourthWall !== fw) return; // a hook may have torn the Desktop down
+    let shown = true;
+    try {
+      shown = fw.hasShown('lateNight') !== false;
+    } catch {
+      shown = true; // unknown: make no request
+    }
+    if (!shown && isLateNightHour(now.getHours())) requestScare('requestLateNightMessage');
+  }
+
+  // Tells the Fourth_Wall that the Fourth_Wall_Block may have changed (R3.9, R6.9).
+  function notifyFourthWallBlock() {
+    if (destroyed || !fourthWall) return;
+    try {
+      fourthWall.notifyBlockChange();
+    } catch {
+      // The Desktop keeps working (R9.12).
+    }
+  }
+
+  // Destroys the Fourth_Wall once (Desktop teardown and "Reset game", R9.7, R9.9).
+  function destroyFourthWall() {
+    const fw = fourthWall;
+    fourthWall = null;
+    if (!fw) return;
+    try {
+      fw.destroy();
+    } catch {
+      // Already gone.
+    }
   }
 
   // Injected clock as a Date; a fresh Date when `now` is missing or throws.
@@ -509,6 +574,7 @@ export function mountDesktop(root, opts = {}) {
     // continues, so a later choice or timer does nothing (R8.13, R12.10).
     onReset: (...args) => {
       stopCountdown('destroy');
+      destroyFourthWall(); // before the Reset continues (R9.7)
       ending('destroy');
       closePythonNotesWindows(); // no Python Notes window or state survives (R11.5)
       if (typeof opts.onReset === 'function') opts.onReset(...args);
@@ -848,7 +914,10 @@ export function mountDesktop(root, opts = {}) {
     current.close();
     setCountdownDialog(false);
     // Exactly once per dialog, and only if its open was reported.
-    if (current.openReported) fireHook('onDialogClose');
+    if (current.openReported) {
+      fireHook('onDialogClose');
+      notifyFourthWallBlock();
+    }
     const opener = current.opener;
     if (opener && opener !== doc.body && opener.isConnected !== false && typeof opener.focus === 'function') {
       opener.focus();
@@ -1035,6 +1104,7 @@ export function mountDesktop(root, opts = {}) {
     if (destroyed || !entry) return;
     entry.openReported = true;
     fireHook('onDialogOpen');
+    notifyFourthWallBlock();
     setCountdownDialog(true);
   }
 
@@ -1228,6 +1298,12 @@ export function mountDesktop(root, opts = {}) {
     const result = reduceEnding(endingState, { ...payload, type });
     endingState = result.state;
     for (const effect of result.effects) runEndingEffect(effect);
+    notifyFourthWallBlock(); // the Ending_Sequence may have started or ended
+  }
+
+  // True while the Ending_Reducer phase is inside an Ending_Sequence.
+  function endingActive() {
+    return ENDING_SEQUENCE_PHASES.includes(endingState && endingState.phase);
   }
 
   function runEndingEffect(effect) {
@@ -1568,6 +1644,7 @@ export function mountDesktop(root, opts = {}) {
     wm.setInert(true);
     if (typeof retry.focus === 'function') retry.focus();
     fireHook('onDialogOpen');
+    notifyFourthWallBlock();
     setCountdownDialog(true);
   }
 
@@ -1586,6 +1663,7 @@ export function mountDesktop(root, opts = {}) {
     if (!report) return;
     setCountdownDialog(false);
     fireHook('onDialogClose');
+    notifyFourthWallBlock();
     focusIconGrid();
   }
 
@@ -1620,6 +1698,7 @@ export function mountDesktop(root, opts = {}) {
     if (typeof el.focus === 'function') el.focus();
     announce(GAME_TITLE);
     fireHook('onDialogOpen');
+    notifyFourthWallBlock();
     setCountdownDialog(true);
   }
 
@@ -1659,6 +1738,7 @@ export function mountDesktop(root, opts = {}) {
     if (!report) return;
     setCountdownDialog(false);
     fireHook('onDialogClose');
+    notifyFourthWallBlock();
     focusAfterTitleCard();
   }
 
@@ -1737,6 +1817,7 @@ export function mountDesktop(root, opts = {}) {
     // cancelAll before wm.destroy(), so window cleanups cause no effects (R13.9, R14.9).
     ending('destroy');
     stopCountdown('destroy'); // before wm.destroy() (R8.13)
+    destroyFourthWall(); // before wm.destroy() (R9.9)
     if (view && typeof view.removeEventListener === 'function') {
       view.removeEventListener('resize', onViewResize);
     }
@@ -1764,6 +1845,75 @@ export function mountDesktop(root, opts = {}) {
     updateNotesFolder(); // 01_print.txt turns unlocked in place (R3.12)
   }
 
+  // ---- Fourth_Wall (opt-in, R9.1, R9.2) --------------------------------------
+
+  // The live Explorer rows for the Fourth_Wall: { rows, listEl }, or null when
+  // the Explorer_Window is absent or minimized, or shows no file list.
+  function explorerRows() {
+    const state = wm.getState();
+    const win = state && state.windows && state.windows[APP_CONFIG.explorer.id];
+    if (!win || win.minimized) return null;
+    const winEl = windowsLayer.querySelector(`[data-window-id="${APP_CONFIG.explorer.id}"]`);
+    const listEl = winEl && winEl.querySelector('.explorer__list');
+    if (!listEl) return null;
+    return { rows: listEl.querySelectorAll('.explorer__item'), listEl };
+  }
+
+  // Forwards a shown Late_Night_Message to the Fourth_Wall, the only writer
+  // of 'lateNight' (R4.8). No-op with no Fourth_Wall or after destroy.
+  function recordLateNightShown() {
+    if (destroyed || !fourthWall) return;
+    try {
+      fourthWall.recordLateNightShown();
+    } catch {
+      // The toast stays; nothing else to do.
+    }
+  }
+
+  // Page_Hidden or the Fourth_Wall_Block, read by the Atmosphere (R4.7).
+  // A failing read counts as blocked, so the message is dropped.
+  function isLateNightBlocked() {
+    try {
+      return hiddenSource() === true || desktopDialogOpen() || endingActive();
+    } catch {
+      return true;
+    }
+  }
+
+  // Calm_Mode for the Fourth_Wall: the controls.js setting or the page class
+  // it sets. Not the session progress copy, which can hold a stale value.
+  function calmModeOn() {
+    const cl = doc.documentElement && doc.documentElement.classList;
+    return isCalmMode() === true ||
+      !!(cl && typeof cl.contains === 'function' && cl.contains('calm-mode'));
+  }
+
+  // Installs the one Fourth_Wall after the DOM, the hooks, and the ending state exist.
+  if (opts.fourthWall === true) {
+    try {
+      fourthWall = installFourthWall({
+        doc,
+        root: element, // the Ghost_Cursor_Element sits in .desktop-root
+        getExplorer: explorerRows,
+        openFile,
+        getProgress: () => progress,
+        clock,
+        isHidden: hiddenSource,
+        onVisibilityChange: visibilitySource,
+        isCalmMode: typeof opts.isCalmMode === 'function' ? opts.isCalmMode : calmModeOn,
+        onCalmModeChange: calmChangeSource,
+        isTyping: typeof opts.isTyping === 'function' ? opts.isTyping : () => false,
+        isBlocked: () => desktopDialogOpen() || endingActive(),
+        prefersReducedMotion,
+        // Saves go through the Desktop's injected store, merged by updateProgress.
+        updateProgress: (patch) => updateProgress(patch, { load: loadProgressFn, save: saveProgressFn }),
+        onGhostCursorOpened: () => fireHook('onGhostCursorOpened'),
+      });
+    } catch {
+      fourthWall = null; // the Desktop works without it (R9.12)
+    }
+  }
+
   return {
     element,
     destroy,
@@ -1775,6 +1925,8 @@ export function mountDesktop(root, opts = {}) {
     getProgress: () => progress,
     setShownThoughtIds,
     markTutorialComplete,
+    recordLateNightShown,
+    isLateNightBlocked,
     // Hosts for later tasks (atmosphere toast, dialogs, focus).
     dimEl: dim,
     toastHost,

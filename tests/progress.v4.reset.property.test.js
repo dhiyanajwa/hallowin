@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fc from 'fast-check';
 import {
   PROGRESS_KEYS,
+  SCARE_IDS,
   defaultProgress,
   migrateProgress,
   resetProgressObject,
@@ -17,9 +18,9 @@ const RUNS = { numRuns: 200 };
 
 const hint = fc.integer({ min: 0, max: 3 });
 
-// Any valid v7 Progress: every field set, shownQuestIds a unique subset of the catalog.
+// Any valid v8 Progress: every field set, shownQuestIds a unique subset of the catalog.
 const v4Progress = fc.record({
-  version: fc.constant(7),
+  version: fc.constant(8),
   bootSeen: fc.boolean(),
   stickyDismissed: fc.boolean(),
   hintLevel: hint,
@@ -39,13 +40,15 @@ const v4Progress = fc.record({
   endingChosen: fc.constantFrom('A', 'B', null),
   shownQuestIds: fc.uniqueArray(fc.constantFrom(...QUEST_IDS), { maxLength: QUEST_IDS.length }),
   shownThoughtIds: fc.shuffledSubarray([...THOUGHT_IDS]),
+  shownScareIds: fc.shuffledSubarray(SCARE_IDS),
+  lastSeenAt: fc.oneof(fc.constant(null), fc.integer({ min: 0, max: 4102444800000 })),
   calmMode: fc.boolean(),
 });
 
 test('Property 12: resetProgressObject(p) deep-equals defaultProgress(p.calmMode)', () => {
   fc.assert(
     fc.property(v4Progress, (p) => {
-      // The generated object is valid v7: migration keeps it unchanged.
+      // The generated object is valid v8: migration keeps it unchanged.
       assert.deepStrictEqual(migrateProgress(p), p);
       const before = structuredClone(p);
 

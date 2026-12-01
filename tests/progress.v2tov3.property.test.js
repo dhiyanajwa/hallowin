@@ -9,7 +9,7 @@ import {
   migrateProgress,
 } from '../src/game/progress.js';
 
-// Feature: hallowin-phase3-quest-notifications, Property 12: v2 to v3 migration keeps every field. For any valid version 2 object, migrateProgress returns the same field values with version: 7, default Chapter 2 to 6 fields and endingChosen, shownQuestIds equal to the Note_Catch_Up_Ids, and shownThoughtIds equal to the Catch_Up_Ids of the save.
+// Feature: hallowin-phase3-quest-notifications, Property 12: v2 to v3 migration keeps every field. For any valid version 2 object, migrateProgress returns the same field values with version: 8, default Chapter 2 to 6 fields and endingChosen, shownQuestIds equal to the Note_Catch_Up_Ids, shownThoughtIds equal to the Catch_Up_Ids of the save, shownScareIds: [], and lastSeenAt: null.
 // **Validates: Requirements 9.2, 12.2**
 
 // A valid Phase 2 save: every v2 field with a valid type and range.
@@ -81,11 +81,12 @@ const expectedNoteCatchUp = (p) => {
   return NOTE_TABLE.filter(([, min]) => level >= min).map(([id]) => id);
 };
 
-// Expected v7 result: same values, version 7, default Chapter 2 to 6 fields
-// and endingChosen, note catch-up shownQuestIds, catch-up shownThoughtIds.
+// Expected v8 result: same values, version 8, default Chapter 2 to 6 fields
+// and endingChosen, note catch-up shownQuestIds, catch-up shownThoughtIds,
+// empty shownScareIds and null lastSeenAt.
 // Keys in PROGRESS_KEYS order.
 const expectedV7 = (v2) => ({
-  version: 7,
+  version: 8,
   bootSeen: v2.bootSeen,
   stickyDismissed: v2.stickyDismissed,
   hintLevel: v2.hintLevel,
@@ -105,6 +106,8 @@ const expectedV7 = (v2) => ({
   endingChosen: null,
   shownQuestIds: expectedNoteCatchUp(v2),
   shownThoughtIds: expectedCatchUp(v2),
+  shownScareIds: [],
+  lastSeenAt: null,
   calmMode: v2.calmMode,
 });
 
@@ -128,7 +131,7 @@ const withSavedString = (raw, fn) => {
   }
 };
 
-test('Property 12: valid v2 migrates to v7 keeping every value, with note catch-up shownQuestIds and catch-up shownThoughtIds', () => {
+test('Property 12: valid v2 migrates to v8 keeping every value, with note catch-up shownQuestIds and catch-up shownThoughtIds', () => {
   fc.assert(
     fc.property(v2Arb, (v2) => {
       const expected = expectedV7(v2);

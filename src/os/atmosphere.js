@@ -5,11 +5,13 @@
 // - Corvin_Second_Toast: a second n_corvin message, same styling, also gated.
 // - Sign_In_Toast: shown by Ending_B through showSignIn, outside the Scare_Gate.
 // - Mira_Toast: shown by Ending_A through showMiraToast, outside the Scare_Gate.
+// - Late_Night_Message: an n_corvin message at late-night hours, gated.
 // Only one Atmosphere Toast exists at a time.
 
 import { registerScare, fireScare, TYPING_WINDOW_MS } from '../game/scares.js';
 import { onCalmModeChange as defaultOnCalmModeChange } from './controls.js';
 import { playNotifySound } from '../game/notifySound.js';
+import { LATE_NIGHT_MESSAGE } from '../game/fourthWallRules.js';
 
 export const SCARE_NAME = 'wallpaperToast';
 export const TOAST_TEXT = '1 new message from n_corvin';
@@ -33,6 +35,9 @@ export const MIRA_SENDER = 'mira_hale';
 export const MIRA_TOAST_MESSAGE = 'See you on the team page.';
 export const MIRA_TOAST_ANNOUNCEMENT = `${MIRA_SENDER}: ${MIRA_TOAST_MESSAGE}`;
 
+// Late_Night_Message (Fourth_Wall): an n_corvin Message_Toast, gated like the others.
+export const LATE_NIGHT_SCARE_NAME = 'lateNight';
+
 // `dimEl` is the overlay over the wallpaper, `toastHost` holds the Toast.
 // Everything else is injectable so tests can use fake timers and a fake DOM.
 export function installAtmosphere({
@@ -45,12 +50,16 @@ export function installAtmosphere({
   onCalmModeChange = defaultOnCalmModeChange,
   playSound = playNotifySound,
   onToastChange = () => {},
+  // Called once each time the Late_Night_Message toast mounts.
+  onLateNightShown = () => {},
+  // True while the page is hidden or the Fourth_Wall_Block holds.
+  isLateNightBlocked = () => false,
 } = {}) {
   let destroyed = false;
   const retryTimers = new Map(); // scare name -> pending retry timer id
   let hideTimer = null;
   let toastEl = null;
-  let toastKind = null; // 'wallpaper' | 'corvin' | 'corvinSecond' | 'signIn' | 'mira' | null
+  let toastKind = null; // 'wallpaper' | 'corvin' | 'corvinSecond' | 'signIn' | 'mira' | 'lateNight' | null
 
   // Tell the listener the Toast appeared or went away; listener errors are ignored.
   function notifyToastChange(visible) {
@@ -186,9 +195,39 @@ export function installAtmosphere({
     }
   }
 
+  // True when the Late_Night_Message must drop; a throwing check also drops it.
+  function lateNightBlocked() {
+    if (typeof isLateNightBlocked !== 'function') return false;
+    try {
+      return isLateNightBlocked() === true;
+    } catch {
+      return true;
+    }
+  }
+
+  // Late_Night_Message effect. Runs only after the Scare_Gate allowed it.
+  // Drops (no toast, announcement, sound, or callback) while blocked or while
+  // another Toast is visible; otherwise mounts and reports once.
+  function showLateNight() {
+    if (destroyed || !toastHost) return;
+    if (lateNightBlocked() || toastEl !== null) return;
+    mountToast(
+      buildMessageToast(CORVIN_SENDER, LATE_NIGHT_MESSAGE),
+      'lateNight',
+      `${CORVIN_SENDER}: ${LATE_NIGHT_MESSAGE}`,
+      true,
+    );
+    try {
+      if (typeof onLateNightShown === 'function') onLateNightShown();
+    } catch {
+      // ignore: the toast stays
+    }
+  }
+
   registerScare(SCARE_NAME, () => show('wallpaper'));
   registerScare(CORVIN_SCARE_NAME, () => show('corvin'));
   registerScare(CORVIN_SECOND_SCARE_NAME, () => show('corvinSecond'));
+  registerScare(LATE_NIGHT_SCARE_NAME, () => showLateNight());
 
   // Fire now. If the gate blocks it, try exactly once more after the typing window.
   function requestScare(name) {
@@ -207,6 +246,7 @@ export function installAtmosphere({
   const requestWallpaperScare = () => requestScare(SCARE_NAME);
   const requestCorvinMessage = () => requestScare(CORVIN_SCARE_NAME);
   const requestCorvinSecond = () => requestScare(CORVIN_SECOND_SCARE_NAME);
+  const requestLateNightMessage = () => requestScare(LATE_NIGHT_SCARE_NAME);
 
   // Sign_In_Toast for Ending_B. Part of the chosen ending, so it skips the
   // Scare_Gate and Calm_Mode. The Desktop passes `silent: true` to mute it.
@@ -250,6 +290,7 @@ export function installAtmosphere({
     registerScare(SCARE_NAME, () => {});
     registerScare(CORVIN_SCARE_NAME, () => {});
     registerScare(CORVIN_SECOND_SCARE_NAME, () => {});
+    registerScare(LATE_NIGHT_SCARE_NAME, () => {});
   }
 
   // True while any Atmosphere Toast exists (from onToastChange(true) until its removal).
@@ -257,7 +298,7 @@ export function installAtmosphere({
     return toastEl !== null;
   }
 
-  // 'wallpaper', 'corvin', 'corvinSecond', 'signIn', 'mira', or null.
+  // 'wallpaper', 'corvin', 'corvinSecond', 'signIn', 'mira', 'lateNight', or null.
   function visibleToastKind() {
     return toastKind;
   }
@@ -266,6 +307,7 @@ export function installAtmosphere({
     requestWallpaperScare,
     requestCorvinMessage,
     requestCorvinSecond,
+    requestLateNightMessage,
     showSignIn,
     showMiraToast,
     cancel,

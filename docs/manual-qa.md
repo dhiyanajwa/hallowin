@@ -5,7 +5,8 @@ focus order, animation, sound, Pyodide output, and screen size. Phase 1,
 Phase 2, Phase 3 (Quest Notifications, section 19), the Full Screen
 button (section 20), the ARG layer (section 21), Chapters 2 and 3
 (section 22), Chapters 4 to 6 and the endings (section 23), the
-inner thoughts (section 24), and Python Notes (section 25) are covered.
+inner thoughts (section 24), Python Notes (section 25), and the fourth
+wall scares (section 26) are covered.
 
 ## How to run
 
@@ -329,15 +330,19 @@ Open `mira_diary.txt` from File Explorer.
 
 - [ ] After Chapter 1, reload. The Desktop shows and `mira_diary.txt` is
   still unlocked. No windows are reopened (open windows are not saved).
-- [ ] `localStorage.getItem('hallowin.progress')` shows `"version":7` and
-  `"chapter1Complete":true`, with keys in this order (version 7 adds no
-  key): `version`, `bootSeen`,
+- [ ] `localStorage.getItem('hallowin.progress')` shows `"version":8` and
+  `"chapter1Complete":true`, with keys in this order (version 8 adds
+  `shownScareIds` and `lastSeenAt`): `version`, `bootSeen`,
   `stickyDismissed`, `hintLevel`, `tutorialComplete`, `chapter1Complete`,
   `chapter1HintLevel`, `chapter2Complete`, `chapter2HintLevel`,
   `chapter3Complete`, `chapter3HintLevel`, `chapter4Complete`,
   `chapter4HintLevel`, `chapter5Complete`, `chapter5HintLevel`,
   `chapter6Complete`, `chapter6HintLevel`, `endingChosen`, `shownQuestIds`,
-  `shownThoughtIds`, `calmMode`.
+  `shownThoughtIds`, `shownScareIds`, `lastSeenAt`, `calmMode`.
+- [ ] `lastSeenAt` is a number (milliseconds since 1970) close to
+  `Date.now()`: the Desktop saves it when it appears and each time the tab
+  is hidden. `shownScareIds` is `[]` until a fourth wall scare has shown
+  (section 26).
 
 ### Phase 1 save migration
 
@@ -351,7 +356,7 @@ Open `mira_diary.txt` from File Explorer.
   ```
   The Desktop shows directly. Calm Mode is off. `mira_diary.txt` is locked.
 - [ ] Open `mira_diary.txt` and click Hint once. The save now has
-  `"version":7`, `"hintLevel":2`, `"chapter1Complete":false`,
+  `"version":8`, `"hintLevel":2`, `"chapter1Complete":false`,
   `"chapter1HintLevel":1`, the four Chapter 2 and 3 fields at their
   defaults (`false`, `0`, `false`, `0`), the six Chapter 4 to 6 fields at
   their defaults (`false`, `0`, `false`, `0`, `false`, `0`),
@@ -361,16 +366,20 @@ Open `mira_diary.txt` from File Explorer.
   the note catch-up for a finished tutorial, so no "New note: print()"
   toast shows), and
   `"shownThoughtIds":["t-desktop"]` (the catch-up for a finished
-  tutorial; no thought bubble shows for it). (The migration
-  happens in memory; the stored value changes on the next save, which is
-  the first quest notification shown after the reload.)
+  tutorial; no thought bubble shows for it), `"shownScareIds":[]`, and a
+  number for `lastSeenAt`. (The migration happens when the save is loaded.
+  The migrated value is stored as soon as a Desktop saves `lastSeenAt`:
+  when the old Desktop's tab is hidden during the reload, or at the latest
+  when the new Desktop appears.)
 - [ ] Corrupt save: `localStorage.setItem('hallowin.progress', '{oops');
   location.reload();`. The game starts at the boot screen with no error.
-- [ ] Newer version: set `{"version":8}` the same way and reload. The game
+- [ ] Newer version: set `{"version":9}` the same way and reload. The game
   starts at the boot screen with no error.
 - [ ] Version 6 saves (the paste-in saves of sections 21 to 24) still load.
-  They migrate to version 7 in memory, and the notes they already unlocked
-  are recorded as shown (section 25, "Version 6 save migration").
+  They migrate to version 8, and the notes they already unlocked are
+  recorded as shown (section 25, "Version 6 save migration"). Version 7
+  saves also migrate to version 8 (section 26, "Version 7 save
+  migration").
 
 ### Storage blocked (optional)
 
@@ -388,7 +397,7 @@ Open `mira_diary.txt` from File Explorer.
   the dimming are gone. Calm Mode is still on.
 - [ ] The save has `chapter1Complete: false`, `chapter1HintLevel: 0`,
   `tutorialComplete: false`, `shownQuestIds: []`, `shownThoughtIds: []`,
-  and the same `calmMode`.
+  `shownScareIds: []`, `lastSeenAt: null`, and the same `calmMode`.
 - [ ] Repeat with Calm Mode off. It stays off after reset.
 
 ## 13. Calm Mode
@@ -698,11 +707,12 @@ or queued, and the tab is visible.
     calmMode: false };
   import('./src/game/progress.js').then((m) => console.log(m.migrateProgress(v2)));
   ```
-  The result has `version: 7`, every value from `v2`,
+  The result has `version: 8`, every value from `v2`,
   `shownQuestIds: ['note-print']` (the note catch-up for a finished
   tutorial), the four Chapter 2 and 3 fields at their defaults, the six
-  Chapter 4 to 6 fields and `endingChosen: null` at their defaults, and
-  `shownThoughtIds: ['t-desktop']`, in the key order of section 11.
+  Chapter 4 to 6 fields and `endingChosen: null` at their defaults,
+  `shownThoughtIds: ['t-desktop']`, `shownScareIds: []`, and
+  `lastSeenAt: null`, in the key order of section 11.
 - [ ] Store the same save and reload:
   ```js
   localStorage.setItem('hallowin.progress', JSON.stringify(v2));
@@ -711,11 +721,12 @@ or queued, and the tab is visible.
   The Desktop shows directly, Calm Mode is off, and `mira_diary.txt` is
   locked. "New Quest: Find Mira's diary" shows, and no thought bubble
   and no "New note: print()" toast shows. The save now has
-  `"version":7`, the same values as `v2`, the four Chapter 2 and 3 fields
+  `"version":8`, the same values as `v2`, the four Chapter 2 and 3 fields
   and the seven Chapter 4 to 6 and ending fields at their defaults,
   `"shownQuestIds":["note-print","find-diary"]`
-  (the note catch-up, then the id of the notification that just showed), and
-  `"shownThoughtIds":["t-desktop"]`.
+  (the note catch-up, then the id of the notification that just showed),
+  `"shownThoughtIds":["t-desktop"]`, `"shownScareIds":[]`, and a number
+  for `lastSeenAt`.
 
 ### Reset
 
@@ -852,7 +863,7 @@ agree.
   does not try to enter full screen by itself (no console error, no browser
   prompt).
 - [ ] `localStorage.getItem('hallowin.progress')` has no new key for full
-  screen, before and after using the button (still `"version":7`).
+  screen, before and after using the button (still `"version":8`).
 
 ### Not supported or blocked
 
@@ -1127,7 +1138,7 @@ Chapter 2 unlocks `messages.db` (string slicing). Chapter 3 unlocks
   id.
 - Paste-in saves (version 6, keys in the order of section 11). The object
   inside `JSON.stringify` is valid JSON. Paste one in the console, then the
-  page reloads. Each one migrates to version 7 on load and records the
+  page reloads. Each one migrates to version 8 on load and records the
   notes it already unlocked as shown, so no "New note" toast shows on load
   (section 25). `shownThoughtIds` lists the thoughts of the chapters already
   done, so no thought bubble shows on load. A thought bubble does show at
@@ -1434,14 +1445,15 @@ replace any notification. Use the mouse.
     calmMode: false };
   import('./src/game/progress.js').then((m) => console.log(m.migrateProgress(v3)));
   ```
-  The result has `version: 7`, every value from `v3` (with
+  The result has `version: 8`, every value from `v3` (with
   `'note-print', 'note-variables'` appended to `shownQuestIds`, the note
   catch-up for Chapter 1),
   `chapter2Complete: false`, `chapter2HintLevel: 0`,
   `chapter3Complete: false`, `chapter3HintLevel: 0`, the six Chapter 4 to
-  6 fields at `false` and `0`, `endingChosen: null`, and
+  6 fields at `false` and `0`, `endingChosen: null`,
   `shownThoughtIds: ['t-desktop', 't-diary', 't-teamlink']` (the
-  catch-up for Chapter 1), in the key order of section 11.
+  catch-up for Chapter 1), `shownScareIds: []`, and `lastSeenAt: null`,
+  in the key order of section 11.
 - [ ] Store the same save and reload:
   ```js
   localStorage.setItem('hallowin.progress', JSON.stringify(v3));
@@ -1451,7 +1463,7 @@ replace any notification. Use the mouse.
   is locked, and `contacts.zip` is not available yet. No quest notification
   and no thought bubble shows.
 - [ ] Open `messages.db` and click Hint once. The save now has
-  `"version":7`, `"hintLevel":3`, `"chapter1Complete":true`,
+  `"version":8`, `"hintLevel":3`, `"chapter1Complete":true`,
   `"chapter1HintLevel":2`, `"chapter2Complete":false`,
   `"chapter2HintLevel":1`, `"chapter3Complete":false`,
   `"chapter3HintLevel":0`, `"chapter4Complete":false`,
@@ -1459,7 +1471,8 @@ replace any notification. Use the mouse.
   `"chapter5HintLevel":0`, `"chapter6Complete":false`,
   `"chapter6HintLevel":0`, `"endingChosen":null`, the same
   `shownQuestIds` followed by `"note-print","note-variables"`,
-  `"shownThoughtIds":["t-desktop","t-diary","t-teamlink"]`, and
+  `"shownThoughtIds":["t-desktop","t-diary","t-teamlink"]`,
+  `"shownScareIds":[]`, a number for `lastSeenAt`, and
   `"calmMode":false`, in that key order.
 - [ ] Repeat with `shownQuestIds: ['find-diary', 'learn-print',
   'diary-unlocked']`. After the reload, "New Quest: messages.db" and "Read
@@ -1577,7 +1590,7 @@ only. The Start_Menu Recommended list does not change.
 - Paste-in saves (version 6, keys in the order of section 11). The object
   inside `JSON.stringify` is valid JSON. Paste one in the console, then the
   page reloads. Save C3 (Chapter 3 done, `private-folder` not shown yet) is
-  in section 22. As there, each save migrates to version 7 on load with
+  in section 22. As there, each save migrates to version 8 on load with
   its unlocked notes recorded as shown (section 25), and
   `shownThoughtIds` lists the thoughts of the chapters already done, so no
   thought bubble shows on load. The thought bubbles after each solve are
@@ -2413,16 +2426,16 @@ replace any notification. Use the mouse.
     "calmMode": false };
   import('./src/game/progress.js').then((m) => console.log(m.migrateProgress(v4)));
   ```
-  The result has `version: 7`, every other value from `v4` (with
+  The result has `version: 8`, every other value from `v4` (with
   `"note-print", "note-variables", "note-slicing", "note-lists"` appended
   to `shownQuestIds`, the note catch-up for Chapter 3),
   `chapter4Complete: false`, `chapter4HintLevel: 0`,
   `chapter5Complete: false`, `chapter5HintLevel: 0`,
   `chapter6Complete: false`, `chapter6HintLevel: 0`,
-  `endingChosen: null`, and the Chapter 3 catch-up
+  `endingChosen: null`, the Chapter 3 catch-up
   `shownThoughtIds: ['t-desktop', 't-diary', 't-teamlink', 't-messages',
-  't-underneath', 't-contacts', 't-checkaddress']`, in the key order of
-  section 11.
+  't-underneath', 't-contacts', 't-checkaddress']`, `shownScareIds: []`,
+  and `lastSeenAt: null`, in the key order of section 11.
 - [ ] Store the same save and reload:
   ```js
   localStorage.setItem('hallowin.progress', JSON.stringify(v4));
@@ -2432,11 +2445,12 @@ replace any notification. Use the mouse.
   `Private/` is locked, and the other new files are not available yet.
   "New Quest: Private/" and "Join the path pieces with a for loop." show.
   No thought bubble shows.
-- [ ] The save now has `"version":7`, the same values as `v4`, the seven
-  new fields at their defaults, `shownQuestIds` with the four note ids
-  above and ending with `"private-folder"`, and the seven
-  `shownThoughtIds` above, in the key order of section 11. No "New note"
-  toast showed.
+- [ ] The save now has `"version":8`, the same values as `v4`, the seven
+  Chapter 4 to 6 and ending fields at their defaults, `shownQuestIds`
+  with the four note ids above and ending with `"private-folder"`, the
+  seven `shownThoughtIds` above, `"shownScareIds":[]`, and a number for
+  `lastSeenAt`, in the key order of section 11. No "New note" toast
+  showed.
 - [ ] Open `Private/` and click Hint once. The save has
   `"chapter4HintLevel":1`.
 
@@ -3025,8 +3039,8 @@ that teaches it. An unlocked note opens in a Note_Window with a "Try it"
 button, which opens the "Scratchpad" with the note's example code. The
 Scratchpad runs Python on the same runner as the puzzles. It checks no
 answer, shows no hint, and saves nothing. When a note unlocks, a quest
-notification "New note: <concept>" shows once per save. Saved progress is
-version 7, with no new key.
+notification "New note: <concept>" shows once per save. Python Notes adds
+no key to saved progress (now version 8, section 11).
 
 ### Before you start
 
@@ -3057,7 +3071,7 @@ version 7, with no new key.
 
 - Saves: Save T0 (tutorial done, no chapter) is in section 24. Saves C1 to
   C3 are in section 22, and Saves C4 to C6 in section 23. They are version
-  6 saves. Each one migrates to version 7 on load, and the notes it
+  6 saves. Each one migrates to version 8 on load, and the notes it
   already unlocked are recorded as shown, so no "New note" toast shows on
   load. Save N6 is under "Version 6 save migration" below.
 - Use the toast log snippet from section 19 ("Before you start"). "New
@@ -3368,14 +3382,15 @@ the mouse and the toast log.
   already unlocked. No thought bubble shows.
 - [ ] Check the migration (nothing is saved):
   `import('./src/game/progress.js').then((m) => console.log(m.loadProgress()))`.
-  It has `version: 7`, every other value as stored, and `shownQuestIds`
+  It has `version: 8`, every other value as stored, and `shownQuestIds`
   equal to the eight stored ids followed by `'note-print',
   'note-variables', 'note-slicing', 'note-lists'`. `shownThoughtIds` is
-  unchanged.
+  unchanged. `shownScareIds` is `[]` and `lastSeenAt` is a number.
 - [ ] The "Python Notes" window shows `01_print.txt` to `04_lists.txt`
   unlocked and `05_loops.txt` to `07_functions.txt` locked.
-- [ ] The stored value still says `"version":6` until the next save. Open
-  `Private/` and click Hint once. The save now has `"version":7`,
+- [ ] The stored value already says `"version":8` once the Desktop shows,
+  because the Desktop saves `lastSeenAt` when it appears (section 26).
+  Open `Private/` and click Hint once. The save now has `"version":8`,
   `"chapter4HintLevel":1`, and the twelve `shownQuestIds` above, in the
   key order of section 11.
 - [ ] Reload. Still no quest notification.
@@ -3492,3 +3507,407 @@ Check at 1280x720 and at 1920x1080. Use the window position snippet.
   own notebook drawing, not the logo of the Python language.
 - [ ] DevTools > Network shows no new image, sound, or font file while
   using Python Notes.
+
+---
+
+## 26. Fourth wall
+
+The fourth wall scares reach a little outside the laptop. They read only
+the local time and whether the tab is visible.
+
+- Tab title (Chapter 2 done, may repeat): while the tab is hidden, its
+  title reads "come back...". It changes back the moment the tab is
+  visible again.
+- File name glitch (Chapter 2 done, once per save): after 3 seconds
+  without input while File Explorer is open and not minimized, one
+  unlocked row shows the name "n_corvin" for 400 ms, then its real name.
+- Late night message (once per save): when the Desktop appears between
+  00:00 and 03:59 local time, an n_corvin toast says "Up late again? So
+  was she.".
+- Came back thought (once per save): when the Desktop appears at least 12
+  hours after `lastSeenAt`, the thought "You came back. I knew you
+  would." shows. It is a thought, not a scare, so it also shows in Calm
+  Mode.
+- Ghost cursor (Chapter 4 done, once per save, one retry): after 20
+  seconds without input on the Desktop, a faint cursor drawn in code
+  drifts for 2 seconds to `note.txt` in File Explorer (or to the File
+  Explorer icon), waits 0.5 seconds, and opens `note.txt`. Then the
+  thought "I didn't click that." shows.
+
+Every scare except the thoughts is blocked in Calm Mode, within 3 seconds
+of a key press, while a Desktop dialog is open, and during an ending.
+
+### Before you start
+
+- Input means a key press, a click, a scroll wheel turn, a touch, or a
+  mouse move. Unlike section 19, moving the mouse counts. For the idle
+  checks ("hands off"), do not touch the keyboard, mouse, or trackpad.
+  Pointer moves over the DevTools panel and key presses in the DevTools
+  console do not reach the page, so you can rest the pointer there.
+- Switch tabs by clicking another tab with the mouse. Ctrl+Tab is a key
+  press, so it blocks the tab title for 3 seconds. Leave full screen
+  (section 20), so the tab strip is visible.
+- Desktop dialogs are the Access Denied dialog, the "Not available yet"
+  dialog, the `send_evidence.exe` choice dialog, the Ending_B black
+  screen, and the Title_Card. The Start_Menu is not a dialog.
+- Saves: use Saves C1, C2, and C3 (section 22) and Saves C4 and C6
+  (section 23). They have no `shownScareIds` and no `lastSeenAt`, so each
+  paste gives a fresh run: every once-only scare can show again. "Reset
+  game" also clears both fields.
+- Read the scare fields:
+  ```js
+  (({ version, shownScareIds, lastSeenAt }) => [version, shownScareIds, lastSeenAt,
+    new Date(lastSeenAt).toString()])(JSON.parse(localStorage.getItem('hallowin.progress')))
+  ```
+- Log the file name glitch (run it after File Explorer is open, and again
+  if you close and reopen it). Each line shows the time, the row name, its
+  classes, and the row's accessible name:
+  ```js
+  new MutationObserver((ms) => ms.forEach((m) => {
+    const el = m.target.closest && m.target.closest('.explorer__name');
+    if (el) console.log(Math.round(performance.now()), el.textContent, el.className,
+      el.parentElement.getAttribute('aria-label'));
+  })).observe(document.querySelector('.explorer'),
+    { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+  ```
+- Log the ghost cursor (run it after the Desktop is showing):
+  ```js
+  new MutationObserver((ms) => ms.forEach((m) => {
+    m.addedNodes.forEach((n) => n.classList && n.classList.contains('fourth-wall__ghost') &&
+      console.log(Math.round(performance.now()), 'ghost shown'));
+    m.removedNodes.forEach((n) => n.classList && n.classList.contains('fourth-wall__ghost') &&
+      console.log(Math.round(performance.now()), 'ghost removed'));
+  })).observe(document.querySelector('.desktop-root'), { childList: true });
+  ```
+- Use the toast log snippet from section 19 ("Before you start"). It lists
+  the late night toast as `wallpaper toast`, because it has no quest id.
+- Effect on the other sections: between 00:00 and 03:59 the late night
+  toast may show once per save, after 20 idle seconds at Chapter 4 or
+  later the ghost cursor may open `note.txt` once per save, and after 12
+  hours away the came back thought may show. This is expected. Run the
+  other sections outside 00:00 to 03:59, or account for these.
+
+### Tab title
+
+- [ ] Load Save C2 and wait until the Desktop shows. The tab reads
+  "Searching for the Developer That Doesn't Exist".
+- [ ] Click another tab. The game's tab now reads "come back...". Click
+  the game's tab again. Its title is "Searching for the Developer That
+  Doesn't Exist" again at once (check `document.title` in the console).
+- [ ] Repeat twice. The title changes on every hide and comes back on
+  every return.
+- [ ] Nothing is announced and nothing is saved: `shownScareIds` stays
+  `[]`.
+- [ ] Load Save C1 (Chapter 1 only). Switch tabs. The title does not
+  change.
+- [ ] Typing: with Save C2, click into File Explorer, press an arrow key,
+  and click another tab within 3 seconds. The title does not change. Come
+  back, wait 4 seconds, and switch again. The title changes.
+- [ ] Calm Mode on: switch tabs. The title does not change.
+- [ ] Calm Mode on while hidden: with Calm Mode off, run
+  `setTimeout(() => document.querySelector('.start-menu .calm-toggle').click(), 5000)`
+  and click another tab within 5 seconds. The game's tab reads "come
+  back...", then within about 6 seconds reads "Searching for the
+  Developer That Doesn't Exist" again while you stay on the other tab.
+  Come back: Calm Mode is on.
+- [ ] Reset while hidden: run
+  `setTimeout(() => document.querySelector('.start-menu .reset-yes').click(), 5000)`
+  and click another tab within 5 seconds. The tab reads "come back...",
+  then the original title once the Reset runs. Come back: the boot screen
+  shows. `shownScareIds` is `[]` and `lastSeenAt` is `null`. Switch tabs
+  again: the title does not change (no chapter is done).
+
+### File name glitch
+
+Load Save C2 before each item. The unlocked rows at that point are
+`mira_diary.txt`, `messages.db`, `note.txt`, and `thoughts.txt`.
+
+- [ ] Double click File Explorer, run the glitch log snippet, and go hands
+  off. About 3 seconds after your last input, one unlocked row shows
+  "n_corvin" with one dim flash, then its real name about 400 ms later.
+  The log shows the name "n_corvin" with the class
+  `explorer__name--glitch`, then the real name with the class removed.
+  The accessible name in every line stays "<real name>, unlocked".
+- [ ] The glitched row is an unlocked one (its accessible name ends with
+  ", unlocked"). The row's icon, status text, selection, and position do
+  not change. The row stays as tall as the others.
+- [ ] `shownScareIds` is `["fileGlitch"]`. Wait 30 seconds more, close and
+  reopen File Explorer, and wait again. No second glitch. Reload: none.
+- [ ] Input restarts the count: open File Explorer and move the mouse
+  about once a second for 10 seconds. No glitch. Stop. It shows about 3
+  seconds later.
+- [ ] Minimized: open File Explorer, minimize it, and wait 30 seconds
+  hands off. Restore it with its task button. About 3 seconds after the
+  click, the glitch shows (not while it was minimized).
+- [ ] Closed: with File Explorer closed, wait 30 seconds. Open it. The
+  glitch shows about 3 seconds later.
+- [ ] Load Save C1 and open File Explorer. No glitch after 30 seconds.
+- [ ] Reduced motion on (Calm Mode off): the name swaps to "n_corvin" and
+  back with no flash. The log never shows `explorer__name--glitch`.
+- [ ] Screen reader: click an unlocked row, then go hands off. The screen
+  reader announces nothing when the glitch shows. Afterwards, press Down
+  and Up. The row is read as "<real name>, unlocked", never "n_corvin".
+
+### Late night message
+
+The message checks the local hour when the Desktop appears. Use either
+way to set the time.
+
+- Device clock: set the computer's clock to 01:30 today (earlier than the
+  real time), then reload a save that reaches the Desktop, for example
+  Save C1. Set the clock back afterwards. If you moved the clock forward
+  instead, use "Reset game" afterwards, because `lastSeenAt` never goes
+  down.
+- Console clock: Reset (Calm Mode off), skip the boot screen, dismiss the
+  note, and type `print("open")` in the tutorial. Then run this, set to
+  the time you want, and click Run Code with the mouse. The Desktop that
+  appears reads the shifted clock. Reload to undo.
+  ```js
+  (() => {
+    const H = 1, M = 30; // the local time to test
+    const Real = Date;
+    const target = new Real();
+    target.setHours(H, M, 0, 0);
+    if (target.getTime() > Real.now()) target.setDate(target.getDate() - 1);
+    const offset = target.getTime() - Real.now();
+    globalThis.Date = class extends Real {
+      constructor(...args) { super(...(args.length ? args : [Real.now() + offset])); }
+      static now() { return Real.now() + offset; }
+    };
+  })();
+  ```
+
+- [ ] At 01:30, when the Desktop appears, a toast shows "n_corvin" above
+  "Up late again? So was she." with a Close button. A short notification
+  sound may play. The screen reader hears "n_corvin: Up late again? So
+  was she." once. The wallpaper does not darken.
+- [ ] The toast closes after 8 seconds, or at once with its Close button.
+  The toast log never lists a quest id and `wallpaper toast` in the same
+  line.
+- [ ] `shownScareIds` contains `"lateNight"`. Reload (still at 01:30). No
+  second toast.
+- [ ] Edges (console clock, Reset before each): 00:00 and 03:59 show the
+  toast. 23:59 and 04:00 show no toast and record nothing.
+- [ ] Retry after typing: with the console clock at 01:30, press Ctrl+Enter
+  instead of clicking Run Code. The toast does not show when the Desktop
+  appears. It shows a few seconds later, once 3 seconds have passed since
+  your last key press (one retry).
+- [ ] Calm Mode on (device clock at 01:30): no toast and no sound, and
+  `"lateNight"` is not recorded. Turn Calm Mode off and reload. The toast
+  shows.
+- [ ] After using the console clock, the next reload may show the came
+  back thought, because the shifted clock saved an old `lastSeenAt`. This
+  is expected. Use "Reset game" if it is in the way.
+
+### Came back thought
+
+The game writes `lastSeenAt` when the Desktop appears and when its tab is
+hidden, including during a reload. Edit it from the team page, which
+never writes the save.
+
+- [ ] Load Save C1 and wait until the Desktop shows. In the same tab, open
+  `vellum-labs/team.html` and run this in its console:
+  ```js
+  const p = JSON.parse(localStorage.getItem('hallowin.progress'));
+  p.lastSeenAt = Date.now() - 12 * 60 * 60 * 1000; // 12 hours ago
+  localStorage.setItem('hallowin.progress', JSON.stringify(p));
+  ```
+  Then open the game address again: type it in the address bar and press
+  Enter (the Back button may restore the old page from the browser cache
+  instead of loading it). When the Desktop appears, a thought
+  bubble at the bottom center shows "You came back. I knew you would."
+  about 1 second later. No quest notification and no sound come with it.
+- [ ] `thoughts.txt` lists "You came back. I knew you would." as its last
+  line. `shownThoughtIds` ends with `"t-cameback"`.
+- [ ] Repeat the edit and open the game address again. No bubble shows
+  (once per save).
+- [ ] Just under 12 hours: load Save C1 again, then use the same steps with
+  `Date.now() - 12 * 60 * 60 * 1000 + 60 * 1000` (one minute less). No
+  bubble shows.
+- [ ] No `lastSeenAt`: a pasted save without `lastSeenAt` never shows the
+  bubble on its first Desktop.
+- [ ] Calm Mode on: load Save C1, turn Calm Mode on, and repeat the first
+  item. The bubble shows, with no fade.
+
+### Ghost cursor
+
+Load Save C4 before each item and close "New Quest: door_log.csv" (or let
+it close by itself). Then run the ghost log snippet and go hands off.
+
+- [ ] File Explorer closed: about 20 seconds after your last input, a
+  faint cursor shape appears at the edge of the screen above the taskbar.
+  It drifts for about 2 seconds to the File Explorer icon, stays there
+  for about half a second, and then the "note.txt" window opens with
+  Mira's nine lines. About 1 second later the thought "I didn't click
+  that." shows at the bottom center.
+- [ ] Your own pointer did not move and kept its shape the whole time.
+  The ghost cursor is a faint curved shape with a dot, not the system
+  arrow, and it is drawn above the windows and the taskbar.
+- [ ] `shownScareIds` is `["ghostCursor"]`, and `thoughts.txt` lists "I
+  didn't click that." last. Wait another 60 seconds hands off and reload
+  and wait again. The ghost cursor does not come back.
+- [ ] File Explorer open (not minimized): the ghost cursor drifts to the
+  `note.txt` row instead, then `note.txt` opens.
+- [ ] File Explorer minimized: it drifts to the File Explorer icon.
+- [ ] `note.txt` already open: the existing "note.txt" window comes to the
+  front. No second window opens.
+- [ ] Element: right after your last click in the page, run
+  `setTimeout(() => { const g = document.querySelector('.fourth-wall__ghost'); console.log(g && [g.getAttribute('aria-hidden'), g.getAttribute('focusable'), getComputedStyle(g).pointerEvents, getComputedStyle(g).opacity]); }, 21000)`.
+  It logs `['true', 'false', 'none', '0.45']`. Focus stays where it was
+  until `note.txt` opens.
+- [ ] Not before Chapter 4: load Save C3 and wait 60 seconds hands off.
+  Nothing appears.
+- [ ] Input restarts the count: wait 15 seconds, move the mouse once, and
+  wait again. The ghost cursor appears about 20 seconds after the move,
+  not 5.
+- [ ] Cancel by moving the pointer: while the ghost cursor drifts, move
+  the mouse over the page. The ghost cursor is gone at once. No window
+  opens and no thought shows. The log shows `ghost removed` right after
+  `ghost shown`.
+- [ ] Cancel by a key press: while it drifts, press Shift. Same result.
+- [ ] Retry: after one cancel, go hands off again. About 20 seconds after
+  your last input it runs a second time. Let it finish. `note.txt` opens.
+- [ ] No third attempt: cancel the first and the second attempt. Wait 60
+  seconds hands off. Nothing appears. Reload and go hands off: it runs
+  again (the count of two starts over on each load, until it has opened
+  `note.txt` once).
+- [ ] Reduced motion on (Calm Mode off): the ghost cursor appears directly
+  on its target with no movement, and `note.txt` opens about 1 second
+  later. The thought follows.
+- [ ] Hidden tab: wait 15 seconds, switch to another tab for 30 seconds,
+  and come back without input. The ghost cursor appears about 20 seconds
+  after you came back.
+
+### Calm Mode
+
+Turn Calm Mode on in the Start_Menu after loading each save.
+
+- [ ] Tab title (Save C2): switching tabs never changes the title.
+- [ ] File name glitch (Save C2): File Explorer open, 30 seconds hands
+  off. No glitch.
+- [ ] Late night message: no toast at 01:30 (see "Late night message").
+- [ ] Ghost cursor (Save C4): 60 seconds hands off. Nothing appears, and
+  no "I didn't click that." thought.
+- [ ] `shownScareIds` stays `[]` after all of the above. Turn Calm Mode
+  off: each once-only scare can still show.
+- [ ] The came back thought still shows in Calm Mode (see "Came back
+  thought").
+
+### No scare while typing
+
+- [ ] Load Save C4. Open File Explorer, then open Python Notes,
+  `01_print.txt`, and "Try it". Move the Scratchpad so the File Explorer
+  list stays in view. Type in the code box at least once a second for 30
+  seconds. No glitch and no ghost cursor appear.
+- [ ] Stop typing and go hands off. The glitch shows about 3 seconds
+  after your last key, and the ghost cursor about 20 seconds after it.
+- [ ] Tab title while typing is covered under "Tab title".
+
+### No scare with a Desktop dialog open
+
+Open each dialog with the mouse, with File Explorer open behind it. Keep
+the mouse moving until the dialog is open, so the glitch does not show
+before it. Then switch tabs once and come back, and wait 30 seconds hands
+off. Use Save C4 for the first two rows and Save C6 for the others (load
+the save again before each row).
+
+| Dialog | How to open it | Tab title unchanged | No glitch | No ghost cursor |
+|---|---|---|---|---|
+| Access Denied | open `door_log.csv` (Save C4) | [ ] | [ ] | [ ] |
+| Not available yet | open `trace.exe` (Save C4) | [ ] | [ ] | [ ] |
+| `send_evidence.exe` choice | open `send_evidence.exe` (Save C6) | [ ] | [ ] | [ ] |
+| Ending_B black screen | "Close the laptop", wait for the black screen (Save C6) | [ ] | [ ] | [ ] |
+| Title_Card | "Send the evidence", wait for "Continue" (Save C6) | [ ] | [ ] | [ ] |
+
+- [ ] Close the Access Denied dialog with Cancel (mouse). The glitch shows
+  about 3 seconds later, and the ghost cursor about 20 seconds later.
+
+### No scare during an ending
+
+- [ ] Load Save C6, open File Explorer, then open `send_evidence.exe` and
+  choose "Send the evidence". Go hands off from the choice until
+  "Continue" shows. No glitch and no ghost cursor appear while "mira.txt"
+  types, the "Credits" window opens, the Mira toast shows, or the
+  Title_Card is up. Switching tabs while "mira.txt" types leaves the
+  title unchanged.
+- [ ] Click "Continue". The scares are allowed again: the glitch may show
+  about 3 seconds later and the ghost cursor about 20 seconds later.
+- [ ] Load Save C6 and choose "Close the laptop". From the sign-in toast
+  until the black screen, no glitch and no ghost cursor appear, and
+  switching tabs leaves the title unchanged.
+
+### Once per save across reloads
+
+- [ ] Set the device clock to 01:30 and load Save C4. The late night
+  message shows. Open File Explorer and let the glitch show, then the
+  ghost cursor. `shownScareIds` lists each id once, in the order they
+  showed: `["lateNight","fileGlitch","ghostCursor"]`. (Without the device
+  clock, skip the late night message: `["fileGlitch","ghostCursor"]`.)
+- [ ] Reload five times. Each time, open File Explorer and wait 60 seconds
+  hands off. None of the three shows again. The tab title still
+  changes on every hide (it is not recorded).
+- [ ] "Reset game" > "Yes, reset": `shownScareIds` is `[]` and
+  `lastSeenAt` is `null`. After the tutorial, each scare can show again
+  at its trigger.
+
+### Version 7 save migration
+
+- [ ] Check the migration on its own (nothing is saved). Save F7 is Save C4
+  as a version 7 save, with its five notes already shown:
+  ```js
+  const f7 = {
+    "version": 7, "bootSeen": true, "stickyDismissed": true, "hintLevel": 0,
+    "tutorialComplete": true, "chapter1Complete": true, "chapter1HintLevel": 0,
+    "chapter2Complete": true, "chapter2HintLevel": 0,
+    "chapter3Complete": true, "chapter3HintLevel": 0,
+    "chapter4Complete": true, "chapter4HintLevel": 0,
+    "chapter5Complete": false, "chapter5HintLevel": 0,
+    "chapter6Complete": false, "chapter6HintLevel": 0,
+    "endingChosen": null,
+    "shownQuestIds": ["find-diary", "learn-print", "diary-unlocked", "messages-db",
+      "messages-unlocked", "contacts-zip", "contacts-unlocked", "private-folder",
+      "private-unlocked", "note-print", "note-variables", "note-slicing",
+      "note-lists", "note-loops"],
+    "shownThoughtIds": ["t-desktop", "t-diary", "t-teamlink", "t-messages",
+      "t-underneath", "t-contacts", "t-checkaddress", "t-private", "t-lookdeeper"],
+    "calmMode": false
+  };
+  import('./src/game/progress.js').then((m) => console.log(m.migrateProgress(f7)));
+  ```
+  The result has `version: 8`, every other value from `f7` unchanged
+  (no ids added to `shownQuestIds` or `shownThoughtIds`),
+  `shownScareIds: []`, and `lastSeenAt: null`, in the key order of
+  section 11.
+- [ ] Store it and reload:
+  ```js
+  localStorage.setItem('hallowin.progress', JSON.stringify(f7));
+  location.reload();
+  ```
+  The Desktop shows directly with Chapters 1 to 4 done. "New Quest:
+  door_log.csv" shows. No "New note" toast and no thought bubble show
+  (no came back thought for a migrated save).
+- [ ] The save now has `"version":8`, the same values as `f7`,
+  `"shownScareIds":[]`, and a number for `lastSeenAt`. `shownThoughtIds`
+  contains neither `"t-cameback"` nor `"t-ghostcursor"`.
+- [ ] Go hands off. The ghost cursor runs once, as for a new save.
+
+### Screen sizes
+
+Check at 1280x720 and at 1920x1080.
+
+| Check | 1280x720 | 1920x1080 |
+|---|---|---|
+| Ghost cursor starts on the screen edge above the taskbar and ends on its target, fully visible | [ ] | [ ] |
+| Ghost cursor stays above the windows and the taskbar on its way | [ ] | [ ] |
+| "note.txt" window opened by the ghost cursor is fully above the taskbar | [ ] | [ ] |
+| "n_corvin" fits in the glitched row; the row keeps its height | [ ] | [ ] |
+| Late night toast fits above the taskbar, text wraps, Close visible | [ ] | [ ] |
+| Late night toast does not cover the taskbar controls or the clock | [ ] | [ ] |
+| "You came back. I knew you would." and "I didn't click that." bubbles fit and are readable | [ ] | [ ] |
+
+### Privacy and branding
+
+- [ ] The browser asks for no permission (camera, microphone, location,
+  notifications, clipboard, or files) at any point in this section.
+- [ ] No new image, sound, or font file loads (DevTools > Network).
+- [ ] No text in this section uses a Microsoft product name or logo.
