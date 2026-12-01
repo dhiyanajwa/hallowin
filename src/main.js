@@ -84,6 +84,8 @@ function mountDesktop(parent) {
     requestCorvinSecond: () => atmosphere && atmosphere.requestCorvinSecond(),
     // Ending_B's Sign_In_Toast; the Desktop reports the choice (cancel below) first.
     showSignInToast: (o) => atmosphere && atmosphere.showSignIn(o),
+    // Ending_A's Mira_Toast before the Title_Card (R2.13).
+    showMiraToast: (o) => atmosphere && atmosphere.showMiraToast(o),
     onCountdownEnded: () => notify({ type: 'countdownEnded' }),
     // Clear any Atmosphere Toast or pending scare retry when an ending starts,
     // then tell both listeners (R12.1).

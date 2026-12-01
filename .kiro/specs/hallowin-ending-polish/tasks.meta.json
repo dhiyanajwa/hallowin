@@ -1,0 +1,557 @@
+{
+  "pbtResults": {
+    "3.7 Write property test in `tests/endingPolish.typedText.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796098853511
+    },
+    "3.6 Write property test in `tests/endingPolish.reducer.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796098853413
+    },
+    "5.6 Write property test in `tests/endingPolish.destroy.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796098855252
+    },
+    "5.5 Write property test in `tests/endingPolish.desktopTyping.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796098854525
+    }
+  },
+  "executionHistory": {
+    "1.1 Add the Mira_Toast to `src/os/atmosphere.js`": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094888366
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094900998
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094999692
+      }
+    ],
+    "1.2 Write unit tests in `tests/endingPolish.miraToast.test.js`": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094888543
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796095006038
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796095139781
+      }
+    ],
+    "1.3 Wire `showMiraToast` in `src/main.js`": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094888616
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094901708
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094999962
+      }
+    ],
+    "2. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094888688
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796095147930
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796095188373
+      }
+    ],
+    "3.1 Add the new texts, timings, `typedLines`, and `creditsLines`": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094888756
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796095194115
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796095292347
+      }
+    ],
+    "3.2 Add the new reducer phases and transitions": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094888839
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796095297005
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796095380834
+      }
+    ],
+    "3.3 Apply edits a to e of Requirement 14.2 to `tests/endings.test.js`": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094888915
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796095386747
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796095590663
+      }
+    ],
+    "3.4 Write unit tests in `tests/endingPolish.texts.test.js`": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094888987
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796095388185
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796095591660
+      }
+    ],
+    "3.5 Write unit tests in `tests/endingPolish.reducer.test.js`": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094889057
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796095388664
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796095592649
+      }
+    ],
+    "3.6 Write property test in `tests/endingPolish.reducer.property.test.js`": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094889131
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796095390172
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796095593647
+      }
+    ],
+    "3.7 Write property test in `tests/endingPolish.typedText.property.test.js`": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094889204
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796095390700
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796095594426
+      }
+    ],
+    "4.1 Replace `typeNext` and `typingTimer` with the shared typing helper and the Typing_Shortcut": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094889274
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796095599320
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796095906334
+      }
+    ],
+    "4.2 Open the letter and the credits through a shared typed Notes window": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094889343
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796095920350
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796096044922
+      }
+    ],
+    "4.3 Add the Title_Card, the new Ending_A effects, and their cancellation": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094889413
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796096051813
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796096248380
+      }
+    ],
+    "4.4 Apply edits f to j of Requirement 14.2 to `tests/endings.test.js`": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094889482
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796096253768
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796096599246
+      }
+    ],
+    "4.5 Create the shared fixture `tests/endingPolish.fixture.js`": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094889551
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796096254426
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796096599923
+      }
+    ],
+    "4.6 Write unit tests in `tests/endingPolish.endingA.test.js`": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094889622
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796096611070
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796097044642
+      }
+    ],
+    "5.1 Add the Unknown_Window and the Ending_B_Note": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094889692
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796097049927
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796097179598
+      }
+    ],
+    "5.2 Confirm the Desktop cancellation path covers every new phase": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094889764
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796097186160
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796097378336
+      }
+    ],
+    "5.3 Write unit tests in `tests/endingPolish.endingB.test.js`": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094889826
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796097391641
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796097706976
+      }
+    ],
+    "5.4 Write unit tests in `tests/endingPolish.cancel.test.js`": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094889896
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796097392537
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796097708101
+      }
+    ],
+    "5.5 Write property test in `tests/endingPolish.desktopTyping.property.test.js`": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094889972
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796097716606
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796098194645
+      }
+    ],
+    "5.6 Write property test in `tests/endingPolish.destroy.property.test.js`": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094890046
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796097717569
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796098195326
+      }
+    ],
+    "6.1 Add the new rules to `styles/endings.css`": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094890126
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796095600072
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796095906982
+      }
+    ],
+    "6.2 Write static tests in `tests/endingPolish.static.test.js`": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094890200
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796097393262
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796097708728
+      }
+    ],
+    "7. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094890271
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796098200616
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796098247023
+      }
+    ],
+    "8.1 Update `README.md`": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094890341
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796098253841
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796098802624
+      }
+    ],
+    "8.2 Update `docs/manual-qa.md` section 23": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094890419
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796098254554
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796098803279
+      }
+    ],
+    "9. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796094890493
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796098809077
+      },
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796098868811
+      }
+    ],
+    "1. Mira_Toast in the Atmosphere and its wiring": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796095139874
+      }
+    ],
+    "3. Pure ending texts, timings, and reducer in `src/game/ending.js`": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796095594506
+      }
+    ],
+    "4. Desktop typing helper, Typing_Shortcut, and Ending_A in `src/os/desktop.js`": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796097044728
+      }
+    ],
+    "6. Styles and static checks": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796097708848
+      }
+    ],
+    "5. Ending_B, cancellation, and Desktop property tests in `src/os/desktop.js`": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796098195448
+      }
+    ],
+    "8. Documentation": [
+      {
+        "executionId": "725ed061-4fc0-43ab-aaa9-f85a673c1fd4",
+        "chatSessionId": "sess_e2779eff-8e9e-46ee-826b-e5a878fc9f65",
+        "timestamp": 1796098803360
+      }
+    ]
+  }
+}

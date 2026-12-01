@@ -7,6 +7,7 @@ import {
   MIRA_MESSAGE, TYPE_INTERVAL_MS, CREDITS_DELAY_MS, SIGN_IN_HOLD_MS,
   CHOICE_TITLE, CHOICE_MESSAGE, CHOICE_SEND, CHOICE_CLOSE,
   typedPrefix, creditsLines, createEndingState, reduceEnding,
+  ENDING_A_CREDITS_MS, TITLE_CARD_DELAY_MS, UNKNOWN_DELAY_MS,
 } from "../src/game/ending.js";
 import { mountDesktop } from "../src/os/desktop.js";
 import { defaultProgress } from "../src/game/progress.js";
@@ -83,6 +84,7 @@ for (const reduced of [false, true]) {
       { type: "closeChoice" },
       { type: "reportChoice", choice: "B" },
       { type: "showSignIn", silent: reduced },
+      { type: "schedule", name: "unknown", ms: UNKNOWN_DELAY_MS },
       { type: "schedule", name: "screen", ms: SIGN_IN_HOLD_MS },
     ]);
     assert.equal(s.choice, "B");
@@ -99,8 +101,8 @@ for (const type of ["typingDone", "messageClosed"]) {
   });
 }
 
-test("aWaitCredits + timer credits opens the credits and returns to idle", () => {
-  check(phases().aWaitCredits, { type: "timer", name: "credits" }, "idle", [{ type: "openCredits" }]);
+test("aWaitCredits + timer credits shows the Mira toast and schedules the title card", () => {
+  check(phases().aWaitCredits, { type: "timer", name: "credits" }, "aToast", [{ type: "showMiraToast", silent: false }, { type: "schedule", name: "titleCard", ms: TITLE_CARD_DELAY_MS }]);
 });
 
 test("bSignIn + timer screen shows the Ending_B_Screen, with the fade only when not reduced", () => {
@@ -164,20 +166,25 @@ test("every other phase and event pair keeps the same state with no effects", ()
 
 test("typedPrefix clamps the count to the message", () => {
   assert.equal(typedPrefix(MIRA_MESSAGE, 0), "");
-  assert.equal(typedPrefix(MIRA_MESSAGE, 1), "Y");
-  assert.equal(typedPrefix(MIRA_MESSAGE, 5), "You f");
+  assert.equal(typedPrefix(MIRA_MESSAGE, 1), "I");
+  assert.equal(typedPrefix(MIRA_MESSAGE, 5), "If yo");
   assert.equal(typedPrefix(MIRA_MESSAGE, MIRA_MESSAGE.length), MIRA_MESSAGE);
   assert.equal(typedPrefix(MIRA_MESSAGE, 1000), MIRA_MESSAGE);
   assert.equal(typedPrefix(MIRA_MESSAGE, -3), "");
-  assert.equal(typedPrefix(MIRA_MESSAGE, 2.7), "Yo");
+  assert.equal(typedPrefix(MIRA_MESSAGE, 2.7), "If");
   assert.equal(typedPrefix(MIRA_MESSAGE, NaN), "");
   assert.equal(typedPrefix(null, 3), "");
 });
 
-test("creditsLines gives the game title, then the fiction line", () => {
+test("creditsLines gives the seven credits lines in order", () => {
   assert.deepEqual(creditsLines(GAME_TITLE), [
-    "Searching for the Developer That Doesn't Exist",
+    "What you learned",
+    "print() · variables · slicing · lists · for loops · if / else · functions",
+    "You can open Python Notes any time.",
+    "Written and built by Dhiya Najwa",
+    "Made with Kiro for Kiroween 2026",
     "All characters are fictional.",
+    "Thank you for learning.",
   ]);
 });
 
@@ -291,7 +298,7 @@ const endingB = (f) => f.desktop.element.find(cls("ending-b"));
 const count = (f, name) => f.log.filter((e) => e.name === name).length;
 const argsOf = (f, name) => f.log.filter((e) => e.name === name).map((e) => e.args);
 const icons = (f) => f.desktop.element.querySelectorAll("div.desktop-icon");
-const miraText = (f) => windowEl(f, "file:mira.txt").querySelector("p.notes-article__line").textContent;
+const miraText = (f) => lineTexts(windowEl(f, "file:mira.txt")).join("\n");
 const lineTexts = (el) => el.querySelectorAll("p.notes-article__line").map((p) => p.textContent);
 
 function openChoice(f) {
@@ -333,7 +340,7 @@ test(
 // ---- Ending_A ----------------------------------------------------------------
 
 test(
-  "Ending_A saves once, types one character per 40 ms, and opens the credits 2000 ms later",
+  "Ending_A saves once, types one character per 40 ms, and opens the credits after the title card",
   withDesktop({}, (f) => {
     openChoice(f);
     clickChoice(f, CHOICE_SEND);
@@ -365,11 +372,19 @@ test(
     assert.equal(f.announced.some((t) => t !== MIRA_MESSAGE && MIRA_MESSAGE.startsWith(t)), false);
     assert.equal(count(f, "noteKeystroke"), 0);
 
-    tick(CREDITS_DELAY_MS - 1);
+    advance(ENDING_A_CREDITS_MS - 1);
     assert.equal(windowIds(f).includes("ending:credits"), false);
     tick(1);
     assert.equal(f.desktop.wm.getState().windows["ending:credits"].title, "Credits");
-    assert.deepEqual(lineTexts(windowEl(f, "ending:credits")), [GAME_TITLE, "All characters are fictional."]);
+    assert.deepEqual(lineTexts(windowEl(f, "ending:credits")), [
+      "What you learned",
+      "print() · variables · slicing · lists · for loops · if / else · functions",
+      "You can open Python Notes any time.",
+      "Written and built by Dhiya Najwa",
+      "Made with Kiro for Kiroween 2026",
+      "All characters are fictional.",
+      "Thank you for learning.",
+    ]);
     assert.equal(f.saves.length, 1);
     assert.equal(f.pending.size, 0);
   }),
@@ -386,7 +401,7 @@ for (const mode of ["Calm_Mode", "Reduced_Motion"]) {
       assert.equal(f.saves[0].endingChosen, "A");
       assert.equal(miraText(f), MIRA_MESSAGE);
       assert.equal(f.announced.filter((t) => t === MIRA_MESSAGE).length, 1);
-      tick(CREDITS_DELAY_MS - 1);
+      advance(ENDING_A_CREDITS_MS - 1);
       assert.equal(miraText(f), MIRA_MESSAGE);
       assert.equal(windowIds(f).includes("ending:credits"), false);
       tick(1);
@@ -404,7 +419,7 @@ test(
     assert.equal(miraText(f), typedPrefix(MIRA_MESSAGE, 5));
     f.desktop.wm.close("file:mira.txt");
     assert.deepEqual(windowIds(f), []);
-    tick(CREDITS_DELAY_MS - 1);
+    advance(ENDING_A_CREDITS_MS - 1);
     assert.deepEqual(windowIds(f), []);
     tick(1);
     assert.deepEqual(windowIds(f), ["ending:credits"]);
@@ -480,8 +495,9 @@ test(
   withDesktop({}, (f) => {
     openChoice(f);
     clickChoice(f, CHOICE_SEND);
-    advance(TYPE_INTERVAL_MS * MIRA_MESSAGE.length + CREDITS_DELAY_MS);
+    advance(TYPE_INTERVAL_MS * MIRA_MESSAGE.length + ENDING_A_CREDITS_MS);
     assert.equal(windowIds(f).includes("ending:credits"), true);
+    f.desktop.element.find(cls("title-card__continue")).dispatch("click");
 
     openChoice(f);
     assert.deepEqual(choiceButtons(f).map((b) => b.textContent), [CHOICE_SEND, CHOICE_CLOSE]);

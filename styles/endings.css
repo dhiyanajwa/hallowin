@@ -109,3 +109,100 @@
     animation: none;
   }
 }
+
+/* Title_Card for Ending_A: black full viewport above the Taskbar, same
+   palette as the Ending_B_Screen. #f2f5fa on #000 is about 18:1 (R3, R12.2). */
+.title-card {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  color: #f2f5fa;
+  text-align: center;
+  font-size: 1rem;
+}
+
+/* The card itself takes focus before "Continue" exists; it is not a control. */
+.title-card:focus {
+  outline: none;
+}
+
+.title-card__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  max-width: min(40rem, calc(100vw - 48px));
+}
+
+.title-card__title {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 300;
+  line-height: 1.2;
+}
+
+.title-card__second {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+/* Continue_Button: the same look as "Try again" on the Ending_B_Screen. */
+.title-card__continue {
+  margin-top: 24px;
+  padding: 8px 20px;
+  font: inherit;
+  font-size: 1rem;
+  color: #f2f5fa;
+  background: #000;
+  border: 1px solid #f2f5fa;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.title-card__continue:hover {
+  background: #1b1b1f;
+}
+
+/* Same focus ring as Notes and toasts (R12.3). */
+.title-card__continue:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Ending_B_Note under the date on the Ending_B_Screen (R7). About 18:1. */
+.ending-b__note {
+  margin: 8px 0 0;
+  font-size: 1.125rem;
+  color: #f2f5fa;
+}
+
+/* Typed Notes windows: an empty paragraph (a blank line of the letter) keeps
+   one line of height. A zero-width space keeps textContent at "" (R1.9). */
+.notes-article--typed .notes-article__line:empty::before {
+  content: "\200B";
+}
+
+/* Title_Card fade: reuses the Ending_B_Screen keyframes over 1.5 s, only
+   when the Desktop adds the class (R3.6). The Mira_Toast reuses
+   .toast--message as is, so it needs no rule here. */
+.title-card--fade,
+.title-card--fade .title-card__second {
+  animation: ending-b-fade 1.5s ease-in both;
+}
+
+/* Second guard: no fade under Calm Mode or reduced motion (R3.7). */
+.calm-mode .title-card--fade,
+.calm-mode .title-card--fade .title-card__second {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title-card--fade,
+  .title-card--fade .title-card__second {
+    animation: none;
+  }
+}

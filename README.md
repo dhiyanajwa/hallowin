@@ -219,17 +219,58 @@ Worker. There is no backend.
 - `send_evidence.exe` opens a dialog with "Send the evidence" and "Close the
   laptop". Escape closes it with no ending. The file can be opened again
   after either ending.
-- Ending A ("Send the evidence"): a `mira.txt` Notes window types Mira's
-  message by itself, "You found me. Now they can't say I don't exist."
-  In Calm Mode or with reduced motion the full message shows at once. About
-  2 seconds after the message is complete (or the window is closed), a
-  Credits window shows the game title and "All characters are fictional."
-- Ending B ("Close the laptop"): the toast "New sign-in from an unknown
-  device" appears. It is part of the chosen ending, not a scare, so it also
-  shows in Calm Mode, without sound. Two seconds later the screen fades to
-  black and shows a clock, "11:52 PM" and "October 31", with a "Try again"
-  button. In Calm Mode or with reduced motion there is no fade and no sound.
-  "Try again" or Escape returns to the Desktop.
+- Ending A ("Send the evidence"):
+  - A `mira.txt` Notes window types Mira's letter by itself: nine short
+    paragraphs with a blank line between them, one character every 40 ms
+    (about 20 seconds). The window scrolls so the line being typed stays
+    visible. A screen reader hears the full letter once. In Calm Mode or
+    with reduced motion the full letter shows at once.
+  - About 2 seconds after the letter is complete (or the window is
+    closed), a message toast from `mira_hale` says "See you on the team
+    page." It is part of the chosen ending, not a scare, so it also shows
+    in Calm Mode. It reuses the message sound, but is silent in Calm Mode
+    and with reduced motion. It closes after 8 seconds or with its close
+    button, and turning Calm Mode on removes it like every other toast.
+  - About 3 seconds after the toast, a black title card covers the screen
+    with the game title. About 1.5 seconds later it adds "She does." and a
+    "Continue" button, which gets focus. The card fades in over 1.5 seconds,
+    with no fade in Calm Mode or with reduced motion. It counts as a dialog
+    like the Ending B screen. Escape does nothing until "Continue" shows,
+    then acts like "Continue".
+  - When "Continue" appears, a Credits window opens behind the card with
+    seven lines: "What you learned", the seven Python topics of the game, a
+    reminder that Python Notes can be opened any time, the author credit,
+    "Made with Kiro for Kiroween 2026", "All characters are fictional.",
+    and "Thank you for learning." "Continue" removes the card and moves
+    focus to the Credits window (or to the Desktop icons if that window was
+    closed).
+- Ending B ("Close the laptop"):
+  - The toast "New sign-in from an unknown device" appears, as before. It
+    is part of the chosen ending, not a scare, so it also shows in Calm
+    Mode, without sound.
+  - Two seconds later an `unknown.txt` Notes window opens by itself and
+    types three short lines, one character every 40 ms. A screen reader
+    hears the full note once. In Calm Mode or with reduced motion the full
+    note shows at once. Closing the window early stops the typing.
+  - About 8.3 seconds after the choice (3 seconds after the note would
+    finish typing), the screen fades to black and shows a clock, "11:52 PM"
+    and "October 31", the new line "The laptop is off. The logins aren't.",
+    and a "Try again" button. A note still typing at that moment completes
+    at once. In Calm Mode or with reduced motion there is no fade and no
+    sound. "Try again" or Escape returns to the Desktop.
+- Finishing the typing early: click the typed text of the letter or of
+  `unknown.txt`, or press Enter while that text has focus, and the full
+  text shows at once. There is no visible skip button. Enter anywhere else
+  leaves the typing running, and a click or Enter after typing has ended
+  changes nothing. In Ending A the toast and the title card follow with
+  their normal delays, counted from the moment the typing was finished. In
+  Ending B the black screen keeps its time.
+- The `mira.txt`, Credits, and `unknown.txt` windows stay open after their
+  ending. Choosing an ending again closes the earlier windows first and
+  plays the whole sequence again. `send_evidence.exe` does not open a
+  second ending dialog while Ending A is still running, up to "Continue".
+  Leaving the page or confirming "Reset game" during an ending stops every
+  remaining step. No typing position, title card, or open window is saved.
 - After Ending A, choosing "Close the laptop" still plays Ending B, but the
   evidence stays sent. The saved ending stays `"A"`, because saves merge the
   ending by rank (no ending, then B, then A), so the team page stays
@@ -487,7 +528,8 @@ src/
     iconGrid.js           Pure arrow-key navigation for icon grids and lists
     clockText.js          Pure clock text (date fixed to Oct 31)
     atmosphere.js         Wallpaper scare, both n_corvin message toasts, the
-                          Ending B sign-in toast, and toasts
+                          Ending B sign-in toast, the Ending A mira_hale
+                          toast, and toasts
     questNotifier.js      Quest notification toasts (rendering, actions, focus)
     thoughtBubble.js      Thought bubble DOM shell: timers, holds, pauses,
                           focus, announcements, and saving shown thoughts
@@ -894,6 +936,46 @@ These existing tests were edited, each only for its reason:
 
 No other existing test file changed.
 
+New for the ending polish: no new source file. Changed files:
+
+- `src/game/ending.js`: Mira's letter, the title card lines, the seven
+  credits lines, the `unknown.txt` note, the Ending B note, the new timings,
+  `typedLines`, and the reducer steps for the toast, the title card, and
+  `unknown.txt`. It still imports nothing.
+- `src/os/desktop.js`: one shared typing helper for the letter and
+  `unknown.txt` (with the click and Enter shortcut), the title card, the
+  `unknown.txt` window, the Ending B note, and their cancellation.
+- `src/os/atmosphere.js`: the `mira_hale` toast (`showMiraToast`). Every
+  existing toast keeps its DOM, text, timing, and sound rule.
+- `src/main.js`: the `showMiraToast` callback, next to `showSignInToast`.
+- `styles/endings.css`: the title card, the Ending B note, the blank lines
+  of the typed windows, and the Calm Mode and reduced motion guards.
+
+Saved progress stays at version 7 with no new field. New tests:
+
+```
+tests/
+  endingPolish.texts.test.js                  Exact letter, credits, note, and toast texts; timings; no brand words
+  endingPolish.reducer.test.js                New and changed reducer steps, destroy, ignored events
+  endingPolish.reducer.property.test.js       Reducer never throws, saves only on a valid choice, inert after destroy
+  endingPolish.typedText.property.test.js     typedLines matches typedPrefix and only reveals prefixes
+  endingPolish.miraToast.test.js              mira_hale toast DOM, sound, Calm Mode, close, replace, destroy
+  endingPolish.endingA.test.js                Letter typing, toast, title card, credits, Continue, replay, shortcut
+  endingPolish.endingB.test.js                unknown.txt typing, Ending B note and timing, replay, shortcut
+  endingPolish.cancel.test.js                 Destroy and Reset stop every ending step
+  endingPolish.desktopTyping.property.test.js Typed text only grows as a prefix; the shortcut completes it once
+  endingPolish.destroy.property.test.js       Nothing happens after destroy or Reset at any point
+  endingPolish.static.test.js                 Imports, wiring, font sizes, motion guards, no new assets
+  endingPolish.fixture.js                     Shared Desktop fixture with a fake clock (not a test file)
+```
+
+`endings.test.js` was edited only for the new texts and sequences: the new
+timing imports, the `unknown` timer in the Ending B steps, the toast step
+after the letter, the new first letters of `typedPrefix` results, the seven
+credits lines, the letter read from all its lines, the later Credits window
+time, and a "Continue" click before reopening `send_evidence.exe`. No other
+existing test file changed.
+
 ## How to run
 
 Serve the repository root with any local static server, then open the printed
@@ -971,14 +1053,19 @@ company or of the Python language. The folder, note, and Scratchpad windows
 are text only, use system font stacks (a system monospace stack for code),
 and play no sound.
 
+The ending polish adds no sound, image, or font file. The title card, the
+`unknown.txt` window, the new Credits window, and the Ending B note are text
+only. The `mira_hale` toast reuses the synthesized message notification
+sound and is silent in Calm Mode and with reduced motion.
+
 ### Sounds
 - Success chime: synthesized in code with the Web Audio API
   (`src/game/chime.js`). Used for the tutorial and Chapter 1 to 6 unlocks.
   No audio file is used.
 - Message notification sound: synthesized in code with the Web Audio API
   (`src/game/notifySound.js`). Used for the wallpaper scare toast, both
-  n_corvin message toasts, and the Ending B sign-in toast. No audio file is
-  used.
+  n_corvin message toasts, the Ending B sign-in toast, and the Ending A
+  `mira_hale` toast. No audio file is used.
 
 ### Images
 - HalloWin logo: self-made SVG (`assets/images/hallowin-logo.svg`). Made in

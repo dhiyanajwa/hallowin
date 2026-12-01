@@ -1563,8 +1563,8 @@ only. The Start_Menu Recommended list does not change.
 ### Before you start
 
 - Use the toast log snippet from section 19 ("Before you start"). It lists
-  the second n_corvin toast and the sign-in toast as `wallpaper toast`,
-  because they have no quest id.
+  the second n_corvin toast, the sign-in toast, and the Mira toast as
+  `wallpaper toast`, because they have no quest id.
 - Read the Countdown (`null` means no Countdown is shown):
   ```js
   const cd = document.querySelector('.taskbar__countdown');
@@ -2052,63 +2052,264 @@ open `send_evidence.exe` from File Explorer.
 
 ### Ending_A (Send the evidence)
 
-Load Save C6 with Calm Mode off and reduced motion off.
+Load Save C6 with Calm Mode off and reduced motion off before each run.
+Time the steps with a stopwatch started at "Send the evidence", and keep
+your hands off the keyboard unless an item says to press a key. In normal
+mode the steps come at these times:
+
+| Time after "Send the evidence" | What happens |
+|---|---|
+| 0 s | "mira.txt" opens and starts typing the letter |
+| about 20.3 s | The letter is complete |
+| about 22.3 s | The Mira toast shows |
+| about 25.3 s | The Title_Card fades in |
+| about 26.8 s | "She does." and "Continue" show; the "Credits" window opens behind the card |
+
+Read the lines of a typed window (each paragraph and each blank line is
+one entry). Use `file:unknown.txt` or `ending:credits` in place of
+`file:mira.txt` for the other windows:
+
+```js
+[...document.querySelectorAll('[data-window-id="file:mira.txt"] .notes-article__line')]
+  .map((p) => p.textContent);
+```
+
+Letter:
 
 - [ ] Activate "Send the evidence". The dialog closes and a "mira.txt"
-  window opens in the normal font (not the handwriting font). The message
-  "You found me. Now they can't say I don't exist." types itself one
-  character at a time, in about 2 seconds.
-- [ ] The screen reader reads the full message once, never single
-  letters.
-- [ ] About 2 seconds after the typing ends, a "Credits" window opens with
-  "Searching for the Developer That Doesn't Exist" and then "All
-  characters are fictional.".
-- [ ] The save now has `"endingChosen":"A"`, and every chapter field is
-  unchanged.
-- [ ] Closing early: load Save C6 again, choose "Send the evidence", and
-  close the "mira.txt" window before the typing ends. The typing stops and
-  the "Credits" window still opens about 2 seconds later.
-- [ ] Calm Mode: turn Calm Mode on and choose "Send the evidence". The full
-  message shows at once, and the "Credits" window opens about 2 seconds
-  later.
+  window opens in the normal font (not the handwriting font). It starts
+  empty, then the letter types itself one character at a time (about 25
+  characters per second), line by line, in about 20 seconds.
+- [ ] No skip button, hint text, or other new control shows in the window.
+- [ ] When complete, the window shows these nine paragraphs, in order,
+  with exactly one blank line between two paragraphs:
+  "If you're reading this, you sent it."
+  "A year ago I locked everything inside this laptop and hoped someone
+  would care enough to learn how to open it."
+  "You did. One print() at a time."
+  "Daniel took my work, and then he took my name. He made it look like I
+  was never here."
+  "But code keeps records. Every file you opened was proof that I
+  existed."
+  "I'm safe. I have been for a while. I just couldn't come back while
+  nobody believed me."
+  "Now they will."
+  "Thank you for not closing the laptop."
+  "— Mira Hale, developer"
+- [ ] The apostrophes are straight (`'`), and the last line starts with a
+  long dash (—) and one space.
+- [ ] Each blank line shows as one line of empty space between two
+  paragraphs (the paragraphs do not run together). The snippet lists 17
+  entries, and every second entry is `""`.
+- [ ] Scrolling: when the typed text reaches the bottom of the window, the
+  window scrolls by itself so the line being typed stays visible. If the
+  whole letter fits, make the window small (about 320 by 200) with the
+  pointer while it types, and check again.
+- [ ] The save has `"endingChosen":"A"` right after the choice, and every
+  chapter field is unchanged.
+- [ ] While the letter types, open `send_evidence.exe` from File Explorer.
+  No second choice dialog opens.
+
+Mira toast:
+
+- [ ] About 2 seconds after the letter is complete, a toast shows the
+  sender line "mira_hale" and under it "See you on the team page.", with
+  a Close button. It looks like the n_corvin toasts: text only, no image
+  or link.
+- [ ] The wallpaper keeps its normal brightness (no darkening). A short
+  notification sound plays once (if audio is allowed).
+- [ ] The toast closes after 8 seconds, unless the Title_Card covers it
+  first. On another run, the Close button removes it at once. The
+  Title_Card still appears about 3 seconds after the toast showed.
+- [ ] Calm Mode mid-toast: while the toast shows, turn Calm Mode on in the
+  Start_Menu. The toast vanishes at once. The Title_Card still appears
+  about 3 seconds after the toast showed, with no fade.
+
+Title_Card:
+
+- [ ] About 3 seconds after the toast shows, the screen fades to black
+  over about 1.5 seconds. The Title_Card covers the whole viewport,
+  including the taskbar and the toast, and shows "Searching for the
+  Developer That Doesn't Exist" in large light text.
+- [ ] Focus is on the card itself (no focus ring shows on it). Tab and
+  Shift+Tab keep focus on the card. Clicking where a window or the taskbar
+  was does nothing.
+- [ ] Press Escape before "She does." shows. Nothing happens, and the card
+  stays.
+- [ ] About 1.5 seconds after the card appears, "She does." fades in under
+  the title, with a "Continue" button under it. Focus moves to
+  "Continue", which shows a visible focus ring.
+- [ ] Tab and Shift+Tab stay on "Continue".
+- [ ] No quest notification or thought bubble appears while the card is
+  shown.
+- [ ] Click "Continue". The card is gone, the Desktop works again, and
+  focus is in the "Credits" text area (it shows a focus ring).
+- [ ] On three more runs, close the card with Enter on "Continue", with
+  Space on "Continue", and with Escape after "She does." shows. Each works
+  like the click.
+
+Credits:
+
+- [ ] The "Credits" window was already open behind the card. It shows
+  these seven lines, in order, in the normal font, and nothing else:
+  "What you learned"
+  "print() · variables · slicing · lists · for loops · if / else ·
+  functions"
+  "You can open Python Notes any time."
+  "Written and built by Dhiya Najwa"
+  "Made with Kiro for Kiroween 2026"
+  "All characters are fictional."
+  "Thank you for learning."
+- [ ] In the second line, each item is separated by a middle dot (·) with
+  one space on each side. The game title is not a credits line (it shows
+  only on the Title_Card).
+- [ ] The "mira.txt" and "Credits" windows stay open after the ending.
+  Both move, resize, minimize, maximize, and close like the other windows.
+  Made small, they scroll with the mouse wheel and with the arrow keys
+  after Tab to the text area.
+
+Closing early:
+
+- [ ] Choose "Send the evidence" and close "mira.txt" before the typing
+  ends. The typing stops. About 2 seconds after the close the Mira toast
+  shows, then the Title_Card about 3 seconds later, then "She does.",
+  "Continue", and the "Credits" window about 1.5 seconds after that.
+
+Typing_Shortcut (finishing the typing early):
+
+- [ ] Click: choose "Send the evidence", wait until a few lines have typed,
+  and click the typed text (a typed paragraph or a blank line between two
+  paragraphs). The full letter shows at once, with its blank lines,
+  and the window scrolls to its end. No more characters are added. The
+  screen reader does not read the letter again.
+- [ ] Timing after the shortcut: start the stopwatch at the click. The Mira
+  toast shows once, at about 2 seconds. The Title_Card appears about 3
+  seconds after that (about 5 seconds after the click). "She does.",
+  "Continue", and the "Credits" window follow about 1.5 seconds later
+  (about 6.5 seconds after the click).
+- [ ] Enter with the text focused: choose "Send the evidence". The text
+  area has focus as soon as the window opens (it shows a focus ring).
+  Press Enter while the letter types. The full letter shows at once, and
+  the toast and the Title_Card follow with the same timing as after the
+  click.
+- [ ] Enter without focus on the text: choose "Send the evidence", press
+  Shift+Tab four times so the "mira.txt" title bar has focus (past Close,
+  Maximize, and Minimize), and press Enter. The title bar enters move mode
+  (section 7) and the letter keeps typing. Press Enter again to end move
+  mode. The letter still keeps typing.
+- [ ] After the end: once the letter is complete (by typing or by an
+  earlier click or Enter), click the text and press Enter with the text
+  focused. Nothing changes: the text stays the same, nothing new is read,
+  and the toast and the Title_Card keep their times.
+
+Calm Mode and reduced motion:
+
+- [ ] Calm Mode: turn Calm Mode on and choose "Send the evidence". The
+  full letter shows at once, with its blank lines. About 2 seconds later
+  the Mira toast shows, with no sound. About 3 seconds after that the
+  Title_Card appears at once, with no fade. "She does." appears about 1.5
+  seconds later, also with no fade, with "Continue" and the "Credits"
+  window as above. Clicking the text or pressing Enter on it changes
+  nothing.
 - [ ] Reduced motion: set `prefers-reduced-motion: reduce` with Calm Mode
-  off. Same result as with Calm Mode.
-- [ ] Both windows move, resize, minimize, maximize, and close like the
-  other windows. Made small, they scroll with the mouse wheel and with the
-  arrow keys after Tab to the text area.
-- [ ] After the "Credits" window has opened, open `send_evidence.exe`
-  again. The choice dialog opens again.
+  off. Same result as with Calm Mode: the full letter at once, the toast
+  with no sound, and the Title_Card and "She does." with no fade.
+- [ ] Calm Mode after the choice: choose "Send the evidence" with Calm
+  Mode off, then turn Calm Mode on in the Start_Menu while the letter
+  types. The letter keeps typing. The Mira toast still shows, with no
+  sound, and the Title_Card and "She does." appear with no fade.
+
+Replay:
+
+- [ ] After "Continue", leave "mira.txt" and "Credits" open and open
+  `send_evidence.exe` again. The choice dialog opens again. Choose "Send
+  the evidence". The old "mira.txt" and "Credits" windows close, a new
+  "mira.txt" opens empty and types the letter again, and the whole
+  sequence plays again in order: the Mira toast, the Title_Card, "She
+  does.", "Continue", and the "Credits" window.
+- [ ] The save still has `"endingChosen":"A"`.
 - [ ] Reload. "New Quest: Send the evidence" does not show, and
   `send_evidence.exe` is still unlocked.
 
 ### Ending_B (Close the laptop)
 
-Load Save C6 with Calm Mode off and reduced motion off.
+Load Save C6 with Calm Mode off and reduced motion off before each run.
+Time the steps with a stopwatch started at "Close the laptop". In normal
+mode the steps come at these times:
+
+| Time after "Close the laptop" | What happens |
+|---|---|
+| 0 s | The sign-in toast shows |
+| about 2 s | "unknown.txt" opens and starts typing |
+| about 5.3 s | The note is complete |
+| about 8.3 s | The black screen fades in |
 
 - [ ] Activate "Close the laptop". The dialog closes and a toast shows "New
   sign-in from an unknown device" with a Close button. A short
   notification sound may play. The screen reader hears "New sign-in from
   an unknown device" once.
-- [ ] About 2 seconds later the screen fades to black over about 1.5
-  seconds. The black screen covers the whole viewport, including the
-  taskbar, and shows "11:52 PM" in large text, "October 31" under it, and
-  a "Try again" button.
+- [ ] About 2 seconds later an "unknown.txt" window opens by itself in the
+  normal font (not the handwriting font). It starts empty, then types
+  these three lines one character at a time, in about 3.3 seconds, with
+  no blank lines between them:
+  "Good choice."
+  "Some things are better left closed."
+  "She was never really here anyway."
+- [ ] No skip button, hint text, or other new control shows in the window.
+- [ ] Made small (about 320 by 200) while it types, the window scrolls by
+  itself so the line being typed stays visible.
+- [ ] About 8.3 seconds after "Close the laptop" (about 3 seconds after the
+  note is complete), the screen fades to black over about 1.5 seconds.
+  The black screen covers the whole viewport, including the taskbar, and
+  shows, in this order: "11:52 PM" in large text, "October 31", "The
+  laptop is off. The logins aren't.", and a "Try again" button.
 - [ ] Focus is on "Try again". Tab and Shift+Tab stay on it. Clicking
   where a window was does nothing.
 - [ ] The save now has `"endingChosen":"B"`.
 - [ ] No quest notification appears while the black screen is shown.
 - [ ] Activate "Try again". The black screen is gone, focus is on the
-  Desktop icon grid, and the Desktop works again. `send_evidence.exe` is
-  still unlocked. Open it. The choice dialog opens again.
+  Desktop icon grid, and the Desktop works again. The "unknown.txt"
+  window is still open. `send_evidence.exe` is still unlocked. Open it.
+  The choice dialog opens again.
 - [ ] Repeat and press Escape on the black screen. It works like "Try
   again".
+- [ ] Closing early: close "unknown.txt" before the typing ends. The typing
+  stops, and the black screen still appears about 8.3 seconds after
+  "Close the laptop".
+
+Typing_Shortcut (finishing the typing early):
+
+- [ ] Click: wait until "unknown.txt" has typed a few characters and click
+  its typed text. The full note shows at once. No more characters are
+  added. The screen reader does not read the note again. The black screen
+  still appears about 8.3 seconds after "Close the laptop", not earlier.
+- [ ] Enter with the text focused: the text area of "unknown.txt" has
+  focus as soon as the window opens (it shows a focus ring). Press Enter
+  while the note types. The full note shows at once, and the black screen
+  still appears about 8.3 seconds after "Close the laptop".
+- [ ] Enter without focus on the text: right after "unknown.txt" opens,
+  press Shift+Tab four times so its title bar has focus, and press Enter.
+  The title bar enters move mode and the note keeps typing. Press Enter
+  again to end move mode.
+- [ ] After the end: once the note is complete, click it several times and
+  press Enter with the text focused. Nothing changes, and the black screen
+  appears on time.
+
+Calm Mode, reduced motion, and replay:
+
 - [ ] Calm Mode: turn Calm Mode on and choose "Close the laptop". The
   sign-in toast still shows (it is part of the chosen ending, not a
-  scare), with no sound. About 2 seconds later the black screen appears at
-  once, with no fade.
+  scare), with no sound. About 2 seconds later "unknown.txt" opens with
+  the full note at once. About 8.3 seconds after the choice the black
+  screen appears at once, with no fade, with the same four lines. Clicking
+  the note or pressing Enter on it changes nothing.
 - [ ] Reduced motion: set `prefers-reduced-motion: reduce` with Calm Mode
-  off. Same result as with Calm Mode: the toast with no sound, then the
-  black screen with no fade.
+  off. Same result as with Calm Mode: the toast with no sound, the full
+  note at once, then the black screen with no fade.
+- [ ] Replay: after "Try again", leave "unknown.txt" open and choose "Close
+  the laptop" again. About 2 seconds later the old "unknown.txt" closes, a
+  new one opens in its place and types the note again, and the black
+  screen appears about 8.3 seconds after the choice.
 - [ ] After Ending_A: load Save EA, open `send_evidence.exe`, and choose
   "Close the laptop". Ending_B plays in full, but the save keeps
   `"endingChosen":"A"` (the evidence stays sent).
@@ -2249,9 +2450,29 @@ replace any notification. Use the mouse.
   `chapter4HintLevel`, `chapter5HintLevel`, and `chapter6HintLevel`),
   `endingChosen: null`, `shownQuestIds: []`, `shownThoughtIds: []`, and
   the same `calmMode`.
-- [ ] Reset during Ending_A: load Save C6, choose "Send the evidence", and
-  while "mira.txt" is still typing, use "Reset game" > "Yes, reset". No
-  "Credits" window appears later.
+- [ ] Reset during an ending: load Save C6 before each step below, start
+  the ending, and at that step use "Reset game" > "Yes, reset". The game
+  restarts at the boot screen. Wait 30 seconds. No "mira.txt",
+  "unknown.txt", or "Credits" window, no Mira toast, no Title_Card, and no
+  black screen appears, and no sound plays. The save is the reset save
+  above. The steps:
+  - Ending_A while "mira.txt" is still typing.
+  - Ending_A after the letter is complete, before the Mira toast.
+  - Ending_A while the Mira toast shows, before the Title_Card.
+  - Ending_B within 2 seconds of the choice, before "unknown.txt" opens.
+  - Ending_B while "unknown.txt" is typing.
+  - Ending_B after the note is complete, before the black screen.
+- [ ] The Title_Card and the black screen cover the taskbar, so "Reset
+  game" cannot be reached while they show. Use the reload checks below for
+  those steps.
+- [ ] Reload during an ending: load Save C6 before each step, start the
+  ending, and reload at each Reset step above, while the Title_Card shows
+  (before and after "She does."), and while the black screen shows. After
+  each reload the Desktop shows with no ending window, no Mira toast, no
+  Title_Card, and no black screen, and none of them appears in the next 30
+  seconds. The save keeps the chosen ending (`"endingChosen":"A"` or
+  `"endingChosen":"B"`), and `send_evidence.exe` opens the choice dialog
+  again.
 - [ ] Reset with the Countdown showing is checked in "Countdown" above.
 - [ ] Play through the tutorial again. All four new files are not
   available yet.
@@ -2270,13 +2491,21 @@ Unplug or ignore the mouse. Load Save C3.
   `trace.exe` (replace `___` with `ip`).
 - [ ] Open `send_evidence.exe` with Enter. Focus is on "Send the evidence".
   Press Escape. Focus returns to the File Explorer row.
-- [ ] Open it again, Tab to "Close the laptop", and press Enter. On the
-  black screen, focus is on "Try again". Press Enter. Focus is on the icon
-  grid.
+- [ ] Open it again, Tab to "Close the laptop", and press Enter. When
+  "unknown.txt" opens, its text area has focus. Press Enter: the full note
+  shows at once. On the black screen, focus is on "Try again". Press
+  Enter. Focus is on the icon grid. Close "unknown.txt" (Tab to its Close
+  button and Enter).
 - [ ] Open `send_evidence.exe` again and press Enter on "Send the
-  evidence". The "mira.txt" window and then the "Credits" window open.
-  Move the "Credits" window with the keyboard (title bar, Enter, arrows,
-  Enter), then close both windows.
+  evidence". The "mira.txt" window opens with focus on its text area.
+  Press Enter: the full letter shows at once. When the Title_Card
+  appears, Tab does not move focus off it, and Escape does nothing. When
+  "She does." shows, focus is on "Continue". Press Enter. Focus is in the
+  "Credits" text area.
+- [ ] Repeat the ending and press Space on "Continue". It works like
+  Enter.
+- [ ] Move the "Credits" window with the keyboard (title bar, Enter,
+  arrows, Enter), then close the "Credits" and "mira.txt" windows.
 - [ ] Tab to a quest notification body and press Enter. Its action runs.
 - [ ] Every focused element showed a visible focus ring along the way.
 
@@ -2292,7 +2521,8 @@ Use NVDA, VoiceOver, or another screen reader.
   is open." are announced once.
 - [ ] Each reward text area is read with its file name ("Private/",
   "door_log.csv", or "trace.exe") when it gets focus, and each line is
-  readable. The "mira.txt" and "Credits" text areas are read the same way.
+  readable. The "mira.txt", "unknown.txt", and "Credits" text areas are
+  read the same way.
 - [ ] The second n_corvin toast is read once when it appears, and nothing
   is read when it is blocked. Its close button is read as "Close
   notification".
@@ -2301,11 +2531,27 @@ Use NVDA, VoiceOver, or another screen reader.
   countdown stopped at 00:00." are announced.
 - [ ] The choice dialog is read as a dialog named "send_evidence.exe",
   with the message and two buttons.
-- [ ] Ending_A announces the full message "You found me. Now they can't say
-  I don't exist." once.
-- [ ] Ending_B: "New sign-in from an unknown device" is announced once. The
-  black screen is read as a dialog named "11:52 PM", with "October 31" and
-  the "Try again" button.
+- [ ] Ending_A: "mira.txt opened" and then the full letter, from "If
+  you're reading this, you sent it." to "— Mira Hale, developer", are
+  announced once. Single letters or parts of the letter are never read
+  while it types, and nothing more is read after a click or Enter on the
+  text.
+- [ ] The Mira toast is read once as "mira_hale: See you on the team
+  page.". The toast is a group named "Message from mira_hale", and its
+  close button is read as "Close notification".
+- [ ] The Title_Card is read as a dialog named "Searching for the
+  Developer That Doesn't Exist", and the title is announced once. When the
+  second line shows, "Credits opened" may be read, then "She does." is
+  announced once, last. "Continue" is read as a button.
+- [ ] After "Continue", the "Credits" text area is read with its name
+  "Credits" and its seven lines.
+- [ ] Ending_B: "New sign-in from an unknown device" is announced once.
+  "unknown.txt opened" and then the full note, from "Good choice." to "She
+  was never really here anyway.", are announced once, never single
+  letters, and nothing more after a click or Enter on the text.
+- [ ] The black screen is read as a dialog named "11:52 PM", with "October
+  31", the description "The laptop is off. The logins aren't.", and the
+  "Try again" button.
 - [ ] Each new quest notification is read once, with its title and text.
 
 ### Screen sizes
@@ -2319,28 +2565,42 @@ Check at 1280x720 and at 1920x1080.
 | "Not available yet" dialog shows the Prerequisite_Line and Close | [ ] | [ ] |
 | "Private/", "door_log.csv", and "trace.exe" windows fit above the taskbar | [ ] | [ ] |
 | Longest line ("Note: On September 30, 2025, ...") wraps and is readable | [ ] | [ ] |
-| "mira.txt" and "Credits" windows fit above the taskbar | [ ] | [ ] |
+| "mira.txt", "unknown.txt", and "Credits" windows fit above the taskbar | [ ] | [ ] |
+| "mira.txt": long paragraphs wrap, blank lines show, the typed line stays visible | [ ] | [ ] |
+| "Credits": the second line ("print() · variables · ...") wraps and is readable | [ ] | [ ] |
 | Choice dialog: message and both buttons visible | [ ] | [ ] |
-| Black screen covers the whole viewport; time, date, and "Try again" visible | [ ] | [ ] |
+| Title_Card covers the whole viewport; the title wraps to at most two lines; "She does." and "Continue" visible with no scrolling | [ ] | [ ] |
+| Black screen covers the whole viewport; time, date, "The laptop is off. The logins aren't.", and "Try again" visible | [ ] | [ ] |
 | Taskbar fits with the Countdown: tray button, Calm indicator, Countdown, and clock fully visible | [ ] | [ ] |
-| Second n_corvin toast and sign-in toast fit, text wraps, Close visible | [ ] | [ ] |
+| Second n_corvin toast, Mira toast, and sign-in toast fit, text wraps, Close visible | [ ] | [ ] |
 | New quest notifications fit and wrap as in section 19 | [ ] | [ ] |
 
 ### Contrast, branding, and assets
 
-- [ ] Text in the new windows, dialogs, toasts, the Countdown, and the
-  black screen is at least 16px, with a contrast of at least 4.5:1. Check
-  with the DevTools color picker or any contrast checker:
+- [ ] Text in the new windows, dialogs, toasts, the Countdown, the
+  Title_Card, and the black screen is at least 16px, with a contrast of at
+  least 4.5:1. Check with the DevTools color picker or any contrast
+  checker:
   - Countdown: `#ff9e8a` on the taskbar `#10162a` (about 9:1).
-  - Sign-in toast: `#f2f5fa` on `#161c30` (about 15:1).
-  - Black screen: `#f2f5fa` on `#000` (about 18:1), also for "Try again".
-  - Reward windows, "mira.txt", "Credits", the choice dialog, and the
-    second n_corvin toast: check each with the color picker.
+  - Sign-in toast and Mira toast: `#f2f5fa` on `#161c30` (about 15:1),
+    for both the sender line and the message.
+  - Title_Card: `#f2f5fa` on `#000` (about 18:1) for the title, "She
+    does.", and "Continue" (also while "Continue" is hovered).
+  - Black screen: `#f2f5fa` on `#000` (about 18:1), also for "The laptop
+    is off. The logins aren't." and "Try again".
+  - Reward windows, "mira.txt", "unknown.txt", "Credits", the choice
+    dialog, and the second n_corvin toast: check each with the color
+    picker.
+- [ ] Nothing graphic: read the letter, the Mira toast, the Title_Card,
+  the Credits lines, the "unknown.txt" note, and the black screen line.
+  What happened to Mira is only implied. No text describes violence,
+  injury, or gore, and none makes an explicit threat.
 - [ ] No Microsoft product name, logo, or branding appears in the new
-  dialogs, windows, toasts, notifications, or the black screen. The text
-  windows are the game's own Notes windows.
+  dialogs, windows, toasts, notifications, the Title_Card, or the black
+  screen. The text windows are the game's own Notes windows.
 - [ ] DevTools > Network shows no new image, sound, or font file during
-  Chapters 4 to 6 and both endings.
+  Chapters 4 to 6 and both endings. The Mira toast sound is the same
+  synthesized notification sound as the other toasts.
 
 ---
 

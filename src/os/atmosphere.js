@@ -4,6 +4,7 @@
 // - Corvin_Message_Toast: a message Toast from n_corvin, without dimming.
 // - Corvin_Second_Toast: a second n_corvin message, same styling, also gated.
 // - Sign_In_Toast: shown by Ending_B through showSignIn, outside the Scare_Gate.
+// - Mira_Toast: shown by Ending_A through showMiraToast, outside the Scare_Gate.
 // Only one Atmosphere Toast exists at a time.
 
 import { registerScare, fireScare, TYPING_WINDOW_MS } from '../game/scares.js';
@@ -27,6 +28,11 @@ export const CORVIN_SECOND_MESSAGE = "You're looking for someone who doesn't exi
 export const CORVIN_SECOND_ANNOUNCEMENT = `${CORVIN_SENDER}: ${CORVIN_SECOND_MESSAGE}`;
 export const SIGN_IN_TEXT = 'New sign-in from an unknown device';
 
+// Mira_Toast (Ending_A): a message Toast from mira_hale, outside the Scare_Gate.
+export const MIRA_SENDER = 'mira_hale';
+export const MIRA_TOAST_MESSAGE = 'See you on the team page.';
+export const MIRA_TOAST_ANNOUNCEMENT = `${MIRA_SENDER}: ${MIRA_TOAST_MESSAGE}`;
+
 // `dimEl` is the overlay over the wallpaper, `toastHost` holds the Toast.
 // Everything else is injectable so tests can use fake timers and a fake DOM.
 export function installAtmosphere({
@@ -44,7 +50,7 @@ export function installAtmosphere({
   const retryTimers = new Map(); // scare name -> pending retry timer id
   let hideTimer = null;
   let toastEl = null;
-  let toastKind = null; // 'wallpaper' | 'corvin' | 'corvinSecond' | 'signIn' | null
+  let toastKind = null; // 'wallpaper' | 'corvin' | 'corvinSecond' | 'signIn' | 'mira' | null
 
   // Tell the listener the Toast appeared or went away; listener errors are ignored.
   function notifyToastChange(visible) {
@@ -99,25 +105,30 @@ export function installAtmosphere({
     return toast;
   }
 
-  // Corvin_Message_Toast: sender above the message. No role="status", because
-  // the single announcement goes through the shared Live_Region.
-  // With no argument it builds the Corvin_Message_Toast DOM unchanged.
-  function buildCorvinToast(message = CORVIN_MESSAGE) {
+  // Message Toast: sender above the message, role="group", named
+  // "Message from <sender>". No role="status", because the single
+  // announcement goes through the shared Live_Region.
+  function buildMessageToast(senderName, message) {
     const toast = doc.createElement('div');
     toast.className = 'toast toast--message';
     toast.setAttribute('role', 'group');
-    toast.setAttribute('aria-label', `Message from ${CORVIN_SENDER}`);
+    toast.setAttribute('aria-label', `Message from ${senderName}`);
     const body = doc.createElement('div');
     body.className = 'toast__body';
     const sender = doc.createElement('span');
     sender.className = 'toast__sender';
-    sender.textContent = CORVIN_SENDER;
+    sender.textContent = senderName;
     const text = doc.createElement('span');
     text.className = 'toast__text';
     text.textContent = message;
     body.append(sender, text);
     toast.append(body, buildCloseButton());
     return toast;
+  }
+
+  // Corvin_Message_Toast. With no argument it builds the same DOM as before.
+  function buildCorvinToast(message = CORVIN_MESSAGE) {
+    return buildMessageToast(CORVIN_SENDER, message);
   }
 
   // Sign_In_Toast: text and close button. Announced through the Live_Region.
@@ -206,6 +217,20 @@ export function installAtmosphere({
     return true;
   }
 
+  // Mira_Toast for Ending_A. Story text: no Scare_Gate, shown in Calm_Mode.
+  // The Desktop passes `silent: true` for a Reduced_Ending or when Calm_Mode is on.
+  function showMiraToast({ silent = false } = {}) {
+    if (destroyed || !toastHost) return false;
+    clearEffect();
+    mountToast(
+      buildMessageToast(MIRA_SENDER, MIRA_TOAST_MESSAGE),
+      'mira',
+      MIRA_TOAST_ANNOUNCEMENT,
+      !silent,
+    );
+    return true;
+  }
+
   // Clear every timer, the dimming, and the Toast immediately.
   function cancel() {
     clearTimers();
@@ -232,7 +257,7 @@ export function installAtmosphere({
     return toastEl !== null;
   }
 
-  // 'wallpaper', 'corvin', 'corvinSecond', 'signIn', or null.
+  // 'wallpaper', 'corvin', 'corvinSecond', 'signIn', 'mira', or null.
   function visibleToastKind() {
     return toastKind;
   }
@@ -242,6 +267,7 @@ export function installAtmosphere({
     requestCorvinMessage,
     requestCorvinSecond,
     showSignIn,
+    showMiraToast,
     cancel,
     destroy,
     isToastVisible,

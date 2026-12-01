@@ -28,6 +28,7 @@
 //   onCalmModeChange, isHidden, onVisibilityChange  Countdown subscriptions
 //     (defaults: controls.js onCalmModeChange, doc.visibilityState, visibilitychange)
 //   showSignInToast({ silent })  shows the Sign_In_Toast when Ending_B starts
+//   showMiraToast({ silent })    shows the Mira_Toast during Ending_A (optional)
 //   onEndingChosen(choice)       called once per choice with 'A' or 'B' (R12.8)
 //   Inner thoughts: setShownThoughtIds(ids) updates the Thoughts_Window (thoughts.txt);
 //   thoughtHost is the parent element for the Thought_Bubble.
@@ -58,11 +59,12 @@ import { CHAPTER5_PUZZLE, DOOR_LOG_LINES } from '../chapters/chapter5.js';
 import { CHAPTER6_PUZZLE, buildTraceLines } from '../chapters/chapter6.js';
 import { openPuzzleDialog } from '../game/puzzleDialog.js';
 import { openUnlockDialog } from '../game/unlockDialog.js';
-import { createFocusTrap } from '../game/focusTrap.js';
+import { createFocusTrap, getFocusable } from '../game/focusTrap.js';
 import {
   MIRA_MESSAGE, MIRA_TITLE, TYPE_INTERVAL_MS, CREDITS_TITLE,
+  TITLE_SECOND_LINE, CONTINUE_LABEL, UNKNOWN_TITLE, UNKNOWN_TEXT, ENDING_B_NOTE,
   ENDING_B_TIME, ENDING_B_DATE, CHOICE_TITLE, CHOICE_MESSAGE, CHOICE_SEND, CHOICE_CLOSE,
-  typedPrefix, creditsLines, createEndingState, reduceEnding,
+  typedLines, creditsLines, createEndingState, reduceEnding,
 } from '../game/ending.js';
 import { playSuccessChime } from '../game/chime.js';
 import { PythonRunner } from '../game/pythonRunner.js';
@@ -683,9 +685,9 @@ export function mountDesktop(root, opts = {}) {
   const SCRATCHPAD_WINDOW = Object.freeze({ id: 'app:scratchpad', title: 'Scratchpad' });
   let scratchpad = null; // Scratchpad controller while its window is open
 
-  // Any Desktop_Dialog, including the Ending_B_Screen (R7.1, R7.2).
+  // Any Desktop_Dialog, including the Ending_B_Screen and the Title_Card (R7.1, R7.2, R3.11).
   function desktopDialogOpen() {
-    return Boolean(activeDialog || endingB);
+    return Boolean(activeDialog || endingB || titleCard);
   }
 
   // The Desktop noteKeystroke for the Code_Box; a throwing one is ignored (R11.6).
@@ -1210,11 +1212,14 @@ export function mountDesktop(root, opts = {}) {
 
   const MIRA_WINDOW_ID = `file:${MIRA_TITLE}`;
   const CREDITS_WINDOW_ID = 'ending:credits';
+  const UNKNOWN_WINDOW_ID = `file:${UNKNOWN_TITLE}`;
   let endingState = createEndingState();
   const endingTimers = new Set(); // typing and ending timers, cleared by cancelAll
-  let typingTimer = null;
+  let typing = null; // the one running typing job (design.md "Typing job"), or null
   let messageToken = 0; // only the newest Mira_Message_Window reports its close
+  let unknownToken = 0; // only the newest Unknown_Window stops typing on close
   let endingB = null; // { el, trap } while the Ending_B_Screen is shown
+  let titleCard = null; // { el, trap, inner, continueBtn } while the Title_Card is shown
 
   // Sends one event to the ending reducer and runs its effects in order.
   // After destroy() only the 'destroy' event gets through.
@@ -1240,6 +1245,11 @@ export function mountDesktop(root, opts = {}) {
       case 'showEndingB': showEndingB(effect.fade === true); break;
       case 'removeEndingB': removeEndingB({ report: true }); break;
       case 'cancelAll': cancelEnding(); break;
+      case 'showMiraToast': fireHook('showMiraToast', { silent: effect.silent === true || isCalm() }); break;
+      case 'showTitleCard': showTitleCard(effect.fade === true); break;
+      case 'showTitleLine': showTitleLine(); break;
+      case 'removeTitleCard': removeTitleCard({ report: true }); break;
+      case 'openUnknown': openUnknownWindow(effect.instant === true); break;
       default: break;
     }
   }
@@ -1288,70 +1298,218 @@ export function mountDesktop(root, opts = {}) {
     reportDialogOpen(activeDialog);
   }
 
-  // First <p> of a rendered Notes article, or null for a custom renderer.
-  function firstParagraph(article) {
-    if (!article || typeof article !== 'object') return null;
-    if (typeof article.querySelector === 'function') return article.querySelector('p');
-    return (article.children && article.children[0]) || null;
+  // Opens a Notes window for `text`: full at once, or empty and typed (R1.1, R6.1).
+  // Returns the article. `onClose` runs from the window's render cleanup.
+  function openTypedNotesWindow({ id, title, text, instant, onClose }) {
+    let article;
+    wm.open({
+      id,
+      title,
+      render: (contentEl) => {
+        article = renderNotesFn(contentEl, {
+          lines: typedLines(text, instant ? text.length : 0),
+          handwriting: false,
+          focusable: true,
+          label: title,
+          doc,
+        });
+        // Blank paragraphs get one line of height through this class (R1.9).
+        if (article && article.classList) article.classList.add('notes-article--typed');
+        return onClose;
+      },
+    });
+    return article;
   }
 
-  // The Mira_Message_Window (R13.1 to R13.5). Typing only sets textContent:
-  // no key events and no noteKeystroke, so it is no player keystroke (R13.5).
+  // The Mira_Message_Window (R1.1 to R1.7). Typing only sets textContent:
+  // no key events and no noteKeystroke, so it is no player keystroke (R8.1).
   function openMiraMessage(instant) {
     stopTyping();
     const token = ++messageToken;
-    // A window left open from an earlier Ending_A closes first, silently.
+    // Windows left open from an earlier Ending_A close first, silently (R5.2).
     if (isWindowOpen(MIRA_WINDOW_ID)) wm.close(MIRA_WINDOW_ID);
-    let paragraph = null;
-    wm.open({
+    if (isWindowOpen(CREDITS_WINDOW_ID)) wm.close(CREDITS_WINDOW_ID);
+    const article = openTypedNotesWindow({
       id: MIRA_WINDOW_ID,
       title: MIRA_TITLE,
-      render: (contentEl) => {
-        const article = renderNotesFn(contentEl, {
-          lines: [instant ? MIRA_MESSAGE : ''],
-          handwriting: false,
-          focusable: true,
-          label: MIRA_TITLE,
-          doc,
-        });
-        paragraph = firstParagraph(article);
-        // Closing the window early stops the typing; the credits still follow (R13.8).
-        return () => {
-          if (token === messageToken) ending('messageClosed');
-        };
+      text: MIRA_MESSAGE,
+      instant,
+      // Closing the window early stops the typing; the sequence still follows (R1.7).
+      onClose: () => {
+        if (token === messageToken) ending('messageClosed');
       },
     });
-    // One announcement of the full message, never single characters (R13.4).
+    // One announcement of the full letter, never partial text (R1.5).
     announce(MIRA_MESSAGE);
-    if (!instant) typeNext(paragraph, 1, token);
+    if (!instant) startTyping(article, MIRA_MESSAGE, () => ending('typingDone'));
   }
 
-  // Shows one more character every TYPE_INTERVAL_MS, then reports typingDone (R13.2).
-  function typeNext(paragraph, count, token) {
-    typingTimer = endingLater(() => {
-      typingTimer = null;
-      if (token !== messageToken) return;
-      if (paragraph) paragraph.textContent = typedPrefix(MIRA_MESSAGE, count);
-      if (count >= MIRA_MESSAGE.length) ending('typingDone');
-      else typeNext(paragraph, count + 1, token);
-    }, TYPE_INTERVAL_MS);
+  // The Unknown_Window of Ending_B (R6.1 to R6.9). It sends no reducer event,
+  // so the Ending_B_Screen keeps its single timer from the choice (R6.12).
+  function openUnknownWindow(instant) {
+    const token = ++unknownToken;
+    // A window left open from an earlier Ending_B closes first (R6.9).
+    if (isWindowOpen(UNKNOWN_WINDOW_ID)) wm.close(UNKNOWN_WINDOW_ID);
+    // wm.open moves focus; an open Desktop_Dialog gets it back below.
+    const opener = desktopDialogOpen() ? doc.activeElement : null;
+    const article = openTypedNotesWindow({
+      id: UNKNOWN_WINDOW_ID,
+      title: UNKNOWN_TITLE,
+      text: UNKNOWN_TEXT,
+      instant,
+      // An early close stops only this window's typing (R6.6).
+      onClose: () => {
+        if (token === unknownToken && typing && typing.article === article) stopTyping();
+      },
+    });
+    // One announcement of the full note, never partial text (R6.5).
+    announce(UNKNOWN_TEXT);
+    if (opener && typeof opener.focus === 'function') opener.focus();
+    if (!instant) startTyping(article, UNKNOWN_TEXT, () => {});
   }
 
+  // ---- Shared typing helper and Typing_Shortcut (design.md 2a) -------------
+
+  // Starts typing `text` into `article`, one character per TYPE_INTERVAL_MS (R8.5).
+  // Adds the Typing_Shortcut listeners for as long as the job runs (R1.10, R6.11).
+  function startTyping(article, text, onDone) {
+    stopTyping();
+    const job = { article, text, count: 0, timer: null, onDone, done: false, detach: () => {} };
+    typing = job;
+    attachShortcut(job);
+    typeLater(job);
+  }
+
+  // Schedules the next character through an Ending_Timer.
+  function typeLater(job) {
+    job.timer = endingLater(() => typeStep(job), TYPE_INTERVAL_MS);
+  }
+
+  // Shows one more character; ends the job after the last one (R1.6, R8.2).
+  function typeStep(job) {
+    if (typing !== job || job.done) return;
+    job.timer = null;
+    job.count += 1;
+    showTyped(job.article, job.text, job.count);
+    if (job.count < job.text.length) {
+      typeLater(job);
+      return;
+    }
+    completeJob(job);
+  }
+
+  // Ends a job that reached its full text: no timer, no listeners, onDone once (R1.12).
+  function completeJob(job) {
+    if (job.done) return;
+    job.done = true;
+    if (typing === job) typing = null;
+    clearJobTimer(job);
+    job.detach();
+    if (typeof job.onDone === 'function') job.onDone();
+  }
+
+  // Stops the current job without reporting an end: early close, replay, destroy (R1.7, R6.6).
   function stopTyping() {
-    if (typingTimer === null) return;
-    clearTimeout(typingTimer);
-    endingTimers.delete(typingTimer);
-    typingTimer = null;
+    const job = typing;
+    if (!job) return;
+    typing = null;
+    job.done = true;
+    clearJobTimer(job);
+    job.detach();
   }
 
-  // The Credits_Window with the game title from boot.js (R13.6, R13.7).
+  // Shows the full text at once and ends the job through completeJob (R1.10, R6.7, R6.11).
+  // Does nothing when no job runs (R1.13, R6.13). Never announces (R1.14, R6.14).
+  function finishTyping() {
+    const job = typing;
+    if (!job) return;
+    job.count = job.text.length;
+    showTyped(job.article, job.text, job.count);
+    completeJob(job);
+  }
+
+  // Clears the job's pending typing timer, if any.
+  function clearJobTimer(job) {
+    if (job.timer === null) return;
+    clearTimeout(job.timer);
+    endingTimers.delete(job.timer);
+    job.timer = null;
+  }
+
+  // Adds one click and one Enter keydown listener to job.article; sets job.detach.
+  // Neither handler stops propagation, notes a keystroke, or dispatches (R1.15).
+  function attachShortcut(job) {
+    const article = job.article;
+    if (!article || typeof article.addEventListener !== 'function') return; // custom renderer
+    // A click on the article or one of its paragraphs.
+    const onClick = () => {
+      if (typing === job) finishTyping();
+    };
+    // Enter only, only when the article itself is the target and has focus (R1.17).
+    const onKey = (e) => {
+      if (!e || e.key !== 'Enter') return;
+      if (e.target !== article || doc.activeElement !== article) return;
+      if (typing !== job) return;
+      if (typeof e.preventDefault === 'function') e.preventDefault();
+      finishTyping();
+    };
+    article.addEventListener('click', onClick);
+    article.addEventListener('keydown', onKey);
+    job.detach = () => {
+      if (typeof article.removeEventListener === 'function') {
+        article.removeEventListener('click', onClick);
+        article.removeEventListener('keydown', onKey);
+      }
+      job.detach = () => {};
+    };
+  }
+
+  // Sets the article paragraphs to typedLines(text, count) and scrolls to the end (R1.8, R8.3).
+  function showTyped(article, text, count) {
+    syncLines(article, typedLines(text, count));
+    scrollToEnd(article);
+  }
+
+  // True for something that holds child paragraphs (a real or fake DOM element).
+  function isArticleElement(article) {
+    return Boolean(article) && typeof article === 'object' &&
+      typeof article.appendChild === 'function' && article.children != null;
+  }
+
+  // Updates paragraph text in place and appends a p.notes-article__line per new
+  // line, so a focused article keeps its focus. Surplus paragraphs are removed.
+  function syncLines(article, lines) {
+    if (!isArticleElement(article)) return;
+    const paragraphs = Array.from(article.children);
+    lines.forEach((line, i) => {
+      let p = paragraphs[i];
+      if (!p) {
+        p = doc.createElement('p');
+        p.className = 'notes-article__line';
+        article.appendChild(p);
+      }
+      if (p.textContent !== line) p.textContent = line;
+    });
+    for (let i = lines.length; i < paragraphs.length; i++) paragraphs[i].remove();
+  }
+
+  // Scrolls the article to its last line (fake DOM safe).
+  function scrollToEnd(article) {
+    if (!isArticleElement(article)) return;
+    if (typeof article.scrollHeight !== 'number') return;
+    article.scrollTop = article.scrollHeight;
+  }
+
+  // The Credits_Window with the seven Credits_Lines, never typed (R4.1, R4.3).
   function openCreditsWindow() {
+    // An earlier Credits_Window closes first, so the new one opens fresh (R5.2).
+    if (isWindowOpen(CREDITS_WINDOW_ID)) wm.close(CREDITS_WINDOW_ID);
     wm.open({
       id: CREDITS_WINDOW_ID,
       title: CREDITS_TITLE,
       render: (contentEl) => {
         renderNotesFn(contentEl, {
-          lines: creditsLines(GAME_TITLE),
+          lines: creditsLines(),
           handwriting: false,
           focusable: true,
           label: CREDITS_TITLE,
@@ -1375,12 +1533,15 @@ export function mountDesktop(root, opts = {}) {
   // The Ending_B_Screen (R14.3 to R14.6). It sits in the desktop root, outside
   // the inert subtree and above the Taskbar.
   function showEndingB(fade) {
+    // A still-typing Unknown_Window shows its full note first; no reducer event (R6.7).
+    finishTyping();
     if (endingB) return;
     const el = doc.createElement('div');
     el.className = fade ? 'ending-b ending-b--fade' : 'ending-b';
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
     el.setAttribute('aria-labelledby', 'ending-b-time');
+    el.setAttribute('aria-describedby', 'ending-b-note');
     const time = doc.createElement('p');
     time.id = 'ending-b-time';
     time.className = 'ending-b__time';
@@ -1388,6 +1549,11 @@ export function mountDesktop(root, opts = {}) {
     const date = doc.createElement('p');
     date.className = 'ending-b__date';
     date.textContent = ENDING_B_DATE;
+    // The Ending_B_Note sits between the date and "Try again" (R7.2).
+    const note = doc.createElement('p');
+    note.id = 'ending-b-note';
+    note.className = 'ending-b__note';
+    note.textContent = ENDING_B_NOTE;
     const retry = doc.createElement('button');
     retry.type = 'button';
     retry.className = 'ending-b__retry';
@@ -1396,7 +1562,7 @@ export function mountDesktop(root, opts = {}) {
     el.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') ending('tryAgain');
     });
-    el.append(time, date, retry);
+    el.append(time, date, note, retry);
     element.append(el);
     endingB = { el, trap: createFocusTrap(el, { doc }) };
     wm.setInert(true);
@@ -1423,12 +1589,100 @@ export function mountDesktop(root, opts = {}) {
     focusIconGrid();
   }
 
-  // Clears every typing and ending timer and removes the screen without callbacks.
+  // ---- Title_Card (Ending_A, design.md 2c) ----------------------------------
+
+  // The black Title_Card with the Title_Line (R3.1 to R3.3, R3.10). It sits in
+  // the desktop root, outside the inert subtree and above the Taskbar.
+  function showTitleCard(fade) {
+    if (titleCard) return;
+    const el = doc.createElement('div');
+    el.className = fade ? 'title-card title-card--fade' : 'title-card';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-labelledby', 'title-card-title');
+    el.setAttribute('tabindex', '-1');
+    const inner = doc.createElement('div');
+    inner.className = 'title-card__inner';
+    const title = doc.createElement('p');
+    title.id = 'title-card-title';
+    title.className = 'title-card__title';
+    title.textContent = GAME_TITLE;
+    inner.append(title);
+    el.append(inner);
+    // Escape always sends continue; the reducer ignores it before Continue shows (R3.9).
+    el.addEventListener('keydown', (e) => {
+      if (e && e.key === 'Escape') ending('continue');
+    });
+    element.append(el);
+    // With no focusable child yet, the trap keeps focus on the card (R3.2).
+    titleCard = { el, trap: createFocusTrap(el, { doc }), inner, continueBtn: null };
+    wm.setInert(true);
+    if (typeof el.focus === 'function') el.focus();
+    announce(GAME_TITLE);
+    fireHook('onDialogOpen');
+    setCountdownDialog(true);
+  }
+
+  // Adds "She does." and the Continue_Button once, then focuses Continue (R3.4, R3.5).
+  // The Credits_Window opened just before, so focus moves from it to Continue.
+  function showTitleLine() {
+    const card = titleCard;
+    if (!card || card.continueBtn) return;
+    const second = doc.createElement('p');
+    second.className = 'title-card__second';
+    second.textContent = TITLE_SECOND_LINE;
+    // A native button gives Enter and Space activation (R12.3).
+    const btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.className = 'title-card__continue';
+    btn.textContent = CONTINUE_LABEL;
+    btn.addEventListener('click', () => ending('continue'));
+    card.inner.append(second, btn);
+    card.continueBtn = btn;
+    announce(TITLE_SECOND_LINE);
+    if (typeof btn.focus === 'function') btn.focus();
+  }
+
+  // Removes the Title_Card. With `report`, also gives the Desktop back and
+  // focuses another Desktop_Dialog, the Credits_Window, or the Icon_Grid (R3.8, R3.12).
+  function removeTitleCard({ report }) {
+    const current = titleCard;
+    if (!current) return;
+    titleCard = null;
+    try {
+      current.trap.release();
+    } catch {
+      // Already released.
+    }
+    current.el.remove();
+    wm.setInert(desktopDialogOpen()); // an open Unlock_Dialog stays modal
+    if (!report) return;
+    setCountdownDialog(false);
+    fireHook('onDialogClose');
+    focusAfterTitleCard();
+  }
+
+  // Focus target after Continue: an open Desktop_Dialog, then Credits, then the Icon_Grid.
+  function focusAfterTitleCard() {
+    if (desktopDialogOpen()) {
+      const first = getFocusable(dialogLayer)[0];
+      if (first && typeof first.focus === 'function') {
+        first.focus();
+        return;
+      }
+    }
+    if (isWindowOpen(CREDITS_WINDOW_ID)) wm.focus(CREDITS_WINDOW_ID);
+    else focusIconGrid();
+  }
+
+  // Clears every typing and ending timer and removes the screens without callbacks.
   function cancelEnding() {
-    typingTimer = null;
+    stopTyping(); // also removes the Typing_Shortcut listeners
     for (const t of endingTimers) clearTimeout(t);
     endingTimers.clear();
     messageToken += 1; // an open message window no longer reports its close
+    unknownToken += 1; // an open Unknown_Window cleanup does nothing later
+    removeTitleCard({ report: false });
     removeEndingB({ report: false });
   }
 
